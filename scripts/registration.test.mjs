@@ -66,7 +66,7 @@ test('onboarding is scoped to a verified account and cannot skip steps; saved pr
 })
 async function photo_fixture() {
   const fixture_data = fixture(), { store } = fixture_data, blobs = new Map()
-  configure_store_runtime(store, { media: { put: async (id, blob) => blobs.set(id, blob), get: async id => blobs.get(id), delete: async id => blobs.delete(id) }, inspect_media: async () => ({}) })
+  configure_store_runtime(store, { media: { put: async (id, blob) => blobs.set(id, blob), get: async id => blobs.get(id), delete: async id => blobs.delete(id) }, inspect_media: async (_, kind) => kind === 'audio' ? { duration_ms: 12000 } : {} })
   const id = (await store.register_local_account({ email: 'photos@campus.edu', password: 'localpass123', confirmation: 'localpass123', date_of_birth: '2000-01-01', agreements: { terms: true, privacy: true, community: true } })).data.account_id
   store.apply_verification('009789', id); store.begin_onboarding(id)
   for (const [step, patch] of [['basic', { user_name: 'Morgan', date_of_birth: '2000-01-01', gender: 'Man', pronouns: '' }], ['uni', { university: 'HKUST', year: 'Year 3', major: '', graduation_year: '' }], ['major', { major: 'Engineering' }]]) assert.equal((await store.save_onboarding_step(step, patch, id)).success, true)
@@ -115,6 +115,15 @@ test('completion validates real media and every step, commits atomically, resume
   for (const [step, patch] of [['photos', {}], ['about', { bio: '' }], ['interests', { interest_ids: ['coffee', 'music', 'photography'] }], ['goal', { goal_ids: ['campus', 'conversations'] }], ['ice', { questions: ['Ideal Sunday?', 'Favourite meal?', 'A campus spot?'] }], ['notif', { notification_permission: 'skipped' }]]) assert.equal((await store.save_onboarding_step(step, patch, id)).success, true)
   assert.deepEqual(store.data.goals.find(row => row.item_id === 'campus'), { item_id: 'campus', emoji: '🎉', label: 'Campus Events' })
   assert.deepEqual(store.data.goals.find(row => row.item_id === 'conversations'), { item_id: 'conversations', emoji: '💬', label: 'Meaningful Conversations' })
+  assert.equal((await store.save_onboarding_step('complete', {}, id)).success, false)
+  const question_id = store.current_user.icebreaker_ids[1]
+  const save = () => store.save_media(new Blob(['recorded answer'], { type: 'audio/webm' }), 'audio')
+  const first = await save()
+  assert.equal((await store.save_my_voice_intro({ audio_id: first.data.media_id, question_id })).success, true)
+  const next = await save()
+  assert.equal((await store.save_my_voice_intro({ audio_id: next.data.media_id, question_id })).success, true)
+  assert.equal(blobs.has(first.data.media_id), false)
+  assert.equal(store.data.media_files.find(row => row.media_id === next.data.media_id).question_id, question_id)
   const before = clone_data(store.data), media_id = store.current_photos[0].media_url.slice(12), photo = blobs.get(media_id)
   blobs.delete(media_id); assert.equal((await store.save_onboarding_step('complete', {}, id)).success, false); blobs.set(media_id, photo)
   assert.equal((await store.save_onboarding_step('complete', {}, id, { is_current: () => false })).reason, 'cancelled')

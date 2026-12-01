@@ -55,6 +55,7 @@
     { "path": "pages/profile/basic", "style": { "navigationStyle": "custom" } },
     { "path": "pages/profile/interests", "style": { "navigationStyle": "custom" } },
     { "path": "pages/profile/goals", "style": { "navigationStyle": "custom" } },
+    { "path": "pages/profile/voice-intro", "style": { "navigationStyle": "custom" } },
     { "path": "pages/profile/ice", "style": { "navigationStyle": "custom" } },
     { "path": "pages/profile/preview", "style": { "navigationStyle": "custom" } },
     { "path": "pages/profile/prefs", "style": { "navigationStyle": "custom" } },

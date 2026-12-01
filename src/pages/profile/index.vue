@@ -6,12 +6,16 @@ import { onHide } from '@dcloudio/uni-app'
 import { use_app_store } from '@/stores/store.js'
 import { profile_destination, require_profile_destination_ready } from '@/utils/profileNavigation.js'
 import SecondaryPageFrame from '@/components/SecondaryPageFrame.vue'
+import { voice_feed } from '@/stores/voiceFeed.js'
+import ProfileVoiceIntro from '@/components/ProfileVoiceIntro.vue'
 import SourceIcon from '@/components/SourceIcon.vue'
 import ProfilePhoto from '@/components/ProfilePhoto.vue'
 import { bio_style } from '@/utils/profilePresentation.js'
 import { use_account_scope } from '@/composables/useAccountScope.js'
 
 const store = use_app_store(), frame = ref(null), navigating = ref(false), navigation_error = ref('')
+const intro = computed(() => voice_feed(store.data, store.clock_ms, { mine: true })[0])
+const edit_voice = () => frame.value.navigate_forward('/pages/profile/voice-intro')
 const user = computed(() => store.current_user)
 const { access_error } = use_account_scope(store)
 const target = kind => { try { return profile_destination(store, kind) } catch { return '' } }
@@ -54,6 +58,7 @@ onHide(() => { navigation_error.value = '' })
           </view>
           <view class="profile-edit" role="button" tabindex="0" :aria-disabled="navigating" data-interaction="profile.openEditBasic.click.1" :data-target="target('edit')" @click="navigate('edit')" @keydown.enter="navigate('edit')" @keydown.space.prevent="navigate('edit')"><view class="profile-edit-icon"><SourceIcon name="edit" :stroke-width="2.2" /></view><text>Edit Profile</text></view>
         </view>
+        <view class="profile-card"><text class="profile-section-title">My voice intro</text><ProfileVoiceIntro v-if="intro" editable :intro="intro" :entry="intro" :name="user.user_name" @edit="edit_voice" /><template v-else><text>Record a 12-second voice intro so people can hear you first</text><button @click="edit_voice">Record</button></template></view>
         <view class="profile-card profile-about"><text class="profile-section-title">About me</text><text v-if="user.bio" class="profile-bio" :style="bio_style(user.bio_font)">{{ user.bio }}</text><text v-else class="profile-empty">No introduction yet.</text></view>
         <view class="profile-card"><text class="profile-section-title">Interests</text><view v-if="store.current_interests.length" class="profile-interests"><view v-for="interest in store.current_interests" :key="interest.item_id" class="profile-interest"><view class="interest-icon">{{ interest.emoji }}</view><text class="interest-label">{{ interest.label }}</text></view></view><text v-else class="profile-empty">No interests selected yet.</text></view>
         <view class="profile-card profile-link" role="button" tabindex="0" :aria-disabled="navigating" data-interaction="profile.openStore.click.1" :data-target="target('coins')" @click="navigate('coins')" @keydown.enter="navigate('coins')" @keydown.space.prevent="navigate('coins')"><image class="profile-coin" src="/static/assets/coins/home-coin-badge.png" mode="aspectFit" /><text class="profile-balance">{{ store.coin_balance.toLocaleString(get_locale()) }} coins</text><view class="profile-chevron"><SourceIcon name="chevron" /></view></view>

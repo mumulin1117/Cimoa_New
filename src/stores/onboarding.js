@@ -113,11 +113,17 @@ export const onboarding_actions = {
           else data.goals.push(clone_data(source))
         }
         if (step === 'ice') {
-          data.icebreakers = data.icebreakers.filter(row => row.user_id !== user.user_id)
-          user.icebreaker_ids = patch.questions.map((text, position) => { const question_id = make_id('question'); data.icebreakers.push({ question_id, user_id: user.user_id, text: text.trim(), position }); return question_id })
+          user.icebreaker_ids = patch.questions.map((text, position) => {
+            const existing = data.icebreakers.find(row => row.user_id === user.user_id && row.text === text.trim())
+            if (existing) { existing.position = position; return existing.question_id }
+            const question_id = make_id('question')
+            data.icebreakers.push({ question_id, user_id: user.user_id, text: text.trim(), position })
+            return question_id
+          })
         }
         if (step === 'notif') { account.onboarding.notification_permission = patch.notification_permission; const settings = data.settings.find(row => row.owner_user_id === user.user_id); if (settings) settings.notifications.master = patch.notification_permission === 'granted' }
         if (step === 'complete') {
+          ensure(user.bio_audio_id && data.media_files.some(row => row.media_id === user.bio_audio_id && user.icebreaker_ids.includes(row.question_id)), 'Record your voice intro to finish')
           ensure(ONBOARDING_FLOW.slice(0, -1).every(key => account.onboarding.completed_steps.includes(key)), 'Complete every profile step first.')
           for (const key of ['basic', 'uni', 'major', 'about', 'interests', 'goal', 'ice']) { const message = onboarding_error(key, { ...user, date_of_birth: account.date_of_birth, questions: user.icebreaker_ids.map(id => data.icebreakers.find(row => row.question_id === id)?.text) }, now); ensure(!message, message) }
           user.onboarding_status = 'complete'; user.discoverable = true; account.onboarding.completed_at = now

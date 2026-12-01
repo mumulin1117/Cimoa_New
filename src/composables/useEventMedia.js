@@ -2,6 +2,10 @@ import { ref, shallowRef, onUnmounted } from 'vue'
 import { onHide } from '@dcloudio/uni-app'
 import { choose_images, create_recorder, inspect_media } from '@/utils/mediaCapabilities.js'
 import { auth_message } from '@/utils/authFeedback.js'
+export function persist_recording(store, draft, scope) {
+  return store.save_media(draft.blob, 'audio', draft.duration_ms, scope)
+}
+
 export function use_event_media(error, { max_duration_ms = 120000 } = {}) {
   const draft = shallowRef(null), recording = ref(false), busy = ref(false), processing = ref(false), seconds = ref(0)
   let recorder, timer, capture_controller, token = 0

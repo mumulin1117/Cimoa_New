@@ -5,7 +5,7 @@ import { use_app_store } from '@/stores/store.js'
 import { event_reply_blocker } from '@/stores/voiceFeed.js'
 import { introduction_event, remember_introduction_event } from '@/utils/voiceListening.js'
 import { use_write_loading } from '@/composables/useWriteLoading.js'
-import { use_event_media } from '@/composables/useEventMedia.js'
+import { use_event_media, persist_recording as save_recording } from '@/composables/useEventMedia.js'
 import SecondaryPageFrame from '@/components/SecondaryPageFrame.vue'
 import IcebreakerHeader from '@/components/IcebreakerHeader.vue'
 import IcebreakerPerson from '@/components/IcebreakerPerson.vue'
@@ -66,7 +66,7 @@ const persist_recording = async () => {
   const result = await run_with_loading(scope => {
     const saved = store.persist_introduction_form(draft_id.value)
     if (!saved.success) return saved
-    return recording_draft.value ? store.save_media(recording_draft.value.blob, 'audio', recording_draft.value.duration_ms, { ...scope, introduction_draft_id: draft_id.value }) : { success: true, data: { media_id: context.value.audio.media_id } }
+    return recording_draft.value ? save_recording(store, recording_draft.value, { ...scope, introduction_draft_id: draft_id.value }) : { success: true, data: { media_id: context.value.audio.media_id } }
   })
   if (!active.value || result.reason === 'cancelled') return null
   if (!result.success) { error.value = result.message; return null }

@@ -1,10 +1,14 @@
 <script setup>
+import RequestAudioPlayer from './RequestAudioPlayer.vue'
 import EventAudio from './EventAudio.vue'
 import SourceIcon from './SourceIcon.vue'
 import ProfilePhoto from './ProfilePhoto.vue'
 import BrandProgressMark from './BrandProgressMark.vue'
 
+defineEmits(['edit'])
 defineProps({
+  editable: Boolean,
+  entry: Object,
   intro: { type: Object, required: true },
   cover: { type: String, default: '' },
   name: { type: String, required: true },
@@ -12,8 +16,9 @@ defineProps({
 </script>
 
 <template>
-  <view class="profile-voice-intro" :data-audio-url="intro.audio_url">
-    <EventAudio :src="intro.audio_url" :duration="intro.duration_ms" interaction="expanded.voiceIntroPlay.click.1">
+  <view class="profile-voice-intro" :class="{ inline: editable }" :data-audio-url="intro.audio_url">
+    <template v-if="entry"><text>{{ entry.question_text }}</text><RequestAudioPlayer feed :entry="entry" :src="entry.audio_url" :duration="entry.duration_ms" /><button v-if="editable" @click="$emit('edit')">Edit</button></template>
+    <EventAudio v-else :src="intro.audio_url" :duration="intro.duration_ms" interaction="expanded.voiceIntroPlay.click.1">
       <template #default="{ playing, pending, error, toggle }">
         <view class="profile-voice-bar" @click.stop>
           <view class="profile-voice-cover"><ProfilePhoto v-if="cover" :src="cover" :name="name" portrait /><view v-else class="profile-voice-icon"><SourceIcon name="mic" /></view></view>
@@ -31,6 +36,7 @@ defineProps({
 </template>
 
 <style scoped>
+.profile-voice-intro.inline { position: static; padding: 20rpx; color: var(--cimoa-text-primary); background: var(--cimoa-surface-card); }
 .profile-voice-intro { position: absolute; right: 26.718rpx; bottom: 22.901rpx; left: 26.718rpx; z-index: 4; border-radius: 41.985rpx; color: var(--cimoa-text-inverse); background: var(--cimoa-surface-profile-song); backdrop-filter: blur(26.718rpx); }
 .profile-voice-bar { display: flex; align-items: center; gap: 22.901rpx; height: 114.504rpx; padding: 15.267rpx; }
 .profile-voice-cover { position: relative; flex: none; width: 83.969rpx; height: 83.969rpx; overflow: hidden; border-radius: 22.901rpx; }
