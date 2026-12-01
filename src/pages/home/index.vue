@@ -93,7 +93,12 @@ const navigate = async (kind, id, event) => {
   close_goals(); navigation_error.value = ''; navigating.value = true
   try {
     if (kind === 'event') return await frame.value.navigate_forward('/pages/events/detail?event_id=' + encodeURIComponent(id))
-    if (kind === 'voice') return await switch_tab_route('/pages/discover/index?voice=' + encodeURIComponent(id))
+    if (kind === 'voice') {
+      store.requested_voice = id
+      store.autoplay_voice = id
+      store.discover_mode = 'Voices'
+      return await switch_tab_route('/pages/discover/index?voice=' + encodeURIComponent(id))
+    }
     const url = require_home_destination_ready(home_destination(store, kind, id))
     if (kind === 'match') {
       const button = id === 'header' ? match_header.value : match_cta.value

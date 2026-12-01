@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { onHide } from '@dcloudio/uni-app'
-import { use_app_store } from '@/stores/store.js'
+import { use_event_page } from '@/composables/useEventPage.js'
 import { use_write_loading } from '@/composables/useWriteLoading.js'
 import { events_destination, require_events_destination_ready } from '@/utils/eventsNavigation.js'
 import MainTabFrame from '@/components/MainTabFrame.vue'
@@ -16,29 +16,20 @@ import BrandProgressMark from '@/components/BrandProgressMark.vue'
 import { show_toast } from '@/utils/toast.js'
 import { MOTION } from '@/config/navigation.js'
 
-const store = use_app_store(), frame = ref(null), sheet = ref(''), selected_id = ref(''), sheet_locked = ref(false)
-const feedback = ref(''), dialog_error = ref(''), loading_label = ref(''), navigating = ref(false)
+const frame = ref(null)
+const { store, event_id: selected_id, sheet, locked: sheet_locked, error: feedback, go: navigate, close, open: open_sheet, attendance: submit, is_loading: attendance_loading } = use_event_page(frame, { needsEvent: false })
+const loading_label = ref('')
 const pending_tab = ref('')
 let filter_generation = 0
 const { is_loading, run_with_loading: run, cancel_loading: cancel } = use_write_loading()
 const events = computed(() => store.event_feed)
 const target = (kind, id) => { try { return events_destination(store, kind, id) } catch { return '' } }
-const navigate = async (kind, id) => {
-  if (navigating.value || is_loading.value) return
-  navigating.value = true; feedback.value = ''; store.tick()
-  try { await frame.value.navigate_forward(require_events_destination_ready(events_destination(store, kind, id))) }
-  catch (error) { feedback.value = error.message }
-  finally { navigating.value = false }
-}
-const close = () => { if (!is_loading.value) { sheet.value = ''; dialog_error.value = '' } }
 const open = (kind, id) => {
-  if (is_loading.value || sheet_locked.value) return
-  store.tick(); feedback.value = ''; dialog_error.value = ''
-  const event = store.event_by_id(id)
-  if (kind === 'join' && event?.joined) { navigate('detail', id); return }
-  const error = kind === 'join' ? store.event_join_blocker(id) : !event?.joined ? 'You have not joined this event.' : ''
-  if (error) { feedback.value = error; return }
-  selected_id.value = id; sheet.value = kind; sheet_locked.value = true
+  if (sheet_locked.value || is_loading.value) return
+  if (kind === 'join' && store.event_by_id(id)?.joined) return navigate('detail', id)
+  selected_id.value = id
+  loading_label.value = kind === 'join' ? 'Joining event…' : 'Cancelling attendance…'
+  open_sheet(kind)
 }
 const write = async (label, action) => {
   const owner = store.session.current_user_id
@@ -56,20 +47,7 @@ const select_tab = async label => {
     if (!result.success && result.reason !== 'cancelled') feedback.value = result.message
   } finally { if (token === filter_generation) pending_tab.value = '' }
 }
-const submit = async () => {
-  if (is_loading.value || !sheet.value) return
-  const kind = sheet.value, id = selected_id.value
-  dialog_error.value = ''
-  const result = await write(kind === 'join' ? 'Joining event…' : 'Cancelling attendance…', () => kind === 'join' ? store.join_event(id) : store.leave_event(id))
-  if (result.reason === 'cancelled') return
-  if (!result.success) { dialog_error.value = result.message; return }
-  close()
-  if (kind === 'join') {
-    try { await frame.value.navigate_forward(require_events_destination_ready(events_destination(store, 'join-success', id))) }
-    catch (error) { feedback.value = 'You’ve joined the event, but this page couldn’t be opened. Please try again.' }
-  } else show_toast('Attendance cancelled. Your place is available again.', { tone: 'success' })
-}
-const reset_transient = () => { filter_generation++; pending_tab.value = ''; cancel(); sheet.value = ''; sheet_locked.value = false; selected_id.value = ''; feedback.value = ''; dialog_error.value = '' }
+const reset_transient = () => { filter_generation++; pending_tab.value = ''; cancel() }
 onHide(reset_transient)
 watch(() => store.session.current_user_id, reset_transient)
 </script>
@@ -94,7 +72,7 @@ watch(() => store.session.current_user_id, reset_transient)
     <view v-if="store.hydration_status === 'error'" class="events-state" role="alert"><text>{{ store.hydration_error }}</text><view role="button" tabindex="0" @click="store.hydrate" @keydown.enter="store.hydrate">Retry</view></view>
     <view v-else-if="store.hydration_status !== 'ready'" class="events-state" role="status" aria-busy="true"><view class="events-loading-mark"><BrandProgressMark /></view><text>Loading events…</text></view>
     <view v-else-if="!store.session.is_authenticated" class="events-state" role="alert">Your session has expired. Please sign in again.</view>
-    <view v-else-if="!events.length" class="events-state events-empty">{{ store.active_event_tab === 'My campus' ? 'You haven’t joined any upcoming events yet.' : 'No events match this filter. Try another option.' }}</view>
+    <view v-else-if="!events.length" class="events-state events-empty">{{ store.active_event_tab === 'Joined' ? 'You haven’t joined any upcoming events yet.' : 'No events match this filter. Try another option.' }}</view>
     <scroll-view v-else :key="store.active_event_tab" class="events-carousel" :scroll-x="!sheet_locked && !is_loading" :show-scrollbar="false">
       <view class="events-track">
         <view v-for="(event, index) in events" :key="event.event_id" class="event-card" role="button" tabindex="0" :aria-label="`View ${event.title}`" :data-event-id="event.event_id" data-interaction="events.cell.open.click.1" :data-target="target('detail', event.event_id)" @click="navigate('detail', event.event_id)" @keydown.enter="navigate('detail', event.event_id)" @keydown.space.prevent="navigate('detail', event.event_id)">
@@ -109,10 +87,10 @@ watch(() => store.session.current_user_id, reset_transient)
             </view>
             <view class="event-actions">
               <view class="event-join" :class="{ 'event-join--joined': event.joined }" role="button" tabindex="0" :aria-disabled="event.join_disabled" :data-interaction="index ? 'events.m.join.click.1' : 'events.evJoinTap.click.1'" @click.stop="!event.join_disabled && open('join', event.event_id)" @keydown.enter.stop="!event.join_disabled && open('join', event.event_id)" @keydown.space.stop><text class="event-join-label">{{ event.join_label }}</text></view>
-              <view v-if="event.joined" class="event-manage">
-                <view class="event-manage-link" data-interaction="events.openGroup.click.1" :data-target="target('detail', event.event_id)">Event group chat</view>
+              <view class="event-manage">
+                <view class="event-manage-link" data-interaction="events.openGroup.click.1" role="button" tabindex="0" @click.stop="navigate(event.joined ? 'group' : 'detail', event.event_id)" @keydown.enter.stop="navigate(event.joined ? 'group' : 'detail', event.event_id)">Event group chat</view>
                 <view class="event-manage-divider" />
-                <view class="event-manage-link" data-interaction="events.manageAttendance.click.1" :data-target="target('detail', event.event_id)">Manage</view>
+                <view class="event-manage-link" data-interaction="events.manageAttendance.click.1" role="button" tabindex="0" @click.stop="navigate(event.joined ? 'group' : 'detail', event.event_id)" @keydown.enter.stop="navigate(event.joined ? 'group' : 'detail', event.event_id)">Manage</view>
               </view>
             </view>
           </view>
@@ -122,9 +100,9 @@ watch(() => store.session.current_user_id, reset_transient)
     </view>
     <template #footer><FeedbackToast v-if="feedback" :message="feedback" @dismiss="feedback = String()" /></template>
     <template #overlays>
-      <EvJoinConfirmDialog :open="sheet === 'join'" :event-id="selected_id" :busy="is_loading" :error="dialog_error" @confirm="submit" @close="close" @released="!sheet && (sheet_locked = false)" />
-      <EvCancelConfirmDialog :open="sheet === 'cancel'" :busy="is_loading" :error="dialog_error" @confirm="submit" @close="close" @released="!sheet && (sheet_locked = false)" />
-      <EventActionLoading :visible="is_loading && !pending_tab" :label="loading_label" />
+      <EvJoinConfirmDialog :open="sheet === 'join'" :event-id="selected_id" :busy="attendance_loading" :error="feedback" @confirm="submit" @close="close" @released="!sheet && (sheet_locked = false)" />
+      <EvCancelConfirmDialog :open="sheet === 'cancel'" :busy="attendance_loading" :error="feedback" @confirm="submit" @close="close" @released="!sheet && (sheet_locked = false)" />
+      <EventActionLoading :visible="attendance_loading" :label="loading_label" />
     </template>
   </MainTabFrame>
 </template>

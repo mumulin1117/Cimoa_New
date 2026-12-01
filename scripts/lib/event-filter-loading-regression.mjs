@@ -25,7 +25,7 @@ export async function event_filter_loading_regression() {
   assert(panel.top >= header.bottom && panel.bottom <= bar.top && panel.left >= 0 && panel.right <= innerWidth, 'Compact feedback remains inside the content viewport, clear of Header and Tabbar')
   const refresh = loading().querySelector('.brand-refresh')
   assert(refresh.getAttribute('aria-label') === 'Updating events: ' + target && refresh.querySelectorAll('animateMotion').length === 2, 'Accessible category copy and two orbit particles share the Home refresh language')
-  chip('My campus').click(); chip(old).click()
+  chip('Joined').click(); chip(old).click()
   await wait(() => !loading())
   assert(active() === target, 'Rapid repeated category taps finish only the first pending intent')
   const after = JSON.parse(disk()).data, expected = JSON.parse(before).data

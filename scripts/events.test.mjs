@@ -22,26 +22,26 @@ test('Events real date/attendance filters, source featured ordering and no read-
   assert.equal(JSON.stringify(f.store.data), before); assert.equal(f.writes(), 0)
   assert.equal(f.store.select_event_tab('This week').success, true); assert.equal(f.store.event_feed[0].event_id, 'event_film')
   assert.ok(!f.store.event_feed.some(e => e.event_id === 'event_study'))
-  assert.equal(f.store.select_event_tab('My campus').success, true); assert.deepEqual(f.store.event_feed, [])
+  assert.equal(f.store.select_event_tab('Joined').success, true); assert.deepEqual(f.store.event_feed, [])
   f.store.data.users[0].university = 'Stanford'; assert.deepEqual(f.store.event_feed, [])
 })
-test('My campus reads only active own attendance and synchronizes join, leave and fresh hydration', () => {
+test('Joined reads only active own attendance and synchronizes join, leave and fresh hydration', () => {
   const f = make(), { store } = f
-  store.select_event_tab('My campus'); assert.deepEqual(store.event_feed, [])
+  store.select_event_tab('Joined'); assert.deepEqual(store.event_feed, [])
   assert.equal(store.join_event('event_picnic').success, true)
   assert.deepEqual(store.event_feed.map(e => e.event_id), ['event_picnic'])
   assert.equal(store.event_feed[0].joined, true); assert.equal(store.event_feed[0].conversation_id, 'group_picnic')
   const restored = use_app_store(createPinia()); configure_store_runtime(restored, { clock: () => now, persistence: f.persistence })
   const writes = f.writes(); assert.equal(restored.hydrate().success, true)
-  assert.equal(restored.active_event_tab, 'My campus'); assert.deepEqual(restored.event_feed.map(e => e.event_id), ['event_picnic'])
+  assert.equal(restored.active_event_tab, 'Joined'); assert.deepEqual(restored.event_feed.map(e => e.event_id), ['event_picnic'])
   assert.equal(f.writes(), writes)
   assert.equal(restored.leave_event('event_picnic').success, true); assert.deepEqual(restored.event_feed, [])
   store.hydration_status = 'idle'; assert.equal(store.hydrate().success, true); assert.deepEqual(store.event_feed, [])
   assert.equal(store.data.memberships.find(m => m.user_id === TEST_USER_ID && m.event_id === 'event_picnic').status, 'left')
 })
-test('My campus retains joined other-campus and blocked-organizer events, with past attendance in My Events only', () => {
+test('Joined retains joined other-campus and blocked-organizer events, with past attendance in My Events only', () => {
   const { store } = make()
-  store.select_event_tab('My campus'); store.join_event('event_picnic'); store.join_event('event_mic')
+  store.select_event_tab('Joined'); store.join_event('event_picnic'); store.join_event('event_mic')
   store.data.events.find(e => e.event_id === 'event_picnic').university = 'HKU'
   store.data.users.find(u => u.user_id === TEST_USER_ID).university = ''
   assert.equal(store.block_organizer('organizer_hkust').success, true)
@@ -52,22 +52,22 @@ test('My campus retains joined other-campus and blocked-organizer events, with p
   assert.deepEqual(store.event_feed.map(e => e.event_id), ['event_mic'])
   assert.deepEqual(store.my_event_groups.sections.find(s => s.label === 'Past').events.map(e => e.event_id), ['event_picnic'])
 })
-test('My campus attendance and filter restore are isolated between accounts', () => {
+test('Joined attendance and filter restore are isolated between accounts', () => {
   const f = make(data => {
     data.accounts.push({ ...clone_data(data.accounts[0]), account_id: 'account_chloe', user_id: 'user_chloe', email: 'chloe@campus.edu' })
     ensure_account_defaults(data, 'user_chloe')
   }), { store } = f
-  store.select_event_tab('My campus'); store.join_event('event_mic')
+  store.select_event_tab('Joined'); store.join_event('event_mic')
   assert.deepEqual(store.event_feed.map(e => e.event_id), ['event_mic'])
   store.data.session = session_for(store.data.accounts.find(a => a.account_id === 'account_chloe'), now)
-  assert.equal(store.active_event_tab, 'Today'); store.select_event_tab('My campus')
+  assert.equal(store.active_event_tab, 'Today'); store.select_event_tab('Joined')
   assert.deepEqual(store.event_feed.map(e => e.event_id), ['event_picnic'])
   store.data.session = session_for(store.data.accounts.find(a => a.user_id === TEST_USER_ID), now)
-  assert.equal(store.active_event_tab, 'My campus'); assert.deepEqual(store.event_feed.map(e => e.event_id), ['event_mic'])
+  assert.equal(store.active_event_tab, 'Joined'); assert.deepEqual(store.event_feed.map(e => e.event_id), ['event_mic'])
   assert.equal(store.event_feed.some(e => e.event_id === 'event_picnic'), false)
 })
-test('failed join or cancellation never adds or removes My campus attendance', () => {
-  const f = make(), { store } = f; store.select_event_tab('My campus')
+test('failed join or cancellation never adds or removes Joined attendance', () => {
+  const f = make(), { store } = f; store.select_event_tab('Joined')
   configure_store_runtime(store, { persistence: { ...f.persistence, write() { throw Error('Storage full') } } })
   const before = clone_data(store.data)
   assert.equal(store.join_event('event_picnic').success, false); assert.deepEqual(store.event_feed, []); assert.deepEqual(store.data, before)
@@ -86,9 +86,9 @@ test('Today and Monday-week boundaries use event timezone, with UTC fallback for
   f.store.data.events[0].starts_at = Date.UTC(2026, 9, 19, 0); assert.equal(contains(), false)
 })
 test('tab preference persists without overwriting old filters/media; errors are atomic and account scoped', () => {
-  const f = make(), old = clone_data(f.store.data.event_preferences[0]); assert.equal(f.store.select_event_tab('My campus').success, true)
-  assert.deepEqual(f.store.data.event_preferences[0], { ...old, active_tab: 'My campus' })
-  f.store.hydration_status = 'idle'; f.store.hydrate(); assert.equal(f.store.active_event_tab, 'My campus')
+  const f = make(), old = clone_data(f.store.data.event_preferences[0]); assert.equal(f.store.select_event_tab('Joined').success, true)
+  assert.deepEqual(f.store.data.event_preferences[0], { ...old, active_tab: 'Joined' })
+  f.store.hydration_status = 'idle'; f.store.hydrate(); assert.equal(f.store.active_event_tab, 'Joined')
   const before = JSON.stringify(f.store.data)
   assert.equal(f.store.select_event_tab('invalid').success, false); assert.equal(JSON.stringify(f.store.data), before)
   configure_store_runtime(f.store, { persistence: { ...f.persistence, write() { throw Error('Storage full') } } })

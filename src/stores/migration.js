@@ -40,6 +40,8 @@ export function upgrade_additive_data(value) {
   const data = clone_data(value)
   upgrade_test_account_email(data)
   upgrade_event_covers(data)
+  for (const prefs of data.event_preferences || []) if (prefs.active_tab === 'My campus') prefs.active_tab = 'Joined'
+  for (const event of data.events || []) if (event.featured_tab === 'My campus') event.featured_tab = 'Joined'
   if (data.app_consent === undefined) data.app_consent = { revision: null, accepted_at: null }
   if (data.call_sessions === undefined) data.call_sessions = []
   for (const row of data.event_preferences || []) if (row.blocked_organizer_ids === undefined) row.blocked_organizer_ids = []

@@ -24,12 +24,12 @@ const voices = computed(() => {
       <image class="cover" :src="event.image_url" mode="aspectFill" /><view><text class="name">{{ event.title }}</text><text class="meta">{{ event.date_label }} · {{ event.location }}</text></view>
     </view>
     <text v-if="!events.length" class="subtitle">No more events today.</text>
-    <view v-for="row in voices" :key="row.audio_id" class="voice">
-      <view class="voice-link" role="button" tabindex="0" data-interaction="home.today.voice" @click="emit('open', 'voice', row.user_id)" @keydown.enter="emit('open', 'voice', row.user_id)">
+    <view v-for="row in voices" :key="row.audio_id" class="voice" role="button" tabindex="0" data-interaction="home.today.voice" @click="emit('open', 'voice', row.user_id)" @keydown.enter.self="emit('open', 'voice', row.user_id)">
+      <view class="voice-link">
         <view class="avatar"><UserAvatar :src="store.user_by_id(row.user_id)?.avatar_url" :name="store.user_by_id(row.user_id)?.user_name" /></view>
         <view><text class="name">{{ store.user_by_id(row.user_id)?.user_name }}</text><text class="meta">{{ row.question_text }}</text></view>
       </view>
-      <RequestAudioPlayer feed :src="row.audio_url" :duration="row.duration_ms" :entry="row" />
+      <view @click.stop @keydown.enter.stop><RequestAudioPlayer feed :src="row.audio_url" :duration="row.duration_ms" :entry="row" /></view>
     </view>
   </view>
 </template>

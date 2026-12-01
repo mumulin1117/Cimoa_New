@@ -5,7 +5,7 @@ import { get_locale, t } from '../i18n/index.js'
 export const EVENT_TABS = Object.freeze([
   { label: 'Today', interaction_id: 'events.chipToday.click.1' },
   { label: 'This week', interaction_id: 'events.chipWeek.click.1' },
-  { label: 'My campus', interaction_id: 'events.chipCampus.click.1' },
+  { label: 'Joined', interaction_id: 'events.chipCampus.click.1' },
 ])
 export const EVENT_REPORT_REASONS = Object.freeze(['Misleading event information', 'Unsafe activity', 'Harassment or discrimination', 'Inappropriate content', 'Spam or scam', 'Underage safety concern', 'Other'])
 export const GROUP_REPORT_REASONS = Object.freeze(['Harassment or discrimination', 'Inappropriate content', 'Spam or scam', 'Underage safety concern', 'Other'])
@@ -36,7 +36,7 @@ export function event_feed(data, now, tab = active_event_tab(data)) {
     if (event.ends_at <= now) return false
     // This tab is the current account's attendance, not a campus recommendation.
     // Blocking an organizer hides recommendations without removing joined events.
-    if (tab === 'My campus') return joined(data, event.event_id)
+    if (tab === 'Joined') return joined(data, event.event_id)
     if (organizer_blocked(data, event.organizer_id)) return false
     if (tab === 'Upcoming') return true
     const zone = event.time_zone || 'UTC', today = date_day(now, zone), day = date_day(event.starts_at, zone)

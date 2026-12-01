@@ -12,7 +12,7 @@ import { create_discover_entrance } from '@/utils/discoverEntrance.js'
 import MainTabFrame from '@/components/MainTabFrame.vue'
 import DiscoverHeroHeader from '@/components/DiscoverHeroHeader.vue'
 import VoiceFeedCard from '@/components/VoiceFeedCard.vue'
-import { event_feed } from '@/stores/eventSelectors.js'
+import { show_toast } from '@/utils/toast.js'
 import { can_reply } from '@/utils/voiceListening.js'
 import { voice_feed } from '@/stores/voiceFeed.js'
 import { switch_tab_route } from '@/utils/routeTransition.js'
@@ -24,22 +24,27 @@ import { use_discover_guide } from '@/composables/useDiscoverGuide.js'
 
 const store = use_app_store()
 const frame = ref(null)
-const modes = ['Voices', 'Events', 'Photos']
-const mode = ref('Voices')
-const requested_voice = ref('')
+const modes = ['Voices', 'Photos']
+const mode = computed({ get: () => store.discover_mode, set: value => { store.discover_mode = value } })
+const requested_voice = computed(() => store.requested_voice)
 const voices = computed(() => voice_feed(store.data, store.clock_ms))
-const events = computed(() => event_feed(store.data, store.clock_ms, 'Upcoming').sort((a, b) => a.starts_at - b.starts_at))
+
 const anchor = computed(() => {
   if (mode.value !== 'Voices' || content_loading.value) return ''
   if (voices.value.some(row => row.user_id === requested_voice.value)) return 'voice-' + requested_voice.value
   return ''
 })
-onLoad(options => { requested_voice.value = String(options?.voice || '') })
+onLoad(options => { if (options?.voice) store.requested_voice = String(options.voice) })
+watch([requested_voice, () => store.hydration_status, voices], ([id, status, rows]) => {
+  if (id && status === 'ready' && !rows.some(row => row.user_id === id)) {
+    store.requested_voice = ''; store.autoplay_voice = ''
+    show_toast('This voice is no longer available.')
+  }
+}, { immediate: true })
 function select_mode(next) {
   if (navigating.value || mode.value === next) return
   stop_interaction()
   entrance.interrupt()
-  requested_voice.value = ''
   mode.value = next
 }
 async function open_feed(url) {
@@ -261,14 +266,8 @@ const styles = computed(() => [0, 1, 2].map(depth => deck_card_style({ depth, x:
       <template v-else-if="mode === 'Voices'">
         <button aria-label="Publish your voice intro" @click="open_feed('/pages/profile/voice-intro')">＋</button>
         <button v-if="!my_voice" @click="open_feed('/pages/profile/voice-intro')">Record your voice intro to reply with your voice</button>
-        <VoiceFeedCard v-for="row in voices" :id="'voice-' + row.user_id" :key="store.auth_context + row.audio_id" :entry="row" @navigate="open_feed" />
+        <VoiceFeedCard v-for="row in voices" :id="'voice-' + row.user_id" :key="store.auth_context + row.audio_id" :entry="row" :autoplay="store.autoplay_voice === row.user_id" @attempted="store.autoplay_voice = String()" @navigate="open_feed" />
         <view v-if="!voices.length" class="discover-state"><text>No voices yet — join an event to hear people there</text><button @click="open_feed('/pages/profile/voice-intro')">Record your voice intro</button><view role="button" tabindex="0" data-interaction="discover.voices.events" @click="open_feed('/pages/events/index')" @keydown.enter="open_feed('/pages/events/index')">Explore events</view></view>
-      </template>
-      <template v-else-if="mode === 'Events'">
-        <view v-for="event in events" :key="event.event_id" class="event-tile" role="button" tabindex="0" data-interaction="discover.events.detail" @click="open_feed('/pages/events/detail?event_id=' + encodeURIComponent(event.event_id))" @keydown.enter="open_feed('/pages/events/detail?event_id=' + encodeURIComponent(event.event_id))">
-          <image class="event-photo" :src="event.image_url" mode="aspectFill" /><view class="event-body"><text class="event-title">{{ event.title }}</text><text class="event-info">{{ event.date_label }}</text><text class="event-info">{{ event.location }}</text><text class="event-count">{{ event.participant_count }} going · {{ event.available_count }} spaces left of {{ event.capacity }}</text></view>
-        </view>
-        <view v-if="!events.length" class="discover-state">No events match this filter. Try another option.</view>
       </template>
       <view v-else-if="!person" class="discover-state discover-empty"><text>No profiles available right now.</text><text>Check back when more students are available.</text></view>
       <view
@@ -324,15 +323,12 @@ const styles = computed(() => [0, 1, 2].map(depth => deck_card_style({ depth, x:
   </Teleport>
 </template>
 
-<style scoped src="../../components/campusEventCard.css"></style>
 <style scoped>
 .mode-tabs { display: flex; margin: 0 38rpx 20rpx; padding: 6rpx; border-radius: 48rpx; background: var(--cimoa-surface-tinted); }
 .mode-tab { flex: 1; padding: 17rpx 0; text-align: center; border-radius: 40rpx; font-weight: 700; }
 .mode-tab[aria-pressed='true'] { color: var(--cimoa-text-inverse); background: var(--cimoa-gradient-primary); }
 .mode-note { display: block; margin: 0 38rpx 14rpx; color: var(--cimoa-text-secondary); }
 .discover-content.feed-content { height: auto; overflow: visible; }
-.event-tile { margin-bottom: 22rpx; overflow: hidden; border-radius: 42rpx; background: var(--cimoa-surface-card); box-shadow: var(--cimoa-shadow-card); }
-.event-photo { width: 100%; height: 240rpx; }
 .discover-request-deck { -webkit-font-smoothing: antialiased; }
 .discover-content { height: 100%; min-height: 0; overflow: hidden; padding: 0 38.168rpx 26.718rpx; }
 .discover-deck { position: relative; width: 100%; height: min(100%, 1034.351rpx); min-height: 0; overflow: visible; isolation: isolate; }

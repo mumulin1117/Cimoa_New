@@ -34,7 +34,7 @@ try {
   const check = name => { report.checks.push(name); console.log(`PASS ${name}`) }
   await test_events({ page, origin, evidence: output, check })
   const now = Date.UTC(2026, 9, 13, 1), data = create_scenario('event_joined', now)
-  data.event_preferences[0].active_tab = 'My campus'
+  data.event_preferences[0].active_tab = 'Joined'
   for (const event of data.events) event.image_url = EVENT_COVERS[event.event_id].legacy_url
   await page.evaluate(data => localStorage.setItem('cimoa_app_state_v2', JSON.stringify({ type: 'object', data })), data)
   await page.goto(`${origin}/index.html?eventData=1#/pages/events/index`)
@@ -42,9 +42,9 @@ try {
   report.shared = await page.evaluate(event_data_regression, Object.values(EVENT_COVERS).map(row => row.image_url))
   await page.reload()
   await page.locator('.events-empty').waitFor()
-  assert.equal(await page.locator('.events-chip--active').textContent(), 'My campus')
+  assert.equal(await page.locator('.events-chip--active').textContent(), 'Joined')
   assert.match(await page.locator('.events-empty').textContent(), /haven’t joined any upcoming/)
-  check('Empty My campus and its selected filter remain truthful after refresh')
+  check('Empty Joined and its selected filter remain truthful after refresh')
   await page.screenshot({ path: path.join(output, 'my-campus-empty.png') })
   assert.deepEqual(report.errors, []); assert.deepEqual(report.warnings, [])
   report.passed = true

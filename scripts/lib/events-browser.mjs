@@ -64,12 +64,12 @@ export async function test_events({ page, origin, evidence, check }) {
   await shot('joined'); check('join confirmation, 500ms pre-write Loading, unique membership, success and My Events return, group permission and refresh', { panel })
 
   const before_campus = await storage()
-  await page.getByRole('button', { name: 'My campus', exact: true }).click(); await page.locator('.event-filter-loading').waitFor({ state: 'visible' }); assert.equal(await storage(), before_campus)
+  await page.getByRole('button', { name: 'Joined', exact: true }).click(); await page.locator('.event-filter-loading').waitFor({ state: 'visible' }); assert.equal(await storage(), before_campus)
   await settle(); assert.equal(await page.locator('.event-card').count(), 1); assert.equal(await page.locator('.event-card').getAttribute('data-event-id'), 'event_picnic')
   await page.reload({ waitUntil: 'networkidle' }); await picnic().waitFor()
-  assert.equal(await page.locator('.events-chip--active').textContent(), 'My campus'); assert.equal(await page.locator('.event-card').count(), 1)
+  assert.equal(await page.locator('.events-chip--active').textContent(), 'Joined'); assert.equal(await page.locator('.event-card').count(), 1)
   assert.equal(await picnic().locator('.event-join').textContent(), 'Joined')
-  await shot('my-campus-joined'); check('My campus shows only the account’s joined event and restores the same entity after refresh')
+  await shot('my-campus-joined'); check('Joined shows only the account’s joined event and restores the same entity after refresh')
 
   await entry('events.manageAttendance.click.1').click(); await page.locator('.event-detail-page').waitFor()
   await page.locator('[data-interaction="evDetail.manageAttendance.click.1"]:visible').click(); await open_settled(); await shot('cancel-confirm')
@@ -81,15 +81,15 @@ export async function test_events({ page, origin, evidence, check }) {
   await page.getByRole('button', { name: 'Back', exact: true }).click(); await page.locator('.events-header:visible').waitFor()
   await page.locator('.events-empty').waitFor(); assert.equal(await page.locator('.event-card').count(), 0)
   await page.reload({ waitUntil: 'networkidle' }); await page.locator('.events-empty').waitFor()
-  assert.equal(await page.locator('.events-chip--active').textContent(), 'My campus'); assert.equal(await page.locator('.event-card').count(), 0)
+  assert.equal(await page.locator('.events-chip--active').textContent(), 'Joined'); assert.equal(await page.locator('.event-card').count(), 0)
   assert.equal((await data()).memberships.find(m => m.event_id === 'event_picnic' && m.user_id === 'user_cimoa').status, 'left')
   await shot('my-campus-empty')
   await page.getByRole('button', { name: 'Today', exact: true }).click(); await settle(); await picnic().waitFor()
   assert.equal(await picnic().locator('.event-join').textContent(), 'Join event'); assert.equal(await picnic().locator('.event-manage').count(), 0)
   assert.match(await picnic().locator('.event-count').textContent(), /3 going · 17 spaces/)
-  check('keep spot is read-only; cancellation removes My campus card through refresh and restores recommendation capacity/group access state')
+  check('keep spot is read-only; cancellation removes Joined card through refresh and restores recommendation capacity/group access state')
 
-  for (const [label, expected] of [['This week','Rooftop Film Night'], ['My campus',null], ['Today','Sunset Picnic']]) {
+  for (const [label, expected] of [['This week','Rooftop Film Night'], ['Joined',null], ['Today','Sunset Picnic']]) {
     const before_filter = await storage(); await page.getByRole('button', { name: label, exact: true }).click(); await page.locator('.event-filter-loading').waitFor({ state: 'visible' }); assert.equal(await storage(), before_filter)
     await settle()
     if (expected) assert.equal(await page.locator('.event-title').first().textContent(), expected)

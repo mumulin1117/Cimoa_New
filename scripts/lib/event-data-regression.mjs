@@ -10,7 +10,7 @@ export async function event_data_regression(covers) {
   const image = selector => find(selector)?.querySelector('img')?.currentSrc || ''
   await wait(() => !!find('.event-card .profile-photo[data-media-status=ready]'))
   const cards = () => [...document.querySelectorAll('.event-card')].filter(node => node.getBoundingClientRect().width > 0)
-  assert(find('.events-chip--active')?.textContent === 'My campus' && cards().length === 1 && cards()[0].dataset.eventId === 'event_picnic', 'Restored My campus contains only the current account’s joined event')
+  assert(find('.events-chip--active')?.textContent === 'Joined' && cards().length === 1 && cards()[0].dataset.eventId === 'event_picnic', 'Restored Joined contains only the current account’s joined event')
   assert(image('.event-card').includes('/static/assets/events/picnic.jpg'), 'A legacy saved event receives its own new cover without reseeding attendance')
   const before = JSON.stringify(persisted())
   click('.event-cover'); await wait(() => !!find('.event-detail-cover .profile-photo[data-media-status=ready]'))
@@ -37,7 +37,7 @@ export async function event_data_regression(covers) {
   click('[data-interaction="evDetail.goBack.click.1"]')
   await wait(() => !!find('.events-empty'))
   const after = persisted()
-  assert(cards().length === 0 && after.memberships.find(row => row.event_id === 'event_picnic' && row.user_id === after.session.current_user_id)?.status === 'left', 'Leaving removes the event from My campus and keeps the canonical membership history')
+  assert(cards().length === 0 && after.memberships.find(row => row.event_id === 'event_picnic' && row.user_id === after.session.current_user_id)?.status === 'left', 'Leaving removes the event from Joined and keeps the canonical membership history')
   for (const key of ['requests', 'messages', 'coin_transactions', 'session']) assert(JSON.stringify(after[key]) === JSON.stringify(JSON.parse(before)[key]), `Event cancellation preserves ${key}`)
   return { passed: true, checks, dimensions }
 }

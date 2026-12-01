@@ -8,8 +8,8 @@ import { use_app_store } from '@/stores/store.js'
 import { use_write_loading } from '@/composables/useWriteLoading.js'
 import IcebreakerIcon from './IcebreakerIcon.vue'
 import BrandProgressMark from './BrandProgressMark.vue'
-const props = defineProps({ src: String, duration: Number, feed: Boolean, entry: Object })
-const emit = defineEmits(['progress', 'failure'])
+const props = defineProps({ src: String, duration: Number, feed: Boolean, entry: Object, autoplay: Boolean })
+const emit = defineEmits(['progress', 'failure', 'attempted'])
 const store = use_app_store()
 const receipt_write = use_write_loading()
 async function track_listen() {
@@ -58,6 +58,20 @@ const toggle = async () => {
   try { if (props.feed) uni.$emit('cimoa:voice-play', audio); await audio.play() } catch (cause) { if (current === token) { playing.value = false; error.value = cause.message } }
   finally { if (current === token) pending.value = false }
 }
+let trying_autoplay = false
+watch([() => props.autoplay, pending, error], async ([wanted, waiting]) => {
+  if ((!audio && !error.value) || !wanted || waiting || trying_autoplay || !page_visible || suspended) return
+  trying_autoplay = true
+  let blocked = true
+  try {
+    if (audio && !error.value) {
+      uni.$emit('cimoa:voice-play', audio)
+      await audio.play()
+      blocked = false
+    }
+  } catch { /* 系统要求用户点按时保留可播放的原音轨。 */ }
+  finally { emit('attempted', blocked); trying_autoplay = false }
+}, { immediate: true, flush: 'post' })
 const can_seek = () => page_visible && !suspended && !pending.value && audio && Number.isFinite(audio.duration) && audio.duration > 0
 const seek_at = event => {
   if (!can_seek()) return null

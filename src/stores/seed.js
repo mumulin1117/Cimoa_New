@@ -211,7 +211,7 @@ export function create_seed(now = Date.now()) {
     const starts_at = campus_midnight + offset * 86400000 + hour * 3600000
     return { event_id: `event_${key}`, title, location, category, organizer_id: 'organizer_hkust', description: '', image_url: EVENT_COVERS[`event_${key}`].image_url,
       starts_at, ends_at: starts_at + 7200000, time_zone: 'Asia/Hong_Kong', feed_order: key === 'mic' ? 1 : key === 'yoga' ? 2 : index + 3,
-      featured_tab: key === 'picnic' ? 'Today' : key === 'film' ? 'This week' : key === 'market' ? 'My campus' : null,
+      featured_tab: key === 'picnic' ? 'Today' : key === 'film' ? 'This week' : key === 'market' ? 'Joined' : null,
       capacity: capacities[key], university: 'HKUST', price: 0, address: location,
       latitude: null, longitude: null, schedule: [], notes: '', accessibility: '', weather_plan: '' }
   })

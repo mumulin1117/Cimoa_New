@@ -53,7 +53,7 @@ test('Hydration upgrade preserves edited business data, memberships, preferences
   const old = create_seed(0)
   for (const event of old.events) event.image_url = EVENT_COVERS[event.event_id].legacy_url
   old.memberships.push({ membership_id: 'my_existing_spot', event_id: 'event_picnic', user_id: old.session.current_user_id, status: 'joined', joined_at: 0 })
-  old.event_preferences[0].active_tab = 'My campus'
+  old.event_preferences[0].active_tab = 'Joined'
   const before = clone_data(old)
   const next = upgrade_additive_data(old)
   assert.deepEqual(old, before)
