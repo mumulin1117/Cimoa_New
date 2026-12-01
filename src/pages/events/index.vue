@@ -25,7 +25,7 @@ const { is_loading, run_with_loading: run, cancel_loading: cancel } = use_write_
 const events = computed(() => store.event_feed)
 const target = (kind, id) => { try { return events_destination(store, kind, id) } catch { return '' } }
 const open = (kind, id) => {
-  if (sheet_locked.value || is_loading.value) return
+  if (sheet_locked.value || is_loading.value || attendance_loading.value) return
   if (kind === 'join' && store.event_by_id(id)?.joined) return navigate('detail', id)
   selected_id.value = id
   loading_label.value = kind === 'join' ? 'Joining event…' : 'Cancelling attendance…'

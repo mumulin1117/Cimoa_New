@@ -55,7 +55,7 @@ export function create_toast_controller({ schedule = setTimeout, cancel = clearT
     const previous = current
     const duration = Number.isFinite(options.duration) ? Math.max(2000, Math.min(options.duration, 10000)) : tone === 'error' || tone === 'warning' ? 5000 : 3500
     const id = ++sequence
-    current = Object.freeze({ id, message: text, tone, duration, on_dismiss: options.on_dismiss })
+    current = Object.freeze({ id, message: text, tone, duration, placement: options.placement || 'top', on_dismiss: options.on_dismiss })
     publish(); previous?.on_dismiss?.('replaced')
     timer = schedule(() => dismiss(id, 'timeout'), duration)
     return id

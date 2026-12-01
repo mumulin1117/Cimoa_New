@@ -70,7 +70,7 @@ const check_media = async (store, id, kind) => {
   return row
 }
 export const use_app_store = defineStore('app', {
-  state: () => ({ data: create_seed(), requested_voice: '', autoplay_voice: '', discover_mode: 'Voices', auto_match_guide_session: null, discover_guide_session: null, introduction_forms: [], discover_cursor: null, purchase_products: [], purchase_catalog_status: 'idle', purchase_catalog_error: '', hydration_status: 'idle', hydration_error: '', last_error: '', clock_ms: Date.now() }),
+  state: () => ({ data: create_seed(), requested_voice: '', autoplay_voice: '', discover_voice_index: 0, discover_mode: 'Voices', auto_match_guide_session: null, discover_guide_session: null, introduction_forms: [], discover_cursor: null, purchase_products: [], purchase_catalog_status: 'idle', purchase_catalog_error: '', hydration_status: 'idle', hydration_error: '', last_error: '', clock_ms: Date.now() }),
   getters: {
     auto_match_guide: state => auto_match_guide_context(state.data, state.clock_ms, state.hydration_status, state.auto_match_guide_session),
     discover_guide(state) { return discover_guide_context(state.data, state.clock_ms, state.hydration_status, state.discover_guide_session, this.discover_people[this.discover_card_index]?.user_id || '') },

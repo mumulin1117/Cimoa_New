@@ -14,7 +14,7 @@ onUnmounted(() => { stop(); stop_pending() })
 
 <template>
   <view v-if="pending" class="auth-notice-blocker brand-action-blocker" aria-hidden="true" @touchmove.stop.prevent />
-  <view class="brand-toast-region" :style="toast_motion_style()">
+  <view class="brand-toast-region" :class="{ 'above-tab': current?.placement === 'tab' }" :style="toast_motion_style()">
     <Transition name="brand-toast" mode="out-in">
       <view v-if="current" :key="current.id" class="brand-toast" :class="[`brand-toast--${current.tone}`, { 'brand-action-loading loading': current.busy }, current.busy ? `${current.scope}-action-loading` : '', { 'event-loading': current.busy && current.scope === 'event' }]" :role="current.tone === 'error' ? 'alert' : 'status'" :aria-live="current.tone === 'error' ? 'assertive' : 'polite'" :aria-busy="!!current.busy" aria-atomic="true" :data-toast-id="current.id" :data-toast-tone="current.tone" :data-loading-scope="current.busy ? current.scope : undefined">
         <view class="brand-toast-card">

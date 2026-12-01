@@ -6,7 +6,7 @@ import { can_reply, has_listened, listened_seconds, reveal_progress } from '@/ut
 import UserAvatar from './UserAvatar.vue'
 import RequestAudioPlayer from './RequestAudioPlayer.vue'
 
-const props = defineProps({ entry: { type: Object, required: true }, eventId: String, autoplay: Boolean, nextPerson: Boolean })
+const props = defineProps({ entry: { type: Object, required: true }, eventId: String, autoplay: Boolean, nextPerson: Boolean, photosOnly: Boolean })
 const emit = defineEmits(['navigate', 'join', 'attempted', 'next'])
 const store = use_app_store()
 const user = computed(() => store.user_by_id(props.entry.user_id))
@@ -34,7 +34,7 @@ function profile() {
 }
 </script>
 <template>
-  <view v-if="user" class="voice-card" :class="{ compact: eventId, cue }">
+  <view v-if="user" class="voice-card" :class="{ compact: eventId, cue, photos: photosOnly }">
     <view class="person">
       <view class="avatar"><UserAvatar :src="user.avatar_url" :name="user.user_name" /></view>
       <view class="identity"><text class="name">{{ user.user_name }}</text><text class="meta">{{ [user.age, user.university, !eventId && user.major].filter(Boolean).join(' · ') }}</text></view>
@@ -42,7 +42,7 @@ function profile() {
     <text v-if="!eventId" class="question">{{ entry.question_text }}</text>
     <RequestAudioPlayer ref="player" feed :src="entry.audio_url" :duration="entry.duration_ms" :entry="entry" :autoplay="autoplay" @progress="seconds = $event.seconds" @attempted="blocked => { cue = blocked; emit('attempted') }" @played="cue = false" />
     <template v-if="!eventId">
-      <CampusAlbum class="album" :user-id="entry.user_id" :name="user.user_name" :progress="progress" />
+      <CampusAlbum class="album" :user-id="entry.user_id" :name="user.user_name" :progress="progress" :photos="photosOnly" />
       <text v-if="entry.song" class="song">♪ {{ entry.song.title }} · {{ entry.song.artist }}</text>
     </template>
     <view v-if="!eventId || event?.joined" class="reply" role="button" :tabindex="disabled ? -1 : 0" :aria-disabled="disabled" :style="{ opacity: primary?.kind === 'introduction' ? 0.55 + 0.45 * progress : 1 }" data-interaction="voice.card.primary" @click="act" @keydown.enter="act">{{ primary?.label || 'Say hi' }}</view>

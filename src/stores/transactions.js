@@ -46,6 +46,7 @@ export function transact(store, operation, mutation, options = {}) {
       store.requested_voice = ''
       store.autoplay_voice = ''
       store.discover_mode = 'Voices'
+      store.discover_voice_index = 0
       store.auto_match_guide_session = null
       store.discover_guide_session = null
     }
