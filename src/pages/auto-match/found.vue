@@ -5,20 +5,51 @@ import EventActionLoading from '@/components/EventActionLoading.vue'
 import AutoMatchConfirmDialog from '@/components/AutoMatchConfirmDialog.vue'
 import AutoMatchAcceptingConfirmDialog from '@/components/AutoMatchAcceptingConfirmDialog.vue'
 import AutoMatchFoundLeaveConfirmDialog from '@/components/AutoMatchFoundLeaveConfirmDialog.vue'
+import RequestAudioPlayer from '@/components/RequestAudioPlayer.vue'
 import UserAvatar from '@/components/UserAvatar.vue'
 import ProfilePhoto from '@/components/ProfilePhoto.vue'
-const {frame,c,error,modal,query,busy,is_loading,loading_label,guard,action,motion_style}=use_auto_match_page('found')
+const {frame,c,error,modal,query,busy,is_loading,loading_label,guard,action,reply_ready,motion_style}=use_auto_match_page('found')
 </script>
 <template>
 <SecondaryPageFrame ref="frame" class="auto-match-page auto-match-found" :scroll-locked="!!modal" :style="motion_style">
 <template #header><view data-source-line="1707" class="am-1707-1"><view data-source-line="1708" class="am-1708-2" data-interaction="amFound.askLeaveMatch.click.1" @click="action('askLeaveMatch',$event)" role="button" tabindex="0" :aria-disabled="busy" @keydown.enter="action('askLeaveMatch',$event)" aria-label="Back"><svg data-source-line="1709" class="am-1709-3" viewBox="0 0 24 24" fill="none" stroke="var(--cimoa-icon-primary)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path data-source-line="1709" d="M15 5l-7 7 7 7"></path></svg></view><view data-source-line="1711" class="am-1711-5"><svg data-source-line="1712" class="am-1712-6" viewBox="0 0 26 18" fill="none" stroke-linecap="round"><path data-source-line="1712" d="M6 12 3 2" stroke="var(--cimoa-brand-cyan)" stroke-width="2.4"></path><path data-source-line="1712" d="M13 10V1" stroke="var(--cimoa-brand-connection-violet)" stroke-width="2.4"></path><path data-source-line="1712" d="M20 12l3-10" stroke="var(--cimoa-brand-pink)" stroke-width="2.4"></path></svg><view data-source-line="1713" class="am-1713-10">Match found</view></view><view data-source-line="1715" class="am-1715-11"><svg data-source-line="1716" class="am-1716-12" viewBox="0 0 24 24" fill="none" stroke="var(--cimoa-auto-match-match-deadline-ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle data-source-line="1716" cx="12" cy="12" r="9"></circle><path data-source-line="1716" d="M12 7v5l3.2 2"></path></svg><view data-source-line="1717" class="am-1717-15">{{ c.found_timer }}</view></view></view><FeedbackToast v-if="error" :message="error" @dismiss="error = String()" /></template>
 <view v-if="guard" class="am-error" role="alert">{{ guard }}<view role="button" tabindex="0" data-interaction="amFound.returnHome.error.click.1" @click="action('returnHome')" @keydown.enter="action('returnHome')">Return Home</view></view>
-<template v-else><view data-source-line="1720" class="am-1720-16"><view data-source-line="1721" class="am-1721-17" data-interaction="amFound.openLimitedProfile.click.1" @click="action('openLimitedProfile',$event)" role="button" tabindex="0" :aria-disabled="busy" @keydown.enter="action('openLimitedProfile',$event)"><ProfilePhoto data-source-line="1722" :src="c.am_img" :name="c.person_name" position="50% 26%" class="am-1722-18" /><view data-source-line="1723" class="am-1723-19"></view><view data-source-line="1724" class="am-1724-20"><view data-source-line="1725" class="am-1725-21"><view data-source-line="1726" class="am-1726-22">{{ c.am_name }}</view><svg data-source-line="1727" v-if="c.candidate_verified" class="am-1727-23" viewBox="0 0 24 24" fill="none"><circle data-source-line="1727" cx="12" cy="12" r="11" fill="var(--cimoa-status-verified)"></circle><path data-source-line="1727" d="m7.5 12.4 3 3 6-6.4" stroke="var(--cimoa-surface-card)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></view><view data-source-line="1729" class="am-1729-26"><view data-source-line="1730" class="am-1730-27"><svg data-source-line="1731" class="am-1731-28" viewBox="0 0 24 24" fill="none" stroke="var(--cimoa-surface-card)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path data-source-line="1731" d="M2 8.5l10-4.5 10 4.5-10 4.5z"></path><path data-source-line="1731" d="M6 10.8v4.4c0 1.4 2.7 2.8 6 2.8s6-1.4 6-2.8v-4.4"></path><path data-source-line="1731" d="M22 8.5v5"></path></svg><view data-source-line="1732" class="am-1732-32">{{ c.am_uni }}</view></view><view data-source-line="1734" class="am-1734-33"><svg data-source-line="1735" class="am-1735-34" viewBox="0 0 24 24" fill="none" stroke="var(--cimoa-surface-card)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path data-source-line="1735" d="M2.5 5.5c3.2-1 6.3-.7 9.5 1.2 3.2-1.9 6.3-2.2 9.5-1.2v13c-3.2-1-6.3-.7-9.5 1.2-3.2-1.9-6.3-2.2-9.5-1.2z"></path><path data-source-line="1735" d="M12 6.7v13"></path></svg><view data-source-line="1736" class="am-1736-37">{{ c.am_major }}</view></view><view data-source-line="1738" class="am-1738-38"><svg data-source-line="1739" class="am-1739-39" viewBox="0 0 24 24" fill="none" stroke="var(--cimoa-surface-card)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path data-source-line="1739" d="M9.2 3.8a2.3 2.3 0 0 1 4.6 0V5H17a1 1 0 0 1 1 1v3.3h1.2a2.3 2.3 0 0 1 0 4.6H18V18a1 1 0 0 1-1 1h-3.3v-1.2a2.3 2.3 0 0 0-4.6 0V19H6a1 1 0 0 1-1-1v-3.4h1.2a2.3 2.3 0 0 0 0-4.6H5V6a1 1 0 0 1 1-1h3.2z"></path></svg><view data-source-line="1740" class="am-1740-41">{{ c.am_mbti }}</view></view></view></view></view><view data-source-line="1746" class="am-1746-42">{{ c.shared_title }}</view><view data-source-line="1747" class="am-1747-43">{{ c.shared_copy }}</view><view data-source-line="1748" class="am-shared"><view v-for="i in c.shared_chips" :key="i.item_id" class="am-interest" :style="{background:i.bg,color:i.ink}"><view class="am-emoji">{{ i.emoji }}</view><view>{{ i.label }}</view></view></view><view data-source-line="1753" class="am-1753-45"></view><view data-source-line="1754" class="am-1754-46">{{ c.am_bio }}</view></view></template>
-<template #footer><template v-if="!guard"><view data-source-line="1756" class="am-footer am-1756-47"><view data-source-line="1757" class="am-1757-48"><view data-source-line="1758" class="am-1758-49" data-interaction="amFound.connectAsk.click.1" @click="action('connectAsk',$event)" role="button" tabindex="0" :aria-disabled="busy" @keydown.enter="action('connectAsk',$event)"><view data-source-line="1758" class="am-1758-50">Connect</view></view><view data-source-line="1759" class="am-1759-51" data-interaction="amFound.passMatch.click.1" @click="action('passMatch',$event)" role="button" tabindex="0" :aria-disabled="busy" @keydown.enter="action('passMatch',$event)" aria-label="Skip match"><svg data-source-line="1759" class="am-1759-52" viewBox="0 0 24 24" fill="none" stroke="var(--cimoa-icon-primary)" stroke-width="3" stroke-linecap="round"><path data-source-line="1759" d="M6 6l12 12M18 6 6 18"></path></svg></view></view><view data-source-line="1761" class="am-1761-54" data-interaction="amFound.openLimitedProfile.click.2" @click="action('openLimitedProfile',$event)" role="button" tabindex="0" :aria-disabled="busy" @keydown.enter="action('openLimitedProfile',$event)">View profile</view></view></template></template>
+<view v-else class="found-body">
+  <view class="answer-card">
+    <view class="person-line"><UserAvatar :name="c.person_name" class="answer-avatar" /><view><text class="person-name">{{ c.am_name }}</text><text>{{ c.am_uni }}</text></view></view>
+    <template v-if="c.voice_entry">
+      <text class="answer-question">{{ c.voice_question_text }}</text>
+      <RequestAudioPlayer :key="c.voice_audio_id" feed :entry="c.voice_entry" :src="c.voice_audio_url" :duration="c.voice_duration_ms" />
+    </template>
+    <text v-else>This voice is no longer available.</text>
+  </view>
+  <view class="photo-slot">
+    <ProfilePhoto v-if="reply_ready" class="unlocked-photo" :src="c.am_img" :name="c.person_name" position="50% 26%" />
+    <text v-else>Photo unlocks after you listen</text>
+  </view>
+  <button class="profile-link" :disabled="busy || !reply_ready" data-interaction="amFound.openLimitedProfile.click.2" @click="action('openLimitedProfile')">View profile</button>
+  <view v-if="c.shared_event_names.length || c.shared_chips.length" class="why-match">
+    <text class="person-name">Why this match</text>
+    <text v-for="name in c.shared_event_names" :key="name">Both going: {{ name }}</text>
+    <view class="am-shared"><view v-for="item in c.shared_chips" :key="item.item_id" class="am-interest" :style="{background:item.bg,color:item.ink}">{{ item.emoji }} {{ item.label }}</view></view>
+  </view>
+</view>
+<template #footer><template v-if="!guard"><view data-source-line="1756" class="am-footer am-1756-47"><view data-source-line="1757" class="am-1757-48"><view data-source-line="1758" class="am-1758-49" data-interaction="amFound.connectAsk.click.1" @click="action('connectAsk',$event)" role="button" tabindex="0" :aria-disabled="busy || !reply_ready" @keydown.enter="action('connectAsk',$event)"><view data-source-line="1758" class="am-1758-50">{{ reply_ready ? 'Connect' : c.voice_entry ? 'Listen first · ' + c.voice_time : 'Voice unavailable' }}</view></view><view data-source-line="1759" class="am-1759-51" data-interaction="amFound.passMatch.click.1" @click="action('passMatch',$event)" role="button" tabindex="0" :aria-disabled="busy" @keydown.enter="action('passMatch',$event)" aria-label="Skip match"><svg data-source-line="1759" class="am-1759-52" viewBox="0 0 24 24" fill="none" stroke="var(--cimoa-icon-primary)" stroke-width="3" stroke-linecap="round"><path data-source-line="1759" d="M6 6l12 12M18 6 6 18"></path></svg></view></view></view></template></template>
 <template #overlays><AutoMatchConfirmDialog :modal="modal" :context="c" :busy="busy" @action="action" /><AutoMatchAcceptingConfirmDialog :open="modal === 'accepting'" :context="c" :busy="busy" @action="action" /><AutoMatchFoundLeaveConfirmDialog :open="modal === 'found-leave'" :context="c" :busy="busy" @action="action" /><EventActionLoading :visible="is_loading" :label="loading_label" /></template>
 </SecondaryPageFrame>
 </template>
 <style scoped>
+.found-body { padding: 22rpx 36rpx; color: var(--cimoa-text-primary); }
+.answer-card, .why-match { display: grid; gap: 22rpx; padding: 28rpx; border-radius: 32rpx; background: var(--cimoa-surface-card); }
+.person-line { display: flex; align-items: center; gap: 18rpx; }
+.person-line text, .why-match text { display: block; }
+.answer-avatar { width: 80rpx; height: 80rpx; }
+.person-name, .answer-question { font-weight: 700; font-size: 32rpx; }
+.photo-slot { position: relative; display: grid; place-items: center; overflow: hidden; height: 240rpx; margin-top: 20rpx; border-radius: 28rpx; background: var(--cimoa-surface-tinted); }
+.unlocked-photo { width: 100%; height: 100%; animation: reveal-photo .25s ease-out; }
+@keyframes reveal-photo { from { opacity: 0; } to { opacity: 1; } }
+.profile-link { margin: 12rpx 0; font-size: 26rpx; color: var(--cimoa-text-link); background: var(--cimoa-surface-transparent); }
+.am-1758-49[aria-disabled="true"] { opacity: .45; }
 .auto-match-page { -webkit-font-smoothing: antialiased; line-height: normal; }
 .am-error {
   display: block;
@@ -78,103 +109,6 @@ const {frame,c,error,modal,query,busy,is_loading,loading_label,guard,action,moti
 }
 .am-1716-12 { width: 28.626rpx; flex: none; height: 28.626rpx; flex: none; }
 .am-1717-15 { font-size: 28.625rpx; font-weight: 700; color: var(--cimoa-auto-match-match-deadline-ink); font-variant-numeric: tabular-nums; }
-.am-1720-16 { padding: 0 38.168rpx 45.802rpx; box-sizing: border-box; }
-.am-1721-17 {
-  position: relative;
-  width: 100%;
-  height: 648.855rpx;
-  border-radius: 45.802rpx;
-  overflow: hidden;
-  cursor: pointer;
-  box-shadow: var(--cimoa-shadow-connection-photo);
-}
-.am-1722-18 { width: 100%; height: 100%; object-fit: cover; object-position: 50% 26%; display: block; }
-.am-1723-19 {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 286.26rpx;
-  background: var(--cimoa-gradient-auto-match-17);
-}
-.am-1724-20 { position: absolute; left: 38.168rpx; right: 38.168rpx; bottom: 30.535rpx; color: var(--cimoa-text-inverse); }
-.am-1725-21 { display: flex; align-items: center; gap: 15.268rpx; min-width: 0; }
-.am-1726-22 { font-size: 51.526rpx; font-weight: 800; letter-spacing: -0.03em; min-width: 0; overflow-wrap: anywhere; }
-.am-1727-23 { width: 41.985rpx; flex: none; height: 41.985rpx; flex: none; }
-.am-1729-26 { display: flex; flex-wrap: wrap; gap: 13.359rpx; margin-top: 19.084rpx; }
-.am-1730-27 {
-  display: flex;
-  align-items: center;
-  gap: 11.451rpx;
-  min-height: 68.703rpx;
-  max-width: 100%;
-  padding: 0 22.901rpx;
-  border-radius: 34.352rpx;
-  flex: none;
-  background: var(--cimoa-surface-photo-tag);
-  border: 1px solid var(--cimoa-surface-photo-tag-border);
-  backdrop-filter: blur(15.268rpx);
-}
-.am-1731-28 { width: 30.535rpx; flex: none; height: 30.535rpx; flex: none; }
-.am-1732-32 {
-  font-size: 28.625rpx;
-  font-weight: 600;
-  color: var(--cimoa-text-inverse);
-  white-space: normal;
-  overflow-wrap: anywhere;
-  min-width: 0;
-  padding: 10rpx 0;
-}
-.am-1734-33 {
-  display: flex;
-  align-items: center;
-  gap: 11.451rpx;
-  min-height: 68.703rpx;
-  max-width: 100%;
-  padding: 0 22.901rpx;
-  border-radius: 34.352rpx;
-  flex: none;
-  background: var(--cimoa-surface-photo-tag);
-  border: 1px solid var(--cimoa-surface-photo-tag-border);
-  backdrop-filter: blur(15.268rpx);
-}
-.am-1735-34 { width: 30.535rpx; flex: none; height: 30.535rpx; flex: none; }
-.am-1736-37 {
-  font-size: 28.625rpx;
-  font-weight: 600;
-  color: var(--cimoa-text-inverse);
-  white-space: normal;
-  overflow-wrap: anywhere;
-  min-width: 0;
-  padding: 10rpx 0;
-}
-.am-1738-38 {
-  display: flex;
-  align-items: center;
-  gap: 11.451rpx;
-  min-height: 68.703rpx;
-  max-width: 100%;
-  padding: 0 22.901rpx;
-  border-radius: 34.352rpx;
-  flex: none;
-  background: var(--cimoa-surface-photo-tag);
-  border: 1px solid var(--cimoa-surface-photo-tag-border);
-  backdrop-filter: blur(15.268rpx);
-}
-.am-1739-39 { width: 30.535rpx; flex: none; height: 30.535rpx; flex: none; }
-.am-1740-41 {
-  font-size: 28.625rpx;
-  font-weight: 600;
-  color: var(--cimoa-text-inverse);
-  white-space: normal;
-  overflow-wrap: anywhere;
-  min-width: 0;
-  padding: 10rpx 0;
-}
-.am-1746-42 { font-size: 49.618rpx; font-weight: 800; letter-spacing: -0.025em; margin-top: 41.985rpx; }
-.am-1747-43 { font-size: 32.442rpx; color: var(--cimoa-text-secondary); margin-top: 11.451rpx; }
-.am-1753-45 { height: 1.909rpx; background: var(--cimoa-surface-event-divider); margin: 34.352rpx 0; }
-.am-1754-46 { font-size: 32.442rpx; color: var(--cimoa-text-profile-bio); line-height: 1.45; text-wrap: pretty; }
 .am-1756-47 {
   display: flex;
   flex-direction: column;

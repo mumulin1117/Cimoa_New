@@ -1,3 +1,4 @@
+import { can_reply } from '../utils/voiceListening.js'
 import {computed,nextTick,onUnmounted,ref,watch} from 'vue'
 import {onHide,onLoad,onShow,onReady,onUnload} from '@dcloudio/uni-app'
 import {use_app_store,make_operation_id} from '@/stores/store.js'
@@ -48,10 +49,16 @@ export function use_auto_match_page(page) {
     if(kind==='distance')draft.value.distance_max=Math.round(ratio*100)
     else{const [min,max]=kind==='age'?[18,35]:[100,250],value=Math.round(min+(max-min)*ratio),low=`${kind}_min`,high=`${kind}_max`;if(Math.abs(value-draft.value[low])<=Math.abs(value-draft.value[high]))draft.value[low]=Math.min(value,draft.value[high]);else draft.value[high]=Math.max(value,draft.value[low])}
   }
+  const reply_ready = computed(() => {
+    const voice = c.value.voice_entry
+    return !!voice && can_reply(voice.user_id, voice.question_id, voice.audio_id, store)
+  })
   const action=async(name,event,row)=>{
     if(unloaded||!visible||busy.value)return
     if(action_labels[name])loading_label.value=action_labels[name]
     if(name==='closeSheet'||name==='stayInPool'||name==='standardMatch'){modal.value='';return}
+    if (name === 'editVoice') return go('/pages/profile/voice-intro')
+    if (page === 'found' && ['connectAsk','confirmConnect','openLimitedProfile'].includes(name) && !reply_ready.value) return
     if(name==='goBack')return back()
     if(name==='returnHome'){await home();return}
     if(name==='openHistory'){await go('/pages/auto-match/history');return}
@@ -64,6 +71,7 @@ export function use_auto_match_page(page) {
     if(name==='onAgeTrack'||name==='onHeightTrack'||name==='onDistanceTrack'){await track(name==='onAgeTrack'?'age':name==='onHeightTrack'?'height':'distance',event);return}
     if(name==='savePrefs'){if(!draft.value)return;const patch=Object.fromEntries(Object.entries(draft.value).filter(([k])=>k!=='owner_user_id'));const result=await write(()=>store.update_match_preferences(patch));if(result?.success){const returned=await back();if(returned!==false&&!error.value)show_toast(FEEDBACK.preferences_updated,{tone:'success'})}return}
     if(name==='joinPool'){
+      if (!c.value.my_voice_ready) return
       if(c.value.active){await go(store.matching_context(c.value.active.match_id).route,'replace');return}
       if(c.value.access_error){error.value=c.value.access_error;return}
       if(store.free_matches_remaining===0&&store.coin_balance<10){modal.value='insufficient-standard';return}
@@ -89,6 +97,6 @@ export function use_auto_match_page(page) {
   onUnload(unload)
   onUnmounted(unload)
   const motion_style={'--match-pulse-duration':`${MOTION.match_pulse}ms`,'--match-pulse-delay':`${MOTION.match_pulse_delay}ms`,'--match-connected-duration':`${MOTION.match_connected}ms`}
-  return{store,frame,match_id,c,error,modal,draft,query,busy,is_loading,loading_label,guard,action,follow,motion_style,prefs_source,prefs_target}
+  return{store,frame,match_id,c,error,modal,draft,query,busy,is_loading,loading_label,guard,action,follow,reply_ready,motion_style,prefs_source,prefs_target}
 }
 const structuredCloneSafe=value=>JSON.parse(JSON.stringify(value))

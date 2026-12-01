@@ -2,8 +2,8 @@
 import { computed, onUnmounted, ref } from 'vue'
 import { onHide, onLoad, onShow } from '@dcloudio/uni-app'
 import { use_app_store } from '@/stores/store.js'
-import { event_reply_blocker } from '@/stores/voiceFeed.js'
-import { introduction_event, remember_introduction_event } from '@/utils/voiceListening.js'
+import { event_reply_blocker, voice_feed } from '@/stores/voiceFeed.js'
+import { can_reply, introduction_event, remember_introduction_event } from '@/utils/voiceListening.js'
 import { use_write_loading } from '@/composables/useWriteLoading.js'
 import { use_event_media, persist_recording as save_recording } from '@/composables/useEventMedia.js'
 import SecondaryPageFrame from '@/components/SecondaryPageFrame.vue'
@@ -26,7 +26,12 @@ const entry_error = ref('')
 const source_event = computed(() => event_id.value || introduction_event(store.auth_context, draft_id.value))
 const route_context = computed(() => source_event.value ? '&event_id=' + encodeURIComponent(source_event.value) : '')
 const context = computed(() => store.introduction_context(user_id.value, draft_id.value))
-const access_error = computed(() => entry_error.value || event_reply_blocker(store.data, source_event.value, user_id.value, store.clock_ms) || context.value.error || context.value.blocker || (!context.value.question ? 'Choose a question before recording your answer.' : ''))
+const listening_error = computed(() => {
+  const voice = voice_feed(store.data, store.clock_ms).find(row => row.user_id === user_id.value)
+  if (voice && can_reply(voice.user_id, voice.question_id, voice.audio_id, store)) return ''
+  return 'Listen to their voice intro before replying.'
+})
+const access_error = computed(() => entry_error.value || event_reply_blocker(store.data, source_event.value, user_id.value, store.clock_ms) || context.value.error || context.value.blocker || listening_error.value || (!context.value.question ? 'Choose a question before recording your answer.' : ''))
 const motion = use_icebreaker_motion({ auth_context: () => store.auth_context, user_id: () => user_id.value, question_id: () => context.value.question?.question_id || '', kind: 'voice' })
 const audio_source = computed(() => recording_draft.value?.url || context.value.audio?.media_url || '')
 const audio_duration = computed(() => recording_draft.value?.duration_ms || context.value.audio?.duration_ms || 0)
@@ -45,7 +50,7 @@ const { open: guide_open, step: guide_step, busy: guide_busy, error: guide_error
 onLoad(options => {
   user_id.value = String(options?.user_id || ''); draft_id.value = String(options?.draft_id || '')
   event_id.value = String(options?.event_id || '')
-  if (event_reply_blocker(store.data, source_event.value, user_id.value)) return
+  if (event_reply_blocker(store.data, source_event.value, user_id.value, store.clock_ms) || listening_error.value) return
   if (!draft_id.value && options?.question_id) {
     const opened = store.stage_introduction_form(user_id.value, String(options.question_id), 'voice', { same_question: true })
     if (!opened.success) { entry_error.value = opened.message; return }

@@ -74,7 +74,7 @@ const confirm_unblock = async () => {
     <template #overlays>
       <EventConfirmDialog :open="!!target" :busy="is_loading" :label="target ? `Unblock ${target_name}?` : 'Unblock account'" close-interaction="unblockOpen.closeUnblock.click.1" style="--event-dialog-bottom: var(--app-safe-bottom);" @close="close_unblock">
         <text class="event-dialog-title">Unblock {{ target_name }}?</text>
-        <text class="event-dialog-copy">{{ target_kind === 'organizer' ? 'Events from this organizer can be recommended again. Your event attendance and group chats will not change.' : 'This does not restore your previous connection, chat history, pending request, or Auto Match history.' }}</text>
+        <text class="event-dialog-copy">{{ target_kind === 'organizer' ? 'Events from this organizer can be recommended again. Your event attendance and group chats will not change.' : 'This does not restore your previous connection, chat history, pending request, or Voice Match history.' }}</text>
         <text v-if="dialog_error" class="event-dialog-error" role="alert">{{ dialog_error }}</text>
         <view class="event-dialog-primary" role="button" tabindex="0" :aria-disabled="is_loading" data-interaction="unblockOpen.confirmUnblock.click.1" @click="confirm_unblock" @keydown.enter="confirm_unblock">Unblock</view>
         <view class="event-dialog-secondary" role="button" tabindex="0" :aria-disabled="is_loading" data-interaction="unblockOpen.closeUnblock.click.2" @click="close_unblock" @keydown.enter="close_unblock">Cancel</view>

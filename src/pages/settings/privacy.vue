@@ -27,14 +27,14 @@ const visibility = computed(() => store.privacy_visibility)
 const privacy = computed(() => store.current_settings.privacy || {})
 const visibility_options = [
   { value: 'discover', label: 'Visible in Discover' },
-  { value: 'auto_match', label: 'Auto Match only' },
+  { value: 'auto_match', label: 'Voice Match only' },
   { value: 'hidden', label: 'Temporarily hidden' },
 ]
 const visibility_note = computed(() => visibility.value === 'hidden'
-  ? 'Your profile won’t appear in Discover or Auto Match. Existing chats and joined events stay open.'
+  ? 'Your profile won’t appear in Discover or Voice Match. Existing chats and joined events stay open.'
   : visibility.value === 'auto_match'
-    ? 'You won’t appear in Discover browsing, but Auto Match can still suggest you.'
-    : 'Visible in Discover and Auto Match. Student verification status is shown on your profile.')
+    ? 'You won’t appear in Discover browsing, but Voice Match can still suggest you.'
+    : 'Visible in Discover and Voice Match. Student verification status is shown on your profile.')
 const toggles = [
   ['show_online', 'Show online status'],
   ['show_year', 'Show academic year'],

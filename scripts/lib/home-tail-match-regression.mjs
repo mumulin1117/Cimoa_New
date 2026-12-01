@@ -45,7 +45,7 @@ export async function home_tail_match_regression({ kind = 'default', mode = 'ins
   check(cards.length === (empty ? 0 : cards.length) && (empty || cards.length > 0), 'The fixture uses real empty or populated Home entities')
   check(root.querySelectorAll('.main-tab-scroll').length === 1, 'Home retains its single main content scroll-view')
   const primary = empty ? root.querySelector('[data-interaction="home.startAutoMatch.click.2"]') : buttons[0]
-  check(!!primary && primary.innerText.trim() === 'Start Auto Match', 'The source primary action retains its visible English label')
+  check(!!primary && primary.querySelector('.match-entry-copy text, .match-entry-copy uni-text')?.textContent === 'Voice Match', 'The source primary action retains its visible English label')
   check(primary.getAttribute('role') === 'button' && primary.getAttribute('tabindex') === '0', 'Start Auto Match remains a focusable semantic button')
   check(primary.dataset.target === '/pages/auto-match/index', 'The action targets the existing Auto Match entry')
   if (empty) {

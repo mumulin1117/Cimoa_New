@@ -56,7 +56,7 @@ function profile() {
       <text v-if="!eventId" class="meta">{{ [user.university, user.major].filter(Boolean).join(' · ') }}</text>
     </view></view>
     <text v-if="!eventId" class="question">{{ entry.question_text }}</text>
-    <RequestAudioPlayer :key="receipt" feed :src="entry.audio_url" :duration="entry.duration_ms" :entry="entry" :autoplay="autoplay" @attempted="blocked => { cue = blocked; emit('attempted') }" @click="cue = false" @failure="failed = $event" />
+    <RequestAudioPlayer :key="receipt" feed :src="entry.audio_url" :duration="entry.duration_ms" :entry="entry" :autoplay="autoplay" @attempted="blocked => { cue = blocked; emit('attempted') }" @played="cue = false" @failure="failed = $event" />
     <text v-if="!eventId && entry.song" class="song">♪ {{ entry.song.title }} · {{ entry.song.artist }}</text>
     <view v-if="label" class="reply" role="button" :tabindex="disabled ? -1 : 0" :aria-disabled="disabled" data-interaction="voice.card.primary" @click="act" @keydown.enter="act">{{ label }}</view>
     <view v-if="!eventId" class="profile" role="button" tabindex="0" data-interaction="voice.card.profile" @click="profile" @keydown.enter="profile">View profile</view>

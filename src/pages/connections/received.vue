@@ -2,6 +2,8 @@
 import { computed, onUnmounted, ref } from 'vue'
 import { onHide, onLoad } from '@dcloudio/uni-app'
 import { use_app_store } from '@/stores/store.js'
+import { voice_feed } from '@/stores/voiceFeed.js'
+import { can_reply } from '@/utils/voiceListening.js'
 import { use_write_loading } from '@/composables/useWriteLoading.js'
 import SecondaryPageFrame from '@/components/SecondaryPageFrame.vue'
 import ConnectionPageHeader from '@/components/ConnectionPageHeader.vue'
@@ -20,12 +22,24 @@ const gallery_index = ref(0)
 const { is_loading, run_with_loading, cancel_loading } = use_write_loading()
 onLoad(options => { request_id.value = String(options?.request_id || ''); match_id.value = String(options?.match_id || '') })
 const request = computed(() => match_id.value ? store.match_invitation(match_id.value) : store.request_detail(request_id.value)), person = computed(() => request.value?.other)
+const incoming_voice = computed(() => {
+  if (request.value?.kind === 'match') return voice_feed(store.data, store.clock_ms, { invitation_id: match_id.value })[0]
+  const media = request.value?.audio
+  if (!media) return null
+  return { user_id: request.value.sender_id, question_id: request.value.question_id, audio_id: media.media_id,
+    audio_url: media.media_url, duration_ms: media.duration_ms, question_text: request.value.question }
+})
+const accept_ready = computed(() => {
+  if (request.value?.kind === 'text') return true
+  const voice = incoming_voice.value
+  return voice && can_reply(voice.user_id, voice.question_id, voice.audio_id, store)
+})
 const photos = computed(() => person.value ? store.photos_for_user(person.value.user_id) : []), gallery_photo = computed(() => photos.value[gallery_index.value] || null)
 const open_gallery = index => { if (!is_loading.value && !navigating.value) { gallery_index.value = index; sheet.value = 'gallery' } }
 const access_error = computed(() => !store.session.is_authenticated ? 'Your session has expired. Please sign in again.' : !!request_id.value === !!match_id.value || !request.value || request.value.recipient_id !== store.session.current_user_id ? 'This request is unavailable.' : request.value.status !== 'pending' ? 'This request has already been handled.' : '')
 const back = async () => { if (is_loading.value || navigating.value || sheet.value || decision.value) return; try { await frame.value.navigate_back('/pages/home/index') } catch (cause) { error.value = cause.message } }
 const resolve = async () => {
-  if (!decision.value || is_loading.value || access_error.value) return
+  if (!decision.value || is_loading.value || access_error.value || (decision.value === 'accept' && !accept_ready.value)) return
   error.value = ''
   const next = decision.value; decision.value = ''; pending_action.value = next
   const operation_id = `request:${request_id.value}:${next}`
@@ -39,7 +53,7 @@ const resolve = async () => {
   } catch (cause) { error.value = cause.message } finally { navigating.value = false }
 }
 const return_home = async () => { if (is_loading.value || navigating.value || sheet.value) return; try { await frame.value.navigate_relaunch('/pages/home/index') } catch (cause) { error.value = cause.message } }
-const choose = value => { if (!is_loading.value && !navigating.value && !access_error.value) { sheet.value = ''; decision.value = value } }
+const choose = value => { if (value === 'accept' && !accept_ready.value) return; if (!is_loading.value && !navigating.value && !access_error.value) { sheet.value = ''; decision.value = value } }
 const report = async () => { if (is_loading.value || !person.value) return; sheet.value = ''; try { await frame.value.navigate_forward(`/pages/safety/report-user?target_user_id=${encodeURIComponent(person.value.user_id)}&context_id=${encodeURIComponent(request_id.value || match_id.value)}`) } catch (cause) { error.value = cause.message } }
 const block = async () => {
   if (is_loading.value || !person.value) return
@@ -59,8 +73,8 @@ onHide(() => { decision.value = ''; sheet.value = ''; navigating.value = false; 
     <template #footer>
       <view v-if="!access_error" class="received-footer">
         <view class="received-fade" />
-        <view class="received-answer-card"><scroll-view scroll-y class="received-answer-scroll"><text class="received-question">{{ request.kind === 'match' ? 'Auto Match' : request.question }}</text><text v-if="request.kind === 'match'" class="connection-answer">You both found a match. Choose whether you would like to connect.</text><text v-else-if="request.kind === 'text'" class="connection-answer">{{ request.text }}</text><RequestAudioPlayer v-else-if="request.audio" :src="request.audio.media_url" :duration="request.audio.duration_ms" /><text v-else class="connection-answer" role="alert">This voice recording is unavailable. Please try again.</text></scroll-view></view>
-        <view class="received-actions"><view class="connection-secondary" role="button" tabindex="0" :aria-disabled="is_loading || navigating" data-interaction="reqReceived.notNow.click.1" @click="choose('decline')" @keydown.enter="choose('decline')">Decline</view><view class="connection-primary" role="button" tabindex="0" :aria-disabled="is_loading || navigating" data-interaction="reqReceived.accept.click.1" @click="choose('accept')" @keydown.enter="choose('accept')">Accept</view></view>
+        <view class="received-answer-card"><scroll-view scroll-y class="received-answer-scroll"><text class="received-question">{{ incoming_voice?.question_text || (request.kind === 'match' ? 'Voice Match' : request.question) }}</text><text v-if="request.kind === 'text'" class="connection-answer">{{ request.text }}</text><RequestAudioPlayer v-else-if="incoming_voice" :feed="request.kind === 'match'" :entry="incoming_voice" :src="incoming_voice.audio_url" :duration="incoming_voice.duration_ms" /><text v-else class="connection-answer" role="alert">This voice recording is unavailable. Please try again.</text></scroll-view></view>
+        <view class="received-actions"><view class="connection-secondary" role="button" tabindex="0" :aria-disabled="is_loading || navigating" data-interaction="reqReceived.notNow.click.1" @click="choose('decline')" @keydown.enter="choose('decline')">Decline</view><view class="connection-primary" role="button" tabindex="0" :aria-disabled="!accept_ready || is_loading || navigating" data-interaction="reqReceived.accept.click.1" @click="choose('accept')" @keydown.enter="choose('accept')">{{ accept_ready ? 'Accept' : 'Listen first' }}</view></view>
       </view>
       <FeedbackToast v-if="error && !sheet" :message="error" @dismiss="error = String()" />
     </template>

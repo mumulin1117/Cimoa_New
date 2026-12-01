@@ -29,7 +29,7 @@ const voices = computed(() => {
         <view class="avatar"><UserAvatar :src="store.user_by_id(row.user_id)?.avatar_url" :name="store.user_by_id(row.user_id)?.user_name" /></view>
         <view><text class="name">{{ store.user_by_id(row.user_id)?.user_name }}</text><text class="meta">{{ row.question_text }}</text></view>
       </view>
-      <view @click.stop @keydown.enter.stop><RequestAudioPlayer feed :src="row.audio_url" :duration="row.duration_ms" :entry="row" /></view>
+      <RequestAudioPlayer feed :src="row.audio_url" :duration="row.duration_ms" :entry="row" />
     </view>
   </view>
 </template>

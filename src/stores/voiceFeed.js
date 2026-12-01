@@ -13,6 +13,18 @@ export function discovery_filters(data) {
   return { campus: 'All', event: 'All', sort: 'Same campus first', ...saved }
 }
 
+// 两批静态录音的发布时间取自资源入库提交，旧安装也使用相同时间。
+function published_time(data, person) {
+  if (person.bio_audio_id) {
+    const media = data.media_files.find(row => row.media_id === person.bio_audio_id)
+    return media?.published_at || media?.created_at || 0
+  }
+  if (person.bio_voice_removed || !person.voice_intro?.synthetic) return 0
+  if (['voice_chloe_sunday', 'voice_liam_sunday', 'voice_lina_sunday'].includes(person.voice_intro.audio_id)) return 1796109413000
+  if (['user_zane', 'user_linden', 'user_evan', 'user_coco', 'user_anna', 'user_bella'].includes(person.user_id)) return 1796112843000
+  return 0
+}
+
 export function order_discovery(data, rows, filters) {
   const owner = owner_id(data)
   const me = data.users.find(person => person.user_id === owner)
@@ -25,28 +37,37 @@ export function order_discovery(data, rows, filters) {
       member.user_id === person.user_id && member.status === 'joined' && shared_events.has(member.event_id))
     if (filters.campus === 'My university' && !campus) continue
     if (filters.event === 'Going to the same event' && !event) continue
-    const date = row.published_at ?? data.media_files.find(media => media.media_id === person.bio_audio_id)?.published_at ?? 0
+    const date = row.published_at ?? published_time(data, person)
     const interests = person.interest_ids.filter(id => me.interest_ids.includes(id)).length
     ranked.push({ row, campus, event, date, interests })
   }
   ranked.sort((a, b) => {
     if (filters.sort === 'Newest voices' && a.date !== b.date) return b.date - a.date
     if (filters.sort === 'Same event first' && a.event !== b.event) return b.event - a.event
-    return b.campus - a.campus || b.event - a.event || b.date - a.date || b.interests - a.interests || a.row.user_id.localeCompare(b.row.user_id)
+    const group = b.campus - a.campus || b.event - a.event || b.date - a.date
+    if (group) return group
+    if (Number.isInteger(a.row.discover_order) && Number.isInteger(b.row.discover_order)) return a.row.discover_order - b.row.discover_order
+    return b.interests - a.interests || a.row.user_id.localeCompare(b.row.user_id)
   })
   return ranked.map(item => item.row)
 }
 
-export function voice_feed(auth, now = Date.now(), { mine = false, discover = false } = {}) {
+export function voice_feed(auth, now = Date.now(), { mine = false, discover = false, invitation_id = null } = {}) {
   if (!authenticated(auth, now)) return []
   const owner = owner_id(auth)
   const me = auth.users.find(person => person.user_id === owner)
   if (!me) return []
+  // 收件人能试听主动发给自己的待处理匹配，即使发送方没有公开 Discover 资料。
+  const invitation = invitation_id && auth.match_sessions.find(match => match.match_id === invitation_id &&
+    match.candidate_id === owner && match.status === 'waiting' && match.self_accepted && !match.peer_accepted)
   const rows = []
   for (const person of auth.users) {
     const id = person.user_id
     if (mine && id !== owner) continue
-    if (!mine && (id === owner || !visible(auth, id) || !person.discoverable || privacy_for(auth, id).discover_visible === false)) continue
+    if (!mine && (id === owner || !visible(auth, id))) continue
+    if (invitation_id) {
+      if (!invitation || id !== invitation.owner_user_id || privacy_for(auth, id).auto_match_visible === false) continue
+    } else if (!mine && (!person.discoverable || privacy_for(auth, id).discover_visible === false)) continue
     const media = person.bio_audio_id && auth.media_files.find(row => row.media_id === person.bio_audio_id && row.owner_user_id === id && row.kind === 'audio')
     const intro = person.bio_voice_removed ? null : person.voice_intro
     if (person.bio_audio_id && !media) continue
@@ -59,7 +80,7 @@ export function voice_feed(auth, now = Date.now(), { mine = false, discover = fa
     if (!question) continue
     const event_ids = privacy_for(auth, id).event_visible === false ? [] : auth.memberships.filter(row => row.user_id === id && row.status === 'joined').map(row => row.event_id)
     const row = { user_id: id, question_id, question_text: question.text, audio_id: media?.media_id || intro.audio_id || audio_url, audio_url, duration_ms,
-      published_at: media?.published_at || 0, song: auth.songs.find(song => song.song_id === person.song_id) || null, university: person.university, event_ids }
+      published_at: published_time(auth, person), song: auth.songs.find(song => song.song_id === person.song_id) || null, university: person.university, event_ids }
     rows.push(row)
   }
   if (mine) return rows

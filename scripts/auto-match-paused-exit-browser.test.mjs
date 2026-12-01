@@ -82,7 +82,7 @@ try {
     assert.deepEqual(data.coin_transactions, fixture.coin_transactions)
   }
   const visible_dialog = async page => {
-    await page.getByRole('dialog', { name: 'Auto Match / Queue / Leaving', exact: true }).waitFor()
+    await page.getByRole('dialog', { name: 'Voice Match / Queue / Leaving', exact: true }).waitFor()
     await page.waitForFunction(() => {
       const panel = document.querySelector('.event-dialog--open .event-dialog-panel')
       return panel && getComputedStyle(panel).opacity === '1'
@@ -109,7 +109,7 @@ try {
   await back.screenshot({ path: path.join(output, 'back-leave-confirmation.png') })
   assert.deepEqual(await read(back), original)
   await control(back, 'sheetLeaving.stayInPool.click.1').tap()
-  await back.getByRole('dialog', { name: 'Auto Match / Queue / Leaving', exact: true }).waitFor({ state: 'hidden' })
+  await back.getByRole('dialog', { name: 'Voice Match / Queue / Leaving', exact: true }).waitFor({ state: 'hidden' })
   assert.deepEqual(await read(back), original)
   assert.equal(await writes(back), 0)
   check('Back opens the leave confirmation; Stay in Pool keeps the paused session and performs zero writes')

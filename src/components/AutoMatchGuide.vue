@@ -7,10 +7,10 @@ defineProps({ open: { type: Boolean, default: false }, step: { type: Number, def
 const emit = defineEmits(['next', 'back', 'skip', 'relayout'])
 const spotlight = ref(null)
 const steps = Object.freeze([
-  { title: 'Meet your campus, one person at a time', description: 'Auto Match helps you meet another student who’s available to connect.', action: 'Show me how', icon: 'lightning' },
-  { title: 'Make it your kind of match', description: 'Set the preferences that matter to you. You can change them before joining the pool.', action: 'Next', icon: 'filter' },
-  { title: 'You choose when to begin', description: 'Joining starts a search using the free match or coin amount shown on this page. Nothing starts during this guide.', action: 'Next', icon: 'lightning' },
-  { title: 'A match is only the beginning', description: 'You both choose whether to connect before chat opens. During a search, you can pause or leave the pool.', action: 'Got it', icon: 'people' },
+  { title: 'Hear them first', description: 'Voice Match starts with a 12-second voice intro, not a photo.', action: 'Show me how', icon: 'mic' },
+  { title: 'Your voice unlocks it', description: 'Record your intro once; you can re-record anytime.', action: 'Next', icon: 'mic' },
+  { title: 'You choose after listening', description: 'Connect only after you’ve heard them; the photo appears after you listen.', action: 'Next', icon: 'people' },
+  { title: 'A match is only the beginning', description: 'You both choose whether to connect before chat opens.', action: 'Got it', icon: 'people' },
 ])
 defineExpose({ remeasure: () => spotlight.value?.remeasure() })
 </script>

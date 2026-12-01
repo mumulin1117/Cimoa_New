@@ -1,5 +1,6 @@
 import { clone_data } from './seed.js'
 import * as s from './selectors.js'
+import { voice_feed } from './voiceFeed.js'
 import { choose_match_candidate } from './localMatching.js'
 import { matching_distance } from './matchingCatalog.js'
 import { connection_for } from './connectionEntities.js'
@@ -7,7 +8,7 @@ import { apply_priority, match_route } from './matchState.js'
 import { get_runtime, transact, operation, make_id, failure, unavailable, require_student, require_target, add_transaction, connect_users } from './transactions.js'
 const own_match = (data,id) => { const row=data.match_sessions.find(m=>m.match_id===id&&m.owner_user_id===s.owner_id(data));s.ensure(row,'This match session is unavailable.');return row }
 const allowed = { searching:['paused','left'], paused:['searching','left'], found:['waiting','passed','left'], waiting:['left'] }
-const require_pool = data => { require_student(data);s.ensure(s.privacy_for(data,s.owner_id(data)).auto_match_visible!==false,'Enable Auto Match visibility in Privacy before joining the pool.') }
+const require_pool = data => { require_student(data);s.ensure(s.privacy_for(data,s.owner_id(data)).auto_match_visible!==false,'Enable Voice Match visibility in Privacy before joining the pool.') }
 const require_distance = data => {const prefs=data.match_preferences.find(p=>p.owner_user_id===s.owner_id(data)),me=data.users.find(u=>u.user_id===s.owner_id(data));s.ensure(prefs&&(prefs.distance_max>=100||data.users.some(u=>u.user_id!==me.user_id&&matching_distance(data,me,u)!==null)),'Distance information is unavailable. Set Distance to 100+ km to continue.')}
 const admission = (data,row) => {
   const root=data.match_sessions.find(m=>m.match_id===(row.pool_id||row.match_id)&&m.owner_user_id===row.owner_user_id)
@@ -23,7 +24,7 @@ const set_candidate = (data,row,now) => {
 export const auto_match_actions = {
   start_match(operation_id) {
     const available=get_runtime(this).services.matching_available
-    if(available===false)return unavailable('Auto Match service')
+    if(available===false)return unavailable('Voice Match service')
     return transact(this,operation(operation_id,'match',[]),(data,now)=>{
       require_pool(data);s.ensure(!s.active_match(data,now),'A match session is already active.')
       require_distance(data)
@@ -42,7 +43,7 @@ export const auto_match_actions = {
   },
   retry_match(id,operation_id) {
     const available=get_runtime(this).services.matching_available
-    if(available===false)return unavailable('Auto Match service')
+    if(available===false)return unavailable('Voice Match service')
     return transact(this,operation(operation_id,'match-retry',id),(data,now)=>{
       require_pool(data);require_distance(data)
       const previous=own_match(data,id),root=admission(data,previous),status=s.match_status(previous,now)
@@ -105,7 +106,8 @@ export const auto_match_actions = {
         s.ensure(status==='searching'&&Number.isInteger(event.queue_position)&&event.queue_position>0&&(event.estimated_wait_seconds==null||Number.isFinite(event.estimated_wait_seconds)&&event.estimated_wait_seconds>=0),'Invalid queue update.')
         row.queue_position=event.queue_position;row.estimated_wait_seconds=event.estimated_wait_seconds??null
       }else if(event.type==='found'){
-        s.ensure(status==='searching'&&s.match_visible(data,event.user_id)&&s.social_eligible(data,event.user_id)&&!s.connected(data,event.user_id),'This person is unavailable for Auto Match.');require_target(data,event.user_id)
+        s.ensure(voice_feed(data, now).some(voice => voice.user_id === event.user_id), 'This person has no available voice introduction.')
+        s.ensure(status==='searching'&&s.match_visible(data,event.user_id)&&s.social_eligible(data,event.user_id)&&!s.connected(data,event.user_id),'This person is unavailable for Voice Match.');require_target(data,event.user_id)
         row.candidate_id=event.user_id;row.status='found';row.expires_at=now+45000
       }else if(event.type==='accepted'){
         s.ensure(status==='waiting'&&row.self_accepted&&row.candidate_id===event.user_id,'This match invitation is no longer available.')

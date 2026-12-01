@@ -35,6 +35,9 @@ async function select_filter(key, event) {
   const result = await filter_write.run_with_loading(() => store.update_discover_filter(key, value))
   if (result?.message) show_toast(result.message)
 }
+const voice_notice = ref('')
+const frame_visible = ref(false)
+const content_loading = ref(true)
 const voices = computed(() => voice_feed(store.data, store.clock_ms, { discover: true }))
 
 const anchor = computed(() => {
@@ -42,11 +45,17 @@ const anchor = computed(() => {
   if (voices.value.some(row => row.user_id === requested_voice.value)) return 'voice-' + requested_voice.value
   return ''
 })
+watch([anchor, frame_visible], ([id, visible], _, on_cleanup) => {
+  if (!id || !visible || typeof document === 'undefined') return
+  // H5 的卡片与 scroll-view 同帧挂载，等布局就绪后再定位到对应语音。
+  const raf = requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: 'start', inline: 'nearest' }))
+  on_cleanup(() => cancelAnimationFrame(raf))
+}, { flush: 'post' })
 onLoad(options => { if (options?.voice) store.requested_voice = String(options.voice) })
-watch([requested_voice, () => store.hydration_status, voices], ([id, status, rows]) => {
-  if (id && status === 'ready' && !rows.some(row => row.user_id === id)) {
+watch([requested_voice, () => store.hydration_status, voices, frame_visible, content_loading], ([id, status, rows, visible, loading]) => {
+  if (id && visible && !loading && status === 'ready' && !rows.some(row => row.user_id === id)) {
     store.requested_voice = ''; store.autoplay_voice = ''
-    show_toast('This voice is no longer available.')
+    voice_notice.value = 'This voice is no longer available.'
   }
 }, { immediate: true })
 function select_mode(next) {
@@ -93,7 +102,7 @@ const primary = computed(() => {
 const surface = use_send_surface_source({ identity: () => ({ auth_context: store.auth_context, user_id: person.value?.user_id || '' }), element: () => frame.value?.$el || frame.value, anchor: () => send_element.value?.$el || send_element.value })
 const prefs_surface = use_send_surface_source({ controller: match_preferences_surface, identity: () => ({ auth_context: store.auth_context, user_id: store.session.current_user_id }), element: () => frame.value?.$el || frame.value })
 const target = (kind, id) => { try { return discover_destination(store, kind, id) } catch { return '' } }
-const content_loading = ref(false), first_reveal = ref(false), entrance_phase = ref('idle'), ready_photo_id = ref('')
+const first_reveal = ref(false), entrance_phase = ref('idle'), ready_photo_id = ref('')
 const decoded_photos = new Map()
 const entrance = create_discover_entrance({ change: phase => { entrance_phase.value = phase } })
 const loading_changed = value => { content_loading.value = value; if (value) first_reveal.value = true; entrance.set_loading(value) }
@@ -155,15 +164,31 @@ const observe_deck = async () => {
   }
   measure_deck()
 }
+function read_voice_link() {
+  const page = getCurrentPages().at(-1)
+  const path = globalThis.location?.hash?.slice(1) || page?.$page?.fullPath || ''
+  if (path.split('?')[0] !== '/pages/discover/index') return
+  const id = new URLSearchParams(path.split('?')[1] || '').get('voice')
+  if (id) store.requested_voice = id
+}
 onMounted(() => {
+  read_voice_link()
+  window.addEventListener('hashchange', read_voice_link)
   if (typeof ResizeObserver !== 'undefined') resize_observer = new ResizeObserver(schedule_measurement)
   window.addEventListener('resize', schedule_measurement)
   observe_deck()
 })
 watch(() => !!person.value, observe_deck, { flush: 'post' })
-onShow(() => { page_visible = true; navigating.value = false; stop_interaction(); observe_deck() })
-onHide(() => { page_visible = false; cancelAnimationFrame(measurement_frame); stop_interaction(); entrance.interrupt() })
-onUnmounted(() => { page_visible = false; resize_observer?.disconnect(); cancelAnimationFrame(measurement_frame); window.removeEventListener('resize', schedule_measurement); stop_interaction(); entrance.dispose(); stop_motion_watch?.() })
+onShow(() => {
+  page_visible = true
+  frame_visible.value = true
+  read_voice_link()
+  navigating.value = false
+  stop_interaction()
+  observe_deck()
+})
+onHide(() => { frame_visible.value = false; voice_notice.value = ''; page_visible = false; cancelAnimationFrame(measurement_frame); stop_interaction(); entrance.interrupt() })
+onUnmounted(() => { page_visible = false; resize_observer?.disconnect(); cancelAnimationFrame(measurement_frame); window.removeEventListener('hashchange', read_voice_link); window.removeEventListener('resize', schedule_measurement); stop_interaction(); entrance.dispose(); stop_motion_watch?.() })
 
 watch([() => store.auth_context, () => people.value.map(item => item.user_id)], ([context, ids], [previous_context, previous = []] = []) => {
   if (context === previous_context && ids.length === previous.length && ids.every((id, index) => id === previous[index])) return
@@ -328,10 +353,10 @@ const styles = computed(() => [0, 1, 2].map(depth => deck_card_style({ depth, x:
     <template #footer="{ ready }">
       <view class="discover-footer" v-if="mode === 'Photos' || navigation_error">
         <FeedbackToast v-if="navigation_error" :message="navigation_error" @dismiss="navigation_error = String()" />
-        <view v-if="mode === 'Photos'" ref="send_element" class="discover-send" :class="{ 'discover-send--waiting': primary?.disabled }" role="button" :tabindex="primary?.disabled ? -1 : 0" :aria-disabled="!ready || !person || navigating || dragging || settling || resetting || primary?.disabled" :aria-busy="navigating" data-interaction="photo.sayHi.click.1" :data-target="person ? target('primary', person.user_id) : ''" @click="ready && person && navigate('primary', person.user_id)" @keydown.enter="ready && person && navigate('primary', person.user_id)" @keydown.space.prevent="ready && person && navigate('primary', person.user_id)"><text class="discover-send-label">{{ primary?.label || 'Reply with your voice' }}</text></view>
+        <view v-if="mode === 'Photos'" ref="send_element" class="discover-send" :class="{ 'discover-send--waiting': primary?.disabled }" role="button" :tabindex="primary?.disabled ? -1 : 0" :aria-disabled="!ready || !person || navigating || dragging || settling || resetting || !!primary?.disabled" :aria-busy="navigating" data-interaction="photo.sayHi.click.1" :data-target="person ? target('primary', person.user_id) : ''" @click="ready && person && navigate('primary', person.user_id)" @keydown.enter="ready && person && navigate('primary', person.user_id)" @keydown.space.prevent="ready && person && navigate('primary', person.user_id)"><text class="discover-send-label">{{ primary?.label || 'Reply with your voice' }}</text></view>
       </view>
     </template>
-    <template #overlays><EventActionLoading :visible="filter_write.is_loading.value" label="Updating filters…" /><DiscoverGuide :open="guide.open.value" :step="guide.step.value" :busy="guide.busy.value" :error="guide.error.value" :target-user-id="guide.target_user_id.value" @next="guide.next" @back="guide.back" @skip="guide.skip" /><EventActionLoading :visible="guide.is_loading.value" label="Updating your preferences…" /></template>
+    <template #overlays><FeedbackToast v-if="voice_notice" :message="voice_notice" @dismiss="voice_notice = String()" /><EventActionLoading :visible="filter_write.is_loading.value" label="Updating filters…" /><DiscoverGuide :open="guide.open.value" :step="guide.step.value" :busy="guide.busy.value" :error="guide.error.value" :target-user-id="guide.target_user_id.value" @next="guide.next" @back="guide.back" @skip="guide.skip" /><EventActionLoading :visible="guide.is_loading.value" label="Updating your preferences…" /></template>
   </MainTabFrame>
   </Teleport>
   </Teleport>

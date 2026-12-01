@@ -1,6 +1,7 @@
 import { ONBOARDING_GOALS } from '../utils/onboardingFlow.js'
 import { authenticated, owner_id } from './selectors.js'
-// Source prefGroups -> the same numeric/catalog fields used by Auto Match.
+// Source prefGroups -> the same numeric/catalog fields used by Voice Match.
+export const MATCH_LANGUAGES = ['English', 'Cantonese', 'Mandarin']
 export function profile_preference_groups(data, draft, now) {
   if (!authenticated(data, now) || !draft) return []
   const me = data.users.find(u => u.user_id === owner_id(data))
@@ -17,7 +18,7 @@ export function profile_preference_groups(data, draft, now) {
     group('Drinking habits', choices('drinking', [['No preference', 'All'], ['Doesn’t drink', 'Never'], 'Socially', 'Regularly'])),
     group('Distance', [['On campus', { distance_max: 1 }], ['Within 5 km', { distance_max: 5 }], ['Anywhere in city', { distance_max: 100 }]]),
     group('Religion', choices('religion', [['No preference', 'All'], 'Same religion', 'Open to all'])),
-    group('Preferred language', choices('language', ['English', 'Cantonese', 'Mandarin'])),
+    group('Preferred language', choices('language', MATCH_LANGUAGES)),
     group('Gender preference', choices('gender', [['Show me everyone', 'Everyone'], 'Women', 'Men'])),
   ]
 }

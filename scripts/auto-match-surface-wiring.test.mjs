@@ -12,7 +12,7 @@ const defer = () => { let resolve; const promise = new Promise(done => { resolve
 
 function home_fixture() {
   const calls = [], gate = defer(), controller = {}, endpoints = {}
-  const store = { auth_context: 'account-a', session: { current_user_id: 'user-a' }, home_feed: { status: 'ready', cards: [], match_card: null, destinations: { match: '/pages/auto-match/index', profile: '/pages/profile/index', discover: '/pages/discover/index' } } }
+  const store = { auto_match_guide: { eligible: false }, auth_context: 'account-a', session: { current_user_id: 'user-a' }, home_feed: { status: 'ready', cards: [], match_card: null, destinations: { match: '/pages/auto-match/index', profile: '/pages/profile/index', discover: '/pages/discover/index' } } }
   const surface = { borrowed: ref(false), navigate: async (user_id, dispatch) => { calls.push({ kind: 'surface', user_id, anchor: endpoints.source.anchor(), identity: endpoints.source.identity() }); return dispatch() } }
   const args = {
     ref, computed, watch() {}, getCurrentInstance: () => ({ proxy: {} }), onUnmounted() {}, nextTick: async () => {}, onHide() {}, onShow() {}, onResize() {},

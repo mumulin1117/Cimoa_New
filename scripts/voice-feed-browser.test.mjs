@@ -41,6 +41,11 @@ try {
   const chloe = visible('#voice-user_chloe')
   await chloe.waitFor()
   assert.equal(await page.locator('.discover-deck:visible').count(),0)
+  await chloe.locator('[aria-label="Pause voice introduction"], .voice-card.cue .request-audio-play').first().waitFor()
+  await page.waitForFunction(() => {
+    const top = document.getElementById('voice-user_chloe')?.getBoundingClientRect().top
+    return top >= 0 && top < 600
+  })
   const anchorBox = await chloe.boundingBox()
   assert(anchorBox.y >= 0 && anchorBox.y < 600)
   assert.equal(await visible('[data-interaction="discover.mode.Voices"]').getAttribute('aria-pressed'),'true')

@@ -31,9 +31,14 @@ test('两个 Discover 模式使用同一账号的校园、活动和持久化排�
   assert.deepEqual(voices().map(row => row.user_id).sort(), ['user_bella', 'user_chloe'])
   assert.deepEqual(store.discover_people.map(row => row.user_id), ['user_bella'])
   assert.ok(store.update_discover_filter('event', 'All').success)
+  const campus_order = voices().map(row => row.user_id)
   assert.ok(store.update_discover_filter('sort', 'Same event first').success)
+  const events_order = voices().map(row => row.user_id)
+  assert.notDeepEqual(events_order, campus_order)
   assert.ok(voices().slice(0, 2).some(row => row.user_id === 'user_bella'))
   assert.ok(store.update_discover_filter('sort', 'Newest voices').success)
+  assert.notDeepEqual(voices().map(row => row.user_id), campus_order)
+  assert.notDeepEqual(voices().map(row => row.user_id), events_order)
   assert.equal(fixture(disk()).store.discover_filters.sort, 'Newest voices')
   assert.equal(store.update_discover_filter('sort', 'unknown').success, false)
 })
@@ -63,4 +68,37 @@ test('听过回执在重载后保留，本人删除录音后无法回复', async
   assert.ok((await store.save_my_voice_intro({ audio_id: null })).success)
   assert.equal(voice_feed(fixture(disk()).store.data, store.clock_ms, { mine: true }).length, 0)
   assert.equal(can_reply(...args, store), false)
+})
+
+test('重新发布的真实媒体在另一账号的同组内排在最前，匹配排除无声用户', () => {
+  const seed = create_seed()
+  const zane = seed.users.find(row => row.user_id === 'user_zane')
+  const replacement = { ...seed.media_files[0], media_id: 'recording_zane', owner_user_id: zane.user_id,
+    media_url: 'indexeddb://recording_zane', synthetic: false, question_id: zane.icebreaker_ids[0], published_at: Date.now() }
+  seed.media_files.push(replacement)
+  zane.bio_audio_id = replacement.media_id
+  const { store } = fixture(seed)
+  const voices = voice_feed(store.data, store.clock_ms)
+  assert.equal(voices[0].audio_id, replacement.media_id)
+  assert.ok(voices.every(row => row.user_id !== TEST_USER_ID))
+  const pool = () => match_candidates(store.data, store.clock_ms, 'match_liam')
+  assert.ok(pool().every(person => voices.some(row => row.user_id === person.user_id)))
+  assert.ok(pool().some(person => person.interest_ids.includes(store.match_preferences.interest_ids[0])))
+  const orders = []
+  for (const mode of ['Similar interests', 'A mix', 'Surprise me']) {
+    assert.ok(store.update_match_preferences({ goal_id: 'friends', interest_mode: mode, interest_ids: ['music', 'photography'] }).success)
+    orders.push(pool().map(person => person.user_id).join(','))
+  }
+  assert.equal(new Set(orders).size, 3)
+})
+
+test('待处理匹配只把邀请者的语音提供给收件人', () => {
+  const seed = create_seed()
+  const liam = seed.users.find(person => person.user_id === 'user_liam')
+  liam.discoverable = false
+  const match = seed.match_sessions[0]
+  Object.assign(match, { owner_user_id: liam.user_id, candidate_id: TEST_USER_ID, status: 'waiting', self_accepted: true, peer_accepted: false })
+  assert.ok(!voice_feed(seed).some(row => row.user_id === liam.user_id))
+  assert.deepEqual(voice_feed(seed, Date.now(), { invitation_id: match.match_id }).map(row => row.user_id), [liam.user_id])
+  assert.deepEqual(voice_feed(seed, Date.now(), { invitation_id: 'missing' }), [])
 })

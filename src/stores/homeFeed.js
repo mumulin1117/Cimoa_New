@@ -3,7 +3,7 @@ import { authenticated, owner_id, visible, user_by_id, goals_for_user, owned_mat
 import { connection_for, connection_request } from './connectionEntities.js'
 import { direct_conversation } from './directMessaging.js'
 
-const labels = { connected: 'Connected', auto_match: 'Auto Match', match_invite: 'Invite', invite: 'Invite', sent: 'Sent' }
+const labels = { connected: 'Connected', auto_match: 'Voice Match', match_invite: 'Invite', invite: 'Invite', sent: 'Sent' }
 const groups = { connected: 0, auto_match: 1, match_invite: 2, invite: 3, sent: 4 }
 const by_recency = (a, b) => b.activity_at - a.activity_at || a.source_id.localeCompare(b.source_id)
 const match_route = row => `/pages/auto-match/${row.status}?match_id=${encodeURIComponent(row.match_id)}`

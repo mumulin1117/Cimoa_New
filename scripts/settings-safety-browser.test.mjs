@@ -48,15 +48,15 @@ try {
     check('Privacy opens from Settings with source visibility choice and seven Store-backed controls')
 
     const before = await state()
-    await page.getByRole('radio', { name: 'Auto Match only' }).click()
+    await page.getByRole('radio', { name: 'Voice Match only' }).click()
     await page.locator('.loading').waitFor()
     assert.equal((await state()).settings[0].privacy.discover_visible, before.settings[0].privacy.discover_visible)
     await page.locator('.loading').waitFor({ state: 'detached' })
     assert.equal((await state()).settings[0].privacy.discover_visible, false)
     assert.equal((await state()).settings[0].privacy.auto_match_visible, true)
     await page.reload()
-    assert.equal(await page.getByRole('radio', { name: 'Auto Match only' }).getAttribute('aria-checked'), 'true')
-    assert.match(await page.locator('.settings-page-note').innerText(), /Auto Match can still suggest/)
+    assert.equal(await page.getByRole('radio', { name: 'Voice Match only' }).getAttribute('aria-checked'), 'true')
+    assert.match(await page.locator('.settings-page-note').innerText(), /Voice Match can still suggest/)
     check('Visibility waits for custom Loading, persists canonical flags and restores after refresh')
 
     await page.getByRole('switch', { name: 'Show academic year' }).click()

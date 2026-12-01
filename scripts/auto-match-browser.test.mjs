@@ -64,6 +64,8 @@ try{
     await click('amSearching.pauseQueue.click.1');await page.locator('.auto-match-paused').waitFor();await page.reload();await page.locator('.auto-match-paused').waitFor();const saved=await read();await click('amPaused.askLeave.click.1');await page.waitForTimeout(280);await click('sheetLeaving.stayInPool.click.1');assert.equal(await read(),saved)
   }
   if(pageName==='found'){
+    await page.locator('.answer-card [data-interaction="voice.feed.play"]').click()
+    await page.locator('.unlocked-photo').waitFor({timeout:22000})
     const read=()=>page.evaluate(key=>localStorage.getItem(key),STATE_KEY),click=id=>page.locator(`[data-interaction="${id}"]:visible`).first().click(),before=await read()
     await click('amFound.openLimitedProfile.click.2');await page.locator('.expanded-profile-page').waitFor();assert.ok(page.url().includes('user_zane'));await page.locator('[data-interaction="expanded.collapse.click.1"]').click();await page.locator('.auto-match-found').waitFor();assert.equal(await read(),before)
     await click('amFound.askLeaveMatch.click.1');await sheet_shot('leave-match','sheetAmFoundLeave');await click('sheetAmFoundLeave.closeSheet.click.2');await page.waitForTimeout(280);assert.equal(await read(),before)
@@ -77,8 +79,8 @@ try{
   }
   if(pageName==='history'){
     const read=()=>page.evaluate(key=>localStorage.getItem(key),STATE_KEY),before=await read();await page.locator('[data-interaction="amHistory.h.go.click.1"]').first().click();await page.locator('.auto-match-found').waitFor();assert.ok(page.url().includes('match_liam'));assert.equal(await read(),before);await page.goBack();await page.locator('.auto-match-history').waitFor();await page.locator('[data-interaction="amHistory.goBack.click.1"]').click();await page.locator('.auto-match-index').waitFor();assert.equal(await read(),before);await page.locator('[data-interaction="amEntry.openHistory.click.1"]').click();await page.locator('.auto-match-history').waitFor();assert.equal(await read(),before)
-    const empty=structuredClone(data);empty.match_sessions=[];const second=await context_for(browser,STATE_KEY,empty),p=await second.newPage();await p.goto(server.origin+'/#/pages/auto-match/history');await p.getByText('No Auto Match history in the last 30 days.',{exact:true}).waitFor();await second.close()
-    const blocked=structuredClone(data);blocked.blocked_users.push({block_id:'pixel_block',owner_user_id:'user_cimoa',user_id:'user_liam',created_at:now});const third=await context_for(browser,STATE_KEY,blocked),q=await third.newPage();await q.goto(server.origin+'/#/pages/auto-match/history');await q.getByText('No Auto Match history in the last 30 days.',{exact:true}).waitFor();await third.close()
+    const empty=structuredClone(data);empty.match_sessions=[];const second=await context_for(browser,STATE_KEY,empty),p=await second.newPage();await p.goto(server.origin+'/#/pages/auto-match/history');await p.getByText('No Voice Match history in the last 30 days.',{exact:true}).waitFor();await second.close()
+    const blocked=structuredClone(data);blocked.blocked_users.push({block_id:'pixel_block',owner_user_id:'user_cimoa',user_id:'user_liam',created_at:now});const third=await context_for(browser,STATE_KEY,blocked),q=await third.newPage();await q.goto(server.origin+'/#/pages/auto-match/history');await q.getByText('No Voice Match history in the last 30 days.',{exact:true}).waitFor();await third.close()
   }
   if(['passed','expired','no-match'].includes(pageName)){
     const prefix={'passed':'amPassed','expired':'amExpired','no-match':'amNoMatch'}[pageName],read=()=>page.evaluate(key=>localStorage.getItem(key),STATE_KEY),before=await read()

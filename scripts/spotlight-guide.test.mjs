@@ -51,8 +51,8 @@ test('all guide components compile as Vue 3 script-setup with one shared visual 
 test('Auto Match preserves its four teaching steps, target mapping and default interaction IDs', () => {
   const source = read('AutoMatchGuide')
   assert.equal((source.match(/title: '/g) || []).length, 4)
-  assert.match(source, /Meet your campus, one person at a time/)
-  assert.match(source, /Nothing starts during this guide/)
+  assert.match(source, /Hear them first/)
+  assert.match(source, /Connect only after you’ve heard them/)
   assert.match(source, /:targets="AUTO_MATCH_GUIDE_TARGETS"/)
   assert.deepEqual(AUTO_MATCH_GUIDE_TARGETS, ['.home-match', '.am-1505-49', '.am-1504-45', ''])
   const f = fixture({ interactionPrefix: 'autoMatchGuide', interactiveTarget: false })

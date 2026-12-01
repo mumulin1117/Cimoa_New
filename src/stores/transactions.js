@@ -43,6 +43,9 @@ export function transact(store, operation, mutation, options = {}) {
     if (auth_context_key(store.data) !== auth_context_key(data)) {
       store.introduction_forms = []
       store.discover_cursor = null
+      store.requested_voice = ''
+      store.autoplay_voice = ''
+      store.discover_mode = 'Voices'
       store.auto_match_guide_session = null
       store.discover_guide_session = null
     }

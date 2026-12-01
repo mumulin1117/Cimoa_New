@@ -178,7 +178,7 @@ const confirm_block = async () => {
     </view>
 
     <template #footer>
-      <view v-if="person" class="expanded-footer"><FeedbackToast v-if="error" :message="error" @dismiss="error = String()" /><view class="expanded-send" :class="{ 'expanded-send--waiting': (locked || request_context.primary?.disabled) }" role="button" :tabindex="skeleton || (locked || request_context.primary?.disabled) ? -1 : 0" :aria-disabled="skeleton || is_self || is_loading || navigating || (locked || request_context.primary?.disabled)" data-interaction="expanded.sayHi.click.1" @click="say_hi" @keydown.enter="say_hi">{{ primary_label }}</view></view>
+      <view v-if="person" class="expanded-footer"><FeedbackToast v-if="error" :message="error" @dismiss="error = String()" /><view class="expanded-send" :class="{ 'expanded-send--waiting': (locked || request_context.primary?.disabled) }" role="button" :tabindex="skeleton || (locked || request_context.primary?.disabled) ? -1 : 0" :aria-disabled="skeleton || is_self || is_loading || navigating || locked || !!request_context.primary?.disabled" data-interaction="expanded.sayHi.click.1" @click="say_hi" @keydown.enter="say_hi">{{ primary_label }}</view></view>
     </template>
 
     <template #overlays>

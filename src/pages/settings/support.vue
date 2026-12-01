@@ -30,7 +30,7 @@ const faqs = [
   ['Where can I view my reports?', 'Open Submitted Reports in Settings to review your report history and the available delivery status.'],
   ['How do I reset my password?', 'Choose Forgot password on the login screen, enter your account email, then enter your reset code to choose a new password.'],
   ['Can Cimoa change iOS permissions?', 'No. Cimoa can check the current status and open iOS Settings, but only you can grant or deny system permissions.'],
-  ['What happens when I block someone?', 'Blocking removes the current connection, requests, Auto Match candidate, private chat and its messages. Unblocking does not restore them.'],
+  ['What happens when I block someone?', 'Blocking removes the current connection, requests, Voice Match candidate, private chat and its messages. Unblocking does not restore them.'],
   ['How do coin purchases work?', 'Choose a package in Coins & Purchases to check current App Store pricing and availability. Coins are added only after verification. Failed or cancelled attempts do not change your balance.'],
   ['What should I include in my message?', 'Choose the topic that best matches your concern. Describe what happened, what you expected and any steps that may help us understand the issue. Do not include your password or payment details.'],
 ]

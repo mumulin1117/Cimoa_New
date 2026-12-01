@@ -4,6 +4,7 @@ import {onHide} from '@dcloudio/uni-app'
 import {use_auto_match_page} from '@/composables/useAutoMatchPage.js'
 import {bind_card_pointer_events as bind_pointer_events,create_pointer_gesture} from '@/utils/discoverSwipe.js'
 import {nearest_range_bound,range_pointer_position,range_pointer_value,range_with_bound} from '@/utils/rangeSlider.js'
+import { MATCH_LANGUAGES } from '@/stores/profilePreferences.js'
 import SecondaryPageFrame from '@/components/SecondaryPageFrame.vue'
 import EventActionLoading from '@/components/EventActionLoading.vue'
 import AutoMatchConfirmDialog from '@/components/AutoMatchConfirmDialog.vue'
@@ -13,7 +14,7 @@ import ProfilePhoto from '@/components/ProfilePhoto.vue'
 const {store,frame,c,error,modal,draft,query,busy,is_loading,loading_label,guard,action,prefs_target}=use_auto_match_page('preferences')
 const preference_fields = computed(() => [
   { key: 'gender', label: 'Gender', values: ['Everyone', 'Women', 'Men', 'Non-binary'] },
-  { key: 'language', label: 'Language', values: ['All', ...new Set(store.data.users.flatMap(person => person.languages || []))] },
+  { key: 'language', label: 'Language', values: ['All', ...new Set([...MATCH_LANGUAGES, ...store.data.users.flatMap(person => person.languages || [])])] },
   { key: 'goal_id', label: 'Goal', values: store.data.goals.map(goal => goal.item_id), labels: store.data.goals.map(goal => goal.label) },
   { key: 'interest_mode', label: 'Interest matching', values: ['Similar interests', 'A mix', 'Surprise me'] }
 ])
@@ -73,6 +74,7 @@ onUnmounted(()=>{cancel_range_drags();range_drags.forEach(({dispose})=>dispose()
 <view v-if="guard" class="am-error" role="alert">{{ guard }}<view role="button" tabindex="0" data-interaction="amPrefs.returnHome.error.click.1" @click="action('returnHome')" @keydown.enter="action('returnHome')">Return Home</view></view>
 <template v-else>
 <view v-if="draft" class="matching-options">
+  <text>Voice Match matches by voice answers and shared events first.</text>
   <picker v-for="field in preference_fields" :key="field.key" :aria-label="field.label" mode="selector"
     :range="field.labels || field.values" :value="field.values.indexOf(draft[field.key])"
     @change="draft[field.key] = field.values[Number($event.detail.value)]">

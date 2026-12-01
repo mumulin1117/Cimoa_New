@@ -66,7 +66,7 @@ try {
         await node.tap()
       }
       if (kind.startsWith('flow')) {
-        await tap('amFound.connectAsk.click.1')
+        await page.locator('.answer-card [data-interaction="voice.feed.play"]').click(); await page.locator('.unlocked-photo').waitFor({timeout:22000}); await tap('amFound.connectAsk.click.1')
         await tap('sheetAccepting.confirmConnect.click.1')
         await page.locator('.auto-match-waiting').waitFor({ state: 'visible' })
       }

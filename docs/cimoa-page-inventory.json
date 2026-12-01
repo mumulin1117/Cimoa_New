@@ -2756,21 +2756,19 @@
       "backToDiscover@5804"
     ],
     "return_owner": "replace_route 在 Home/Discover/Events 间切换，不 Push",
-    "completion_navigation": "顶部切换 Voices、Events、Photos。回复带上目标人和问题进入录音；活动内回复还带活动 ID。已有关系沿用原有决定。",
+    "completion_navigation": "Voices 与 Photos 共用筛选。＋ 打开我的语音简介。活动入口进入 Events Tab。",
     "fixed_regions": "DiscoverHeroHeader、模式切换、CustomTabBar；照片主操作仅在 Photos 内显示。",
-    "scroll_region": "Voices 和 Events 使用主 Tab 的纵向滚动区；从 Home 进入语音可定位对应卡。Photos 保留原来独立的卡片堆叠。",
+    "scroll_region": "Voices 使用主 Tab 的纵向滚动区；从 Home 进入时定位并尝试播放目标卡。Photos 使用原有卡片堆叠。",
     "top_safe_area_owner": "DiscoverHeroHeader",
     "bottom_safe_area_owner": "CustomTabBar",
     "interaction_ids": [
       "discover.mode.Voices",
-      "discover.mode.Events",
       "discover.mode.Photos",
       "voice.feed.play",
       "voice.feed.retry",
       "voice.card.primary",
       "voice.card.profile",
       "discover.voices.events",
-      "discover.events.detail",
       "photo.browse.drag.1",
       "photo.openMe.click.1",
       "photo.openDiscoverFilters.click.1",
@@ -2861,7 +2859,8 @@
     "visual_audit_artifact": "docs/ui-restoration/discover-request-deck/difference-audit.md",
     "acceptance_notes": "已登录冷启动首屏、80% 试听门槛、录音和 10 coins 确认、活动报名、Photos 切换、资源重试及草稿恢复均经本地 Chrome 验证。Chloe、Liam、Lina 按确认使用约 10–11 秒的 HeyGen 首版。真机和 WKWebView 尚待验收。",
     "previous_implementation_commit": "f8924a99",
-    "previous_acceptance_evidence": "docs/ui-restoration/discover-request-deck/swipe-2026-10-20/acceptance.json"
+    "previous_acceptance_evidence": "docs/ui-restoration/discover-request-deck/swipe-2026-10-20/acceptance.json",
+    "voice_loop_acceptance": "docs/cimoa-voice-loop-acceptance.md"
   },
   {
     "source_screen": "Discover / Profile / Expanded",
@@ -4751,7 +4750,6 @@
     "bottom_safe_area_owner": "BottomSafeArea",
     "interaction_ids": [
       "amFound.askLeaveMatch.click.1",
-      "amFound.openLimitedProfile.click.1",
       "amFound.connectAsk.click.1",
       "amFound.passMatch.click.1",
       "amFound.openLimitedProfile.click.2",
@@ -4828,7 +4826,8 @@
     "source_lock": "locked",
     "visual_acceptance": "passed",
     "evidence": "docs/ui-restoration/auto-match-found/acceptance.json",
-    "source_lock_artifact": "docs/ui-restoration/auto-match-found/source-contract.json"
+    "source_lock_artifact": "docs/ui-restoration/auto-match-found/source-contract.json",
+    "voice_loop_acceptance": "docs/cimoa-voice-loop-acceptance.md"
   },
   {
     "source_screen": "Auto Match / Found / Accepting",
@@ -9404,7 +9403,9 @@
     "visual_acceptance": "pending",
     "source_lock_artifact": "docs/ui-restoration/account-profile/source-contract.json",
     "visual_audit_artifact": "docs/ui-restoration/account-profile/difference-audit.md",
-    "acceptance_evidence": "docs/ui-restoration/account-profile/source-browser-acceptance.json"
+    "acceptance_evidence": "docs/ui-restoration/account-profile/source-browser-acceptance.json",
+    "voice_loop_acceptance": "docs/cimoa-voice-loop-acceptance.md",
+    "voice_intro_route": "/pages/profile/voice-intro"
   },
   {
     "source_screen": "Profile / Personal / Preview",

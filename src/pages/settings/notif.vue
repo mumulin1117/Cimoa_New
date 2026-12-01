@@ -32,7 +32,7 @@ const rows = [
   ['requests', 'New connection requests'],
   ['accepted', 'Accepted requests'],
   ['messages', 'Messages'],
-  ['auto_match', 'Auto Match'],
+  ['auto_match', 'Voice Match'],
   ['events', 'Event reminders'],
   ['organizer', 'Organizer updates'],
   ['calls', 'Video calls'],

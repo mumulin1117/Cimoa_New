@@ -142,7 +142,7 @@ onUnmounted(cancel_refresh)
           <view class="home-profile" role="button" tabindex="0" aria-label="Open profile" :aria-disabled="navigating" data-interaction="home.openMe.click.1" :data-target="target('profile')" @click="navigate('profile')" @keydown.enter="navigate('profile')"><view class="profile-icon"><SourceIcon name="person" /></view></view>
           <CimoaBrand />
           <view ref="match_header" class="home-match" role="button" tabindex="0" aria-label="Voice Match" :aria-disabled="navigating" :aria-busy="navigating" data-interaction="home.startAutoMatch.click.1" :data-target="target('match')" @click="navigate('match', 'header', $event)" @keydown.enter="navigate('match', 'header', $event)">
-            <view class="flash-icon"><SourceIcon name="lightning" /></view>
+            <view class="flash-icon"><SourceIcon name="mic" /></view>
             <text v-if="home.quota?.remaining > 0" class="quota-badge" :aria-label="`${home.quota?.remaining} free matches remaining`">{{ home.quota?.remaining }}</text>
             <image v-else-if="home.quota?.is_paid" class="coin-badge" src="/static/assets/coins/home-coin-badge.png" mode="aspectFit" aria-label="Paid matching after daily free quota" />
           </view>
