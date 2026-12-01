@@ -46,7 +46,6 @@ export const onboarding_actions = {
         data.media_files.push(...created)
         if (replace_id) data.profile_photos.find(row => row.photo_id === replace_id && row.user_id === user.user_id).media_url = created[0].media_url
         else for (const media of created) { const photo_id = make_id('photo'); data.profile_photos.push({ photo_id, user_id: user.user_id, media_url: media.media_url, position: current.user.photo_ids.length }); current.user.photo_ids.push(photo_id) }
-        current.user.avatar_url = data.profile_photos.find(row => row.photo_id === current.user.photo_ids[0]).media_url
         return current.user.photo_ids
       }, { expected_owner: user.user_id })
       if (result.success) return result
@@ -65,7 +64,7 @@ export const onboarding_actions = {
       if (action === 'remove') { ids.splice(index, 1); data.profile_photos = data.profile_photos.filter(row => row.photo_id !== photo_id) }
       else { const to = action === 'primary' ? 0 : action === 'earlier' ? index - 1 : index + 1; ensure(to >= 0 && to < ids.length, 'This photo cannot move further.'); ids.splice(index, 1); ids.splice(to, 0, photo_id) }
       ids.forEach((id, position) => { data.profile_photos.find(row => row.photo_id === id).position = position })
-      user.photo_ids = ids; user.avatar_url = data.profile_photos.find(row => row.photo_id === ids[0])?.media_url || ''
+      user.photo_ids = ids
     })
   },
   begin_onboarding(expected_account_id) {

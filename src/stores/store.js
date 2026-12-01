@@ -1,3 +1,4 @@
+import { can_reply } from '../utils/voiceListening.js'
 import { discovery_choices, discovery_filters, order_discovery } from './voiceFeed.js'
 import { computed } from 'vue'
 import { defineStore } from 'pinia'
@@ -449,6 +450,11 @@ export const use_app_store = defineStore('app', {
     submit_support() { return unavailable('Support delivery') },
     async save_my_voice_intro({ audio_id, question_id }, { is_current = () => true } = {}) {
       const previous = this.current_user?.bio_audio_id
+      const expected_context = auth_context_key(this.data)
+      if (audio_id !== null) {
+        try { await check_media(this, audio_id, 'audio') }
+        catch (error) { return failure('media_failed', error.message) }
+      }
       const result = transact(this, null, (data, now) => {
         const user = data.users.find(row => row.user_id === s.owner_id(data))
         if (audio_id !== null) {
@@ -460,18 +466,25 @@ export const use_app_store = defineStore('app', {
         }
         user.bio_audio_id = audio_id
         user.bio_voice_removed = audio_id === null
-      }, { is_current })
+      }, { is_current, expected_context })
       if (result.success && previous && previous !== audio_id) {
         const cleanup = await this.discard_media(previous)
         if (!cleanup.success && cleanup.reason !== 'media_in_use') this.last_error = cleanup.message
       }
       return result
     },
-    remember_voice_listen(key, expected_context) {
+    remember_voice_listen(key, expected_context, played = null) {
       return transact(this, null, data => {
+        const identity = JSON.parse(key)
+        s.ensure(identity.length === 4 && identity[0] === expected_context, 'Your account changed. Please try again.')
         const settings = data.settings.find(row => row.owner_user_id === s.owner_id(data))
         settings.heard_voices ||= []
-        if (!settings.heard_voices.includes(key)) settings.heard_voices.push(key)
+        if (played) {
+          s.ensure(Number.isFinite(played.seconds) && Number.isFinite(played.duration) && played.seconds >= 0 && played.duration > 0, 'This introduction could not be played.')
+          settings.voice_listening ||= {}
+          settings.voice_listening[key] = Math.min(played.duration, played.seconds)
+        }
+        if ((!played || can_reply(identity[1], identity[2], identity[3], this, played)) && !settings.heard_voices.includes(key)) settings.heard_voices.push(key)
       }, { expected_context })
     },
     update_profile(patch) {
@@ -608,17 +621,22 @@ export const use_app_store = defineStore('app', {
         return result
       } catch (error) { return failure('media_failed', auth_message(error.message, 'The recording couldn’t be discarded. Please try again.')) }
     },
-    async save_profile_photos(media_ids) {
+    async save_profile_photos(media_ids, { avatar = false } = {}) {
       const expected_context = auth_context_key(this.data)
       const owner = s.owner_id(this.data)
       try {
-        s.ensure(Array.isArray(media_ids) && media_ids.length >= 1 && new Set(media_ids).size === media_ids.length, 'Choose at least one photo.')
+        s.ensure(Array.isArray(media_ids) && media_ids.length >= 1 && media_ids.length <= 3 && (!avatar || media_ids.length === 1) && new Set(media_ids).size === media_ids.length, 'Choose up to three photos.')
         const media = await Promise.all(media_ids.map((id) => check_media(this, id, 'image')))
         return transact(this, null, (data) => {
           const user = data.users.find((row) => row.user_id === owner)
+          if (avatar) {
+            s.ensure(!data.profile_photos.some(row => row.user_id === owner && row.media_url === media[0].media_url), 'Choose a separate photo for your avatar.')
+            user.avatar_url = media[0].media_url
+            return
+          }
+          s.ensure(media.every(row => row.media_url !== user.avatar_url), 'Choose separate photos for your campus album.')
           data.profile_photos = data.profile_photos.filter((row) => row.user_id !== owner)
           user.photo_ids = media.map((row, position) => { const photo_id = make_id('photo'); data.profile_photos.push({ photo_id, user_id: owner, media_url: row.media_url, position }); return photo_id })
-          user.avatar_url = media[0].media_url
         }, { expected_owner: owner, expected_context })
       } catch (error) { return failure('media_failed', auth_message(error.message, 'Your photos couldn’t be updated. Please try again.')) }
     },

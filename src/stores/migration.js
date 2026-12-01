@@ -50,7 +50,21 @@ export function upgrade_additive_data(value) {
   for (const row of data.match_preferences || []) if (row.interest_mode === undefined) row.interest_mode = 'Similar interests'
   if (data.auth_flow && data.auth_flow.password_reset === undefined) data.auth_flow.password_reset = null
   for (const row of data.requests || []) if (row.question_text === undefined) row.question_text = data.icebreakers.find(question => question.question_id === row.question_id)?.text || ''
+  for (const settings of data.settings || []) if (settings.discover_filters?.sort === 'Newest voices') settings.discover_filters.sort = 'Newest'
   const catalog = create_seed(Number.isFinite(data.updated_at) ? data.updated_at : Date.now())
+  // 只更新受控种子资源；用户上传的 IndexedDB 照片和自定义头像保持原样。
+  for (const slug of ['chloe', 'liam', 'lina', 'zane', 'linden', 'evan', 'coco', 'anna', 'bella']) {
+    const user = data.users.find(row => row.user_id === `user_${slug}` && !row.deleted)
+    const baseline = catalog.users.find(row => row.user_id === `user_${slug}`)
+    if (!user || !baseline) continue
+    if (user.avatar_url.startsWith('/static/')) user.avatar_url = baseline.avatar_url
+    const photos = data.profile_photos.filter(row => row.user_id === user.user_id)
+    if (photos.every(row => row.media_url.startsWith('/static/'))) {
+      data.profile_photos = data.profile_photos.filter(row => row.user_id !== user.user_id)
+      data.profile_photos.push(...clone_data(catalog.profile_photos.filter(row => row.user_id === user.user_id)))
+      user.photo_ids = [...baseline.photo_ids]
+    }
+  }
   const ethan = data.users.find(person => person.user_id === TEST_USER_ID && !person.deleted)
   const sample = catalog.media_files[0]
   if (ethan && !ethan.bio_audio_id && !ethan.bio_voice_removed && ethan.icebreaker_ids.includes(sample.question_id) &&

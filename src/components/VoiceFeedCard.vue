@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import { use_app_store } from '@/stores/store.js'
 import { event_reply_blocker } from '@/stores/voiceFeed.js'
-import { can_reply, has_listened, reveal_progress } from '@/utils/voiceListening.js'
+import { can_reply, has_listened, listened_seconds, reveal_progress } from '@/utils/voiceListening.js'
 import UserAvatar from './UserAvatar.vue'
 import RequestAudioPlayer from './RequestAudioPlayer.vue'
 
@@ -12,7 +12,7 @@ const store = use_app_store()
 const user = computed(() => store.user_by_id(props.entry.user_id))
 const primary = computed(() => store.introduction_context(props.entry.user_id).primary)
 const event = computed(() => props.eventId && store.event_by_id(props.eventId))
-const progress = computed(() => has_listened(props.entry.user_id, props.entry.question_id, props.entry.audio_id, store) ? 1 : reveal_progress(seconds.value, props.entry.duration_ms))
+const progress = computed(() => has_listened(props.entry.user_id, props.entry.question_id, props.entry.audio_id, store) ? 1 : reveal_progress(Math.max(seconds.value, listened_seconds(props.entry.user_id, props.entry.question_id, props.entry.audio_id, store)), props.entry.duration_ms))
 const heard = computed(() => can_reply(props.entry.user_id, props.entry.question_id, props.entry.audio_id, store))
 const event_error = computed(() => props.eventId && event_reply_blocker(store.data, props.eventId, props.entry.user_id, store.clock_ms))
 const disabled = computed(() => !!event_error.value || !primary.value?.destination || primary.value.disabled)

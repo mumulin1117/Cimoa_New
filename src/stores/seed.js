@@ -159,7 +159,7 @@ export function create_seed(now = Date.now()) {
       age: item.age, major: item.major, mbti: item.mbti, height_cm: item.height_cm, country: item.country, year: item.year, graduation_year: item.graduation_year,
       gender: item.gender, pronouns: item.pronouns, languages: item.languages, clubs: item.clubs, religion: item.religion, drinking: item.drinking, smoking: item.smoking,
       location: item.location, bio: item.bio, goal_ids: item.goal_ids, interest_ids: item.interest_ids, discoverable: true, discover_order,
-      avatar_url: discover_asset(item.slug, 'photo-1.jpg'),
+      avatar_url: discover_asset(item.slug, 'avatar.jpg'),
       voice_intro: {
         audio_id: `voice_${item.slug}_q_0`,
         question_id: `${item.user_id}_q_0`,
@@ -178,7 +178,9 @@ export function create_seed(now = Date.now()) {
   for (const user of users) {
     const discover_config = DISCOVER_PROFILE_CONFIGS.find((item) => item.user_id === user.user_id)
     const avatar_config = AVATAR_PROFILES.find((item) => item.user_id === user.user_id)
-    const images = discover_config
+    const classic_slug = { user_chloe: 'chloe', user_liam: 'liam', user_lina: 'lina' }[user.user_id]
+    if (classic_slug) user.avatar_url = discover_asset(classic_slug, 'avatar.jpg')
+    const images = classic_slug ? [1, 2, 3].map(index => discover_asset(classic_slug, `photo-${index}.jpg`)) : discover_config
       ? [1, 2, 3].map((index) => discover_asset(discover_config.slug, `photo-${index}.jpg`))
       : ['user_chloe', 'user_lina'].includes(user.user_id) ? ['maya-full', 'maya-card', 'maya-av'].map(head) : [user.avatar_url]
     user.photo_ids = images.map((media_url, position) => {

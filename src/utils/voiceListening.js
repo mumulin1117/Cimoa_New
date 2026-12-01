@@ -8,8 +8,17 @@ export function has_listened(user_id, question_id, audio_id, store = use_app_sto
   return receipts.some(key => key.endsWith(',' + suffix))
 }
 
+export function listened_seconds(user_id, question_id, audio_id, store = use_app_store()) {
+  const suffix = ',' + JSON.stringify([user_id, question_id, audio_id]).slice(1)
+  let seconds = 0
+  for (const [key, value] of Object.entries(store.current_settings?.voice_listening || {})) {
+    if (key.endsWith(suffix)) seconds = Math.max(seconds, value)
+  }
+  return seconds
+}
+
 export function can_reply(user_id, question_id, audio_id, store = use_app_store(), played = null) {
-  if (played) return played.duration > 0 && played.seconds >= played.duration * 0.8
+  if (played) return reveal_progress(played.seconds, played.duration * 1000) === 1
   return !!voice_feed(store.data, store.clock_ms, { mine: true }).length && has_listened(user_id, question_id, audio_id, store)
 }
 

@@ -125,7 +125,7 @@ export const profile_edit_actions = {
           let index = 0
           const rows = photos.map((row, position) => ({ photo_id: row.photo_id || make_id('photo'), user_id: owner, position, media_url: row.blob ? created[index++].media_url : original.find(p => p.photo_id === row.photo_id).media_url }))
           data.profile_photos = [...data.profile_photos.filter(row => row.user_id !== owner), ...rows]
-          user.photo_ids = rows.map(row => row.photo_id); user.avatar_url = rows[0].media_url
+          user.photo_ids = rows.map(row => row.photo_id)
         }
         if (audio !== undefined) {
           ensure(user.bio_audio_id === audio_before, 'Your voice bio changed. Reopen the editor and try again.')
