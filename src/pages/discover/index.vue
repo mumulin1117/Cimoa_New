@@ -90,7 +90,6 @@ const resetting = ref(false)
 const people = computed(() => store.discover_people)
 const person = computed(() => mode.value === 'Photos' && people.value.length ? people.value[card_index.value % people.value.length] : null)
 const cards = computed(() => Array.from({ length: Math.min(3, people.value.length) }, (_, depth) => ({ person: people.value[(card_index.value + depth) % people.value.length], depth })).reverse())
-const my_voice = computed(() => voice_feed(store.data, store.clock_ms, { mine: true })[0])
 const photo_voice = computed(() => voices.value.find(row => row.user_id === person.value?.user_id))
 const primary = computed(() => {
   if (!person.value) return null
@@ -303,10 +302,11 @@ const styles = computed(() => [0, 1, 2].map(depth => deck_card_style({ depth, x:
       <view v-else-if="!store.session.is_authenticated" class="discover-state discover-session-error" role="alert">Your session has expired. Please sign in again.</view>
       <view v-else-if="!ready && mode !== 'Photos'" class="discover-state" role="status" aria-busy="true"><BrandProgressMark /></view>
       <template v-else-if="mode === 'Voices'">
-        <button aria-label="Publish your voice intro" @click="open_feed('/pages/profile/voice-intro')">＋</button>
-        <button v-if="!my_voice" @click="open_feed('/pages/profile/voice-intro')">Record your voice intro to reply with your voice</button>
         <VoiceFeedCard v-for="row in voices" :id="'voice-' + row.user_id" :key="store.auth_context + row.audio_id" :entry="row" :autoplay="store.autoplay_voice === row.user_id" @attempted="store.autoplay_voice = String()" @navigate="open_feed" />
-        <view v-if="!voices.length" class="discover-state"><text>No voices yet — join an event to hear people there</text><button @click="open_feed('/pages/profile/voice-intro')">Record your voice intro</button><view role="button" tabindex="0" data-interaction="discover.voices.events" @click="open_feed('/pages/events/index')" @keydown.enter="open_feed('/pages/events/index')">Explore events</view></view>
+        <view v-if="!voices.length" class="discover-state">
+          <text>No voices yet — join an event to hear people there</text>
+          <view role="button" tabindex="0" data-interaction="discover.voices.events" @click="open_feed('/pages/events/index')" @keydown.enter="open_feed('/pages/events/index')">Explore events</view>
+        </view>
       </template>
       <view v-else-if="!person" class="discover-state discover-empty"><text>No profiles available right now.</text><text>Check back when more students are available.</text></view>
       <view

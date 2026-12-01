@@ -1,12 +1,10 @@
 export const fr_extra = Object.freeze({
   "My voice intro": "Ma présentation vocale",
   "Save voice intro": "Enregistrer ma présentation",
-  "Publish your voice intro": "Publier votre présentation vocale",
   "Record a 12-second voice intro so people can hear you first": "Enregistrez une présentation de 12 secondes pour faire entendre votre voix.",
   "Record your voice intro to finish": "Enregistrez votre présentation vocale pour terminer",
-  "Record your voice intro to reply with your voice": "Enregistrez votre présentation vocale pour répondre par la voix",
   "Delete your voice intro?": "Supprimer votre présentation vocale ?",
-  "Record a 12-second voice intro to join Voice Match": "Enregistrez une présentation de 12 secondes pour rejoindre les rencontres vocales",
+  "Record your voice intro in your profile to join Voice Match.": "Enregistrez votre présentation vocale dans votre profil pour rejoindre les rencontres vocales.",
   "Join Voice Match": "Rejoindre les rencontres vocales",
   "Going to the same event": "Inscrits au même événement",
   "Same campus first": "Même campus en premier",

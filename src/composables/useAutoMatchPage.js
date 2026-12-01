@@ -57,7 +57,6 @@ export function use_auto_match_page(page) {
     if(unloaded||!visible||busy.value)return
     if(action_labels[name])loading_label.value=action_labels[name]
     if(name==='closeSheet'||name==='stayInPool'||name==='standardMatch'){modal.value='';return}
-    if (name === 'editVoice') return go('/pages/profile/voice-intro')
     if (page === 'found' && ['connectAsk','confirmConnect','openLimitedProfile'].includes(name) && !reply_ready.value) return
     if(name==='goBack')return back()
     if(name==='returnHome'){await home();return}
