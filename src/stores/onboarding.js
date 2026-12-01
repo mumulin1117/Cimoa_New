@@ -90,7 +90,12 @@ export const onboarding_actions = {
       const message = onboarding_error(step, patch, rt.clock()); ensure(!message, message)
       if (step === 'photos' || step === 'complete') {
         const photos = this.data.profile_photos.filter(row => row.user_id === context.user.user_id)
-        ensure(photos.length >= 2, 'Add at least two photos to continue.')
+        ensure(photos.length === 3 && context.user.avatar_url && !photos.some(row => row.media_url === context.user.avatar_url), 'Add your avatar and three campus photos to continue.')
+        const avatar = this.data.media_files.find(row => row.media_url === context.user.avatar_url && row.owner_user_id === context.user.user_id && row.kind === 'image')
+        ensure(avatar, 'Choose your own avatar to continue.')
+        const avatar_blob = await rt.media.get(avatar.media_id)
+        ensure(avatar_blob instanceof Blob && avatar_blob.size === avatar.byte_size, 'Your avatar is unavailable. Choose it again.')
+        await rt.inspect_media(avatar_blob, 'image')
         for (const photo of photos) {
           const meta = this.data.media_files.find(row => row.media_url === photo.media_url && row.owner_user_id === context.user.user_id && row.kind === 'image')
           ensure(meta, 'Select your own photos to continue.')

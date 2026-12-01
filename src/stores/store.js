@@ -599,7 +599,7 @@ export const use_app_store = defineStore('app', {
       const scope_current = () => is_current() && auth_context_key(this.data) === expected_context
       const row = this.data.media_files.find(item => item.media_id === id && item.owner_user_id === owner)
       if (!row) return failure('media_unavailable', 'This recording is no longer available.')
-      const referenced = this.data.requests.some(item => item.audio_id === id) || this.data.messages.some(item => item.media_id === id) || this.data.users.some(item => item.bio_audio_id === id) || this.data.profile_photos.some(item => item.media_url === row.media_url)
+      const referenced = this.data.requests.some(item => item.audio_id === id) || this.data.messages.some(item => item.media_id === id) || this.data.users.some(item => item.bio_audio_id === id || item.avatar_url === row.media_url) || this.data.profile_photos.some(item => item.media_url === row.media_url)
       if (referenced) return failure('media_in_use', 'This media is already in use and cannot be discarded.')
       let blob
       const restore_blob = async () => {
@@ -621,7 +621,7 @@ export const use_app_store = defineStore('app', {
         return result
       } catch (error) { return failure('media_failed', auth_message(error.message, 'The recording couldn’t be discarded. Please try again.')) }
     },
-    async save_profile_photos(media_ids, { avatar = false } = {}) {
+    async save_profile_photos(media_ids, { avatar = false, is_current = () => true } = {}) {
       const expected_context = auth_context_key(this.data)
       const owner = s.owner_id(this.data)
       try {
@@ -637,7 +637,7 @@ export const use_app_store = defineStore('app', {
           s.ensure(media.every(row => row.media_url !== user.avatar_url), 'Choose separate photos for your campus album.')
           data.profile_photos = data.profile_photos.filter((row) => row.user_id !== owner)
           user.photo_ids = media.map((row, position) => { const photo_id = make_id('photo'); data.profile_photos.push({ photo_id, user_id: owner, media_url: row.media_url, position }); return photo_id })
-        }, { expected_owner: owner, expected_context })
+        }, { expected_owner: owner, expected_context, is_current })
       } catch (error) { return failure('media_failed', auth_message(error.message, 'Your photos couldn’t be updated. Please try again.')) }
     },
     async send_introduction({ user_id, question_id, kind = 'text', text = '', audio_id = null, operation_id, draft_id = null }, { is_current = () => true } = {}) {

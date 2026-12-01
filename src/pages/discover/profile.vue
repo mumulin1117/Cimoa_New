@@ -12,7 +12,7 @@ import EventConfirmDialog from '@/components/EventConfirmDialog.vue'
 import EventActionLoading from '@/components/EventActionLoading.vue'
 import SafetyActionsMiniSheet from '@/components/SafetyActionsMiniSheet.vue'
 import { voice_feed } from '@/stores/voiceFeed.js'
-import { can_reply } from '@/utils/voiceListening.js'
+import { can_reply, has_listened, listened_seconds, reveal_progress } from '@/utils/voiceListening.js'
 import ProfileVoiceIntro from '@/components/ProfileVoiceIntro.vue'
 import { create_profile_photo_carousel } from '@/utils/profilePhotoCarousel.js'
 import { use_entity_skeleton } from '@/composables/useEntitySkeleton.js'
@@ -45,7 +45,10 @@ const is_self = computed(() => user_id.value === store.session.current_user_id)
 const request_context = computed(() => store.introduction_context(user_id.value))
 const voice = computed(() => voice_feed(store.data, store.clock_ms, { mine: is_self.value }).find(row => row.user_id === user_id.value))
 const locked = computed(() => request_context.value.primary?.kind === 'introduction' && (!voice.value || !can_reply(user_id.value, voice.value.question_id, voice.value.audio_id, store)))
-const primary_label = computed(() => is_self.value ? 'This is you' : locked.value ? 'Listen first' : request_context.value.primary?.label || 'Say hi')
+const voice_player = ref(null), played_seconds = ref(0)
+const reveal = computed(() => is_self.value ? 1 : voice.value && has_listened(user_id.value, voice.value.question_id, voice.value.audio_id, store) ? 1 : reveal_progress(Math.max(played_seconds.value, voice.value ? listened_seconds(user_id.value, voice.value.question_id, voice.value.audio_id, store) : 0), voice.value?.duration_ms))
+const photo_reveal = computed(() => ({ filter: `blur(${12 * (1 - reveal.value)}px)`, opacity: 0.55 + 0.45 * reveal.value }))
+const primary_label = computed(() => is_self.value ? 'This is you' : request_context.value.primary?.label || 'Say hi')
 const access_error = computed(() => store.hydration_status !== 'ready'
   ? 'Your data is unavailable. Please return and retry.'
   : !store.session.is_authenticated || !account_scope.is_current()
@@ -117,7 +120,12 @@ const change_photo = delta => {
 }
 const open_gallery = () => { if (photo.value && !is_loading.value) { sheet.value = 'gallery'; error.value = '' } }
 const say_hi = async () => {
-  if (skeleton.value || is_loading.value || navigating.value || sheet.value || access_error.value || is_self.value || locked.value || request_context.value.primary?.disabled) return
+  if (skeleton.value || is_loading.value || navigating.value || sheet.value || access_error.value || is_self.value || request_context.value.primary?.disabled) return
+  if (locked.value) {
+    if (voice.value && has_listened(user_id.value, voice.value.question_id, voice.value.audio_id, store)) await frame.value.navigate_forward('/pages/profile/voice-intro')
+    else await voice_player.value?.play()
+    return
+  }
   navigating.value = true
   error.value = ''
   try {
@@ -163,8 +171,8 @@ const confirm_block = async () => {
     <ContentSkeleton v-else-if="skeleton" kind="profile" />
     <view v-else class="expanded-content">
       <view class="expanded-photo-card">
-        <view class="expanded-photo" role="button" tabindex="0" :aria-label="`Open photo ${photo_index + 1} of ${photos.length}`" :data-interaction="`expanded.openGallery.click.${Math.min(photo_index + 1, 3)}`" @click="open_gallery" @keydown.enter="open_gallery"><ProfilePhoto :src="photo?.media_url || ''" :name="person.user_name" :position="photo?.focal_point || '50% 22%'" /></view>
-        <ProfileVoiceIntro v-if="voice && active && document_visible" :entry="voice" :intro="voice" :cover="photos[0]?.media_url || ''" :name="person.user_name" />
+        <view class="expanded-photo" role="button" tabindex="0" :aria-label="`Open photo ${photo_index + 1} of ${photos.length}`" :data-interaction="`expanded.openGallery.click.${Math.min(photo_index + 1, 3)}`" @click="open_gallery" @keydown.enter="open_gallery"><ProfilePhoto :style="photo_reveal" :src="photo?.media_url || ''" :name="person.user_name" :position="photo?.focal_point || '50% 22%'" /></view>
+        <ProfileVoiceIntro ref="voice_player" @progress="played_seconds = $event.seconds" v-if="voice && active && document_visible" :entry="voice" :intro="voice" :cover="photos[0]?.media_url || ''" :name="person.user_name" />
         <view v-if="photos.length > 1" class="expanded-photo-hit expanded-photo-hit--prev" role="button" tabindex="0" aria-label="Previous photo" data-interaction="expanded.prevPhoto.click.1" @click.stop="change_photo(-1)" @keydown.enter.stop="change_photo(-1)" />
         <view v-if="photos.length > 1" class="expanded-photo-hit expanded-photo-hit--next" role="button" tabindex="0" aria-label="Next photo" data-interaction="expanded.nextPhoto.click.1" @click.stop="change_photo(1)" @keydown.enter.stop="change_photo(1)" />
         <view v-if="photos.length > 1" class="expanded-dots"><view v-for="(_, index) in photos" :key="index" :class="{ active: index === photo_index }" /></view>
@@ -178,14 +186,14 @@ const confirm_block = async () => {
     </view>
 
     <template #footer>
-      <view v-if="person" class="expanded-footer"><FeedbackToast v-if="error" :message="error" @dismiss="error = String()" /><view class="expanded-send" :class="{ 'expanded-send--waiting': (locked || request_context.primary?.disabled) }" role="button" :tabindex="skeleton || (locked || request_context.primary?.disabled) ? -1 : 0" :aria-disabled="skeleton || is_self || is_loading || navigating || locked || !!request_context.primary?.disabled" data-interaction="expanded.sayHi.click.1" @click="say_hi" @keydown.enter="say_hi">{{ primary_label }}</view></view>
+      <view v-if="person" class="expanded-footer"><FeedbackToast v-if="error" :message="error" @dismiss="error = String()" /><view class="expanded-send" :style="{ opacity: 0.55 + 0.45 * reveal }" :class="{ 'expanded-send--waiting': (request_context.primary?.disabled) }" role="button" :tabindex="skeleton || (request_context.primary?.disabled) ? -1 : 0" :aria-disabled="skeleton || is_self || is_loading || navigating || !!request_context.primary?.disabled" data-interaction="expanded.sayHi.click.1" @click="say_hi" @keydown.enter="say_hi">{{ primary_label }}</view></view>
     </template>
 
     <template #overlays>
       <SafetyActionsMiniSheet :open="['safety', 'block'].includes(sheet)" :mode="sheet === 'block' ? 'block' : 'menu'" :user-name="person?.user_name" :busy="is_loading" :error="error" @close="sheet = ''; error = ''" @report="open_report" @open-block="sheet = 'block'; error = ''" @confirm-block="confirm_block" />
       <EventConfirmDialog :open="sheet === 'gallery'" :busy="false" :label="`${person?.user_name || 'Profile'} photo gallery`" close-interaction="expanded.gallery.close.click.1" style="--event-dialog-bottom: var(--app-safe-bottom);" @close="sheet = ''">
         <text class="event-dialog-title">Photo {{ photo_index + 1 }} of {{ photos.length }}</text>
-        <view class="expanded-gallery"><ProfilePhoto :src="photo?.media_url || ''" :name="person?.user_name || 'Profile'" :position="photo?.focal_point || '50% 22%'" /></view>
+        <view class="expanded-gallery"><ProfilePhoto :style="photo_reveal" :src="photo?.media_url || ''" :name="person?.user_name || 'Profile'" :position="photo?.focal_point || '50% 22%'" /></view>
         <view class="expanded-gallery-actions"><view role="button" tabindex="0" :aria-disabled="photos.length < 2" @click="change_photo(-1)" @keydown.enter="change_photo(-1)">Previous</view><view role="button" tabindex="0" :aria-disabled="photos.length < 2" @click="change_photo(1)" @keydown.enter="change_photo(1)">Next</view></view>
         <view class="event-dialog-secondary" role="button" tabindex="0" @click="sheet = ''" @keydown.enter="sheet = ''">Close</view>
       </EventConfirmDialog>

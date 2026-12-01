@@ -93,8 +93,8 @@ watch([is_loading, sheet], ([busy, active_sheet]) => { if (busy || active_sheet)
     <view class="editor-card editor-row" role="button" data-interaction="profileEdit.basic.click.1" @click="go('/pages/profile/basic')"><text>Basic info</text><view class="editor-icon"><SourceIcon name="chevron" /></view></view>
     <text class="editor-section">Student verification</text><text class="editor-copy">{{ draft.verification_status === 'verified' ? 'Your student status is verified.' : 'Student verification is pending.' }}</text>
     <view class="editor-card editor-row" role="button" data-interaction="editAll.eaVerify.click.1" @click="go('/pages/profile/verification')"><view v-if="draft.verification_status === 'verified'" class="editor-icon"><SourceIcon name="verified" /></view><text>{{ draft.university || 'University not shared' }} · {{ draft.verification_status === 'verified' ? 'Verified' : 'Pending' }}</text><view class="editor-icon"><SourceIcon name="chevron" /></view></view>
-    <text class="editor-section">Photos</text><text class="editor-copy">Show your best self. Changes are published when you save.</text>
-    <view class="edit-photos"><view v-for="(photo, index) in photos" :key="photo.photo_id || photo.media_url" class="edit-photo" role="button" :aria-label="`Edit photo ${index + 1}`" data-interaction="editAll.eaPhotos.click.1" @click="selected = index"><ProfilePhoto :src="photo.media_url" name="Your profile photo" portrait /><text v-if="index === 0" class="primary-photo">Primary</text><view class="camera-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2.5" y="6.5" width="19" height="13.5" rx="3" /><circle cx="12" cy="13.2" r="3.6" /></svg></view></view><view v-if="photos.length < 3" class="edit-photo add-photo" role="button" aria-label="Add profile photo" :aria-disabled="picker_busy" data-interaction="profileEdit.photo.add" @click="pick()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14" /></svg></view></view>
+    <text class="editor-section">Photos</text><text class="editor-copy">Choose an avatar and share three moments from campus.</text>
+    <CampusPhotosEditor avatar-only /><text class="editor-section">Your campus album</text><view class="edit-photos"><view v-for="(photo, index) in photos" :key="photo.photo_id || photo.media_url" class="edit-photo" role="button" :aria-label="`Edit photo ${index + 1}`" data-interaction="editAll.eaPhotos.click.1" @click="selected = index"><ProfilePhoto :src="photo.media_url" name="Your profile photo" portrait /><view class="camera-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2.5" y="6.5" width="19" height="13.5" rx="3" /><circle cx="12" cy="13.2" r="3.6" /></svg></view></view><view v-if="photos.length < 3" class="edit-photo add-photo" role="button" aria-label="Add profile photo" :aria-disabled="picker_busy" data-interaction="profileEdit.photo.add" @click="pick()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14" /></svg></view></view>
     <text class="editor-section">Profile song</text><text class="editor-copy">Add a favorite song to your profile.</text><view class="editor-card"><view v-if="song" class="editor-row"><image class="song-cover" :src="song.cover_url" /><view><text>{{ song.title }}</text><text class="editor-copy">{{ song.artist }}</text></view><view class="song-mark" aria-hidden="true"><SourceIcon name="music" /></view></view><text v-else class="editor-copy">No profile song selected yet.</text><view class="editor-outline" role="button" data-interaction="editAll.eaOpenSong.click.1" @click="sheet = 'song'; song_query = ''; error = ''">{{ song ? 'Change song' : 'Add song' }}</view><view v-if="song" class="editor-outline remove-song" role="button" data-interaction="editAll.eaSongRemove.click.1" @click="changes.song_id = null">Remove</view></view>
     <text class="editor-section">Bio</text><text class="editor-copy">Tell people who you are.</text><view class="editor-card"><text class="editor-bio" :style="bio_style(draft.bio_font)">{{ draft.bio || 'No introduction yet.' }}</text><EventAudio v-if="audio" :src="audio.media_url" :duration="audio.duration_ms" interaction="editAll.evTogglePlay.click.1" /><view class="editor-outline" role="button" data-interaction="editAll.eaOpenBio.click.1" @click="sheet = 'bio'"><view class="editor-icon"><SourceIcon name="edit" /></view>Edit bio</view></view>
     <text class="editor-section">Looking for</text><text class="editor-copy">What are you looking for?</text><view class="editor-card"><view class="editor-tags"><text v-for="item in goals" :key="item.item_id" class="editor-tag">{{ item.emoji }} {{ item.label }}</text></view><view class="editor-outline" role="button" data-interaction="editAll.eaGoals.click.1" @click="go('/pages/profile/goals')">{{ goals.length }} selected<view class="editor-icon"><SourceIcon name="chevron" /></view></view></view>
@@ -105,7 +105,7 @@ watch([is_loading, sheet], ([busy, active_sheet]) => { if (busy || active_sheet)
     <text class="editor-section">Habits</text><text class="editor-copy">Share your drinking and smoking habits.</text><view class="habit-row"><view class="editor-card habit" role="button" aria-label="Edit drinking habits" data-interaction="editAll.eaOpenDrink.click.1" @click="field = 'drinking'"><text>🍷</text>{{ profile_value(draft, 'drinking') }}</view><view class="editor-card habit" role="button" aria-label="Edit smoking habits" data-interaction="editAll.eaOpenSmoke.click.1" @click="field = 'smoking'"><text>🚭</text>{{ profile_value(draft, 'smoking') }}</view></view>
     <template #overlays>
       <ProfileFieldSheet :field="field" :title="title" :value="draft[field]" @close="field = null" @select="changes[field] = $event; field = null" />
-      <ProfileBioConfirmDialog :open="sheet === 'bio'" :bio="draft.bio" :font="draft.bio_font" :audio="audio" @close="sheet = ''" @done="update_bio" />
+      <ProfileBioConfirmDialog :open="sheet === 'bio'" :bio="draft.bio" :font="draft.bio_font" @close="sheet = ''" @done="update_bio" />
       <PhotoActionsConfirmDialog draft :open="selected >= 0" :position="selected" :count="photos.length" @close="selected = -1" @replace="pick(selected)" @action="photo_action" />
       <OnboardingSheet :open="sheet === 'song'" label="Add profile song" @close="sheet = ''"><text class="event-dialog-title">Add profile song</text><input v-model="song_query" class="editor-input" aria-label="Search songs" placeholder="Search songs, artists…" data-interaction="editAll.onEaSongQ.change.1" /><view class="editor-chips"><view class="editor-chip" :class="{ selected: song_tab === 'trend' }" role="button" data-interaction="editAll.eaTabTrend.click.1" @click="song_tab = 'trend'">🔥 Trending</view><view class="editor-chip" :class="{ selected: song_tab === 'forYou' }" role="button" data-interaction="editAll.eaTabForYou.click.1" @click="song_tab = 'forYou'">✨ For you</view></view><text v-if="error" class="event-dialog-error" role="alert">{{ error }}</text><view v-for="item in songs" :key="item.song_id" class="editor-card editor-row" role="button" tabindex="0" :aria-label="`Choose ${item.title} by ${item.artist}`" data-interaction="editAll.g.pick.click.1" @click="select_song(item.song_id)" @keydown.enter="select_song(item.song_id)"><image class="song-cover" :src="item.cover_url" /><view><text>{{ item.title }}</text><text class="editor-copy">{{ item.artist }}</text></view><view class="song-mark" aria-hidden="true"><SourceIcon name="music" /></view></view><text v-if="!songs.length" class="editor-copy">No songs match your search.</text><view class="editor-outline" role="button" @click="sheet = ''">Close</view></OnboardingSheet>
     </template>
@@ -129,7 +129,7 @@ watch([is_loading, sheet], ([busy, active_sheet]) => { if (busy || active_sheet)
 .score-middle { stop-color: var(--cimoa-brand-purple); }
 .score-end { stop-color: var(--cimoa-brand-pink); }
 .score-track { stroke: var(--cimoa-surface-event-divider); }
-.edit-photos { display: flex; gap: 22.901rpx; margin-top: 26.718rpx; }
+.edit-photos { display: flex; gap: 24rpx; margin-top: 24rpx; padding-top: 48rpx; border-top: 1px solid var(--cimoa-surface-border); }
 .edit-photo {
   flex: 1;
   min-width: 0;
@@ -141,7 +141,7 @@ watch([is_loading, sheet], ([busy, active_sheet]) => { if (busy || active_sheet)
   cursor: pointer;
 }
 .add-photo {
-  min-height: 190.84rpx;
+  min-height: 200rpx;
   border: 2px dashed var(--cimoa-surface-onboarding-dashed);
   background: var(--cimoa-surface-onboarding-empty);
   display: flex;
@@ -149,7 +149,7 @@ watch([is_loading, sheet], ([busy, active_sheet]) => { if (busy || active_sheet)
   justify-content: center;
   color: var(--cimoa-text-auth-placeholder);
 }
-.add-photo svg { width: 53.435rpx; height: 53.435rpx; }
+.add-photo svg { width: 200rpx; height: 53.435rpx; }
 .primary-photo {
   position: absolute;
   top: 15.267rpx;

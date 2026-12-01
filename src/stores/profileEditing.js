@@ -79,10 +79,10 @@ export const profile_edit_actions = {
     profile_saves.add(this)
     const rt = get_runtime(this), created = [], owner = owner_id(this.data)
     try {
+      ensure(audio === undefined, 'Manage your introduction from Your introduction.')
       validate_edit(this, patch, photos, expected_account_id)
       const current = () => is_current() && authenticated(this.data, rt.clock()) && auth_context_key(this.data) === expected_context
       ensure(current(), 'The account changed. Please reopen the editor.')
-      const audio_before = this.current_user.bio_audio_id
       const original = clone_data(this.current_photos)
       if (photos !== null) {
         for (const row of photos) {
@@ -104,17 +104,6 @@ export const profile_edit_actions = {
           }
         }
       }
-      let audio_media = null
-      if (audio !== undefined && audio !== null) {
-        const blob = audio.blob
-        ensure(blob instanceof Blob && blob.type.startsWith('audio/') && blob.size > 0 && blob.size <= 20 * 1024 * 1024, 'Choose a valid voice bio up to 20 MB.')
-        const info = await rt.inspect_media(blob, 'audio')
-        ensure(Number.isFinite(info.duration_ms) && info.duration_ms > 0 && info.duration_ms <= 30000, 'Record a voice bio of up to 30 seconds.')
-        ensure(current(), 'The voice bio update was cancelled or your account changed.')
-        const media_id = make_id('media'); await rt.media.put(media_id, blob)
-        audio_media = { media_id, owner_user_id: owner, kind: 'audio', mime: blob.type, byte_size: blob.size, duration_ms: info.duration_ms, media_url: `indexeddb://${media_id}` }
-        created.push(audio_media)
-      }
       ensure(current(), 'The profile update was cancelled or your account changed.')
       const result = transact(this, null, data => {
         ensure(data.session.account_id === expected_account_id && auth_context_key(data) === expected_context, 'The account changed. Please reopen the editor.')
@@ -126,10 +115,6 @@ export const profile_edit_actions = {
           const rows = photos.map((row, position) => ({ photo_id: row.photo_id || make_id('photo'), user_id: owner, position, media_url: row.blob ? created[index++].media_url : original.find(p => p.photo_id === row.photo_id).media_url }))
           data.profile_photos = [...data.profile_photos.filter(row => row.user_id !== owner), ...rows]
           user.photo_ids = rows.map(row => row.photo_id)
-        }
-        if (audio !== undefined) {
-          ensure(user.bio_audio_id === audio_before, 'Your voice bio changed. Reopen the editor and try again.')
-          user.bio_audio_id = audio_media?.media_id || null
         }
         write_patch(data, 'all', patch)
       }, { expected_owner: owner })

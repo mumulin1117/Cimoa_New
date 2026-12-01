@@ -102,7 +102,7 @@ const primary = computed(() => {
   const action = store.introduction_context(person.value.user_id).primary
   const row = photo_voice.value
   if (action?.kind !== 'introduction' || (row && can_reply(row.user_id, row.question_id, row.audio_id, store))) return action
-  return { ...action, disabled: true, label: 'Say hi' }
+  return action
 })
 const surface = use_send_surface_source({ identity: () => ({ auth_context: store.auth_context, user_id: person.value?.user_id || '' }), element: () => frame.value?.$el || frame.value, anchor: () => send_element.value?.$el || send_element.value })
 const prefs_surface = use_send_surface_source({ controller: match_preferences_surface, identity: () => ({ auth_context: store.auth_context, user_id: store.session.current_user_id }), element: () => frame.value?.$el || frame.value })
@@ -356,7 +356,7 @@ const styles = computed(() => [0, 1, 2].map(depth => deck_card_style({ depth, x:
     <template #footer="{ ready }">
       <view class="discover-footer" v-if="mode === 'Photos' || navigation_error">
         <FeedbackToast v-if="navigation_error" :message="navigation_error" @dismiss="navigation_error = String()" />
-        <view v-if="mode === 'Photos'" ref="send_element" class="discover-send" :class="{ 'discover-send--waiting': primary?.disabled }" role="button" :tabindex="primary?.disabled ? -1 : 0" :aria-disabled="!ready || !person || navigating || dragging || settling || resetting || !!primary?.disabled" :aria-busy="navigating" data-interaction="photo.sayHi.click.1" :data-target="person ? target('primary', person.user_id) : ''" @click="ready && person && navigate('primary', person.user_id)" @keydown.enter="ready && person && navigate('primary', person.user_id)" @keydown.space.prevent="ready && person && navigate('primary', person.user_id)"><text class="discover-send-label">{{ primary?.label || 'Say hi' }}</text></view>
+        <view v-if="mode === 'Photos'" ref="send_element" class="discover-send" :class="{ 'discover-send--waiting': primary?.disabled }" role="button" :tabindex="primary?.disabled ? -1 : 0" :aria-disabled="!ready || !person || navigating || dragging || settling || resetting || !!primary?.disabled" :aria-busy="navigating" data-interaction="photo.sayHi.click.1" :data-target="person ? target('primary', person.user_id) : ''" @click="ready && person && photo_reply()" @keydown.enter="ready && person && photo_reply()" @keydown.space.prevent="ready && person && photo_reply()"><text class="discover-send-label">{{ primary?.label || 'Say hi' }}</text></view>
       </view>
     </template>
     <template #overlays><FeedbackToast v-if="voice_notice" :message="voice_notice" @dismiss="voice_notice = String()" /><EventActionLoading :visible="filter_write.is_loading.value" label="Updating filters…" /><DiscoverGuide :open="guide.open.value" :step="guide.step.value" :busy="guide.busy.value" :error="guide.error.value" :target-user-id="guide.target_user_id.value" @next="guide.next" @back="guide.back" @skip="guide.skip" /><EventActionLoading :visible="guide.is_loading.value" label="Updating your preferences…" /></template>

@@ -54,30 +54,38 @@ async function remove() {
 </script>
 <template>
   <view class="voice-editor">
-    <template v-if="intro">
+    <template v-if="intro && !editing">
       <text class="question">{{ intro.question_text }}</text>
       <RequestAudioPlayer feed :src="intro.audio_url" :duration="intro.duration_ms" />
     </template>
-    <text v-else>Record a 12-second voice intro so people can hear you first</text>
+    <text v-if="!intro" class="empty">Record a 12-second intro so people can hear you first</text>
     <template v-if="editing || !intro">
-      <button v-for="text in options" :key="text" class="choice" :aria-pressed="selected === text" :disabled="recording || busy || is_loading" @click="choose(text)">{{ text }}</button>
-      <button v-if="!recording" :disabled="!selected || options.length !== 3 || busy || is_loading" @click="start">{{ draft ? 'Re-record' : 'Record' }}</button>
-      <button v-else @click="stop">Stop recording · {{ seconds }}s</button>
+      <view v-for="text in options" :key="text" class="choice" role="button" tabindex="0" :aria-pressed="selected === text" :aria-disabled="recording || busy || is_loading" data-interaction="profile.introduction.question" @click="choose(text)" @keydown.enter="choose(text)">{{ text }}</view>
+      <text class="hint">Introduce yourself so people can get to know you</text>
+      <view class="record" role="button" tabindex="0" :aria-label="recording ? 'Stop recording' : 'Record'" :aria-disabled="!selected || options.length !== 3 || busy || is_loading" data-interaction="profile.introduction.record" @click="selected && options.length === 3 && !busy && !is_loading && (recording ? stop() : start())" @keydown.enter="selected && options.length === 3 && !busy && !is_loading && (recording ? stop() : start())"><SourceIcon :name="recording ? 'pause' : 'mic'" /></view>
+      <text v-if="recording" class="timer">{{ seconds }}s</text>
       <template v-if="draft">
         <RequestAudioPlayer :key="draft.url" feed :src="draft.url" :duration="draft.duration_ms" />
-        <button :disabled="busy || is_loading" @click="publish">Save voice intro</button>
+        <view class="primary" role="button" tabindex="0" :aria-disabled="busy || is_loading" data-interaction="profile.introduction.save" @click="publish" @keydown.enter="publish">Save</view>
       </template>
     </template>
-    <button v-else @click="editing = true">Re-record</button>
-    <button v-if="intro && !recording" @click="deleting = true">Delete</button>
-    <text v-if="error" role="alert">{{ error }}</text>
-    <ConfirmDialog :visible="deleting" title="Delete your voice intro?" confirm-label="Delete" danger @cancel="deleting = false" @confirm="remove" />
-    <EventActionLoading :visible="is_loading" label="Updating your voice intro…" />
+    <view v-else class="primary" role="button" tabindex="0" data-interaction="profile.introduction.rerecord" @click="editing = true" @keydown.enter="editing = true">Re-record</view>
+    <view v-if="intro && !recording" class="link danger" role="button" tabindex="0" :aria-disabled="is_loading" data-interaction="profile.introduction.delete" @click="!is_loading && (deleting = true)" @keydown.enter="!is_loading && (deleting = true)">Delete</view>
+    <text v-if="error" class="error" role="alert">{{ error }}</text>
+    <ConfirmDialog :visible="deleting" title="Delete your introduction?" confirm-label="Delete" danger @cancel="deleting = false" @confirm="remove" />
+    <EventActionLoading :visible="is_loading" label="Updating your introduction…" />
   </view>
 </template>
 <style scoped>
-.voice-editor { display: grid; gap: 18rpx; padding: 28rpx; background: var(--cimoa-surface-card); border-radius: 32rpx; }
-.question { font-weight: 700; }
-button { width: 100%; font-size: 30rpx; color: var(--cimoa-text-primary); background: var(--cimoa-surface-tinted); }
-.choice[aria-pressed='true'] { color: var(--cimoa-text-inverse); background: var(--cimoa-gradient-primary); }
+.voice-editor { display: grid; gap: 24rpx; padding: 32rpx; background: var(--cimoa-surface-card); border-radius: 32rpx; }
+.question { font-size: 34rpx; font-weight: 600; }
+.empty { font-size: 34rpx; line-height: 1.45; }
+.hint { font-size: 28rpx; line-height: 1.4; color: var(--cimoa-text-secondary); text-align: center; }
+.choice { display: flex; align-items: center; min-height: 96rpx; padding: 16rpx 24rpx; border: 1px solid var(--cimoa-surface-outline); border-radius: 28rpx; font-size: 34rpx; font-weight: 600; }
+.choice[aria-pressed='true'] { border-color: var(--cimoa-text-link); background: var(--cimoa-surface-tinted); }
+.record { display: grid; place-items: center; width: 160rpx; height: 160rpx; padding: 44rpx; margin: 8rpx auto; border-radius: 50%; color: var(--cimoa-text-inverse); background: var(--cimoa-gradient-primary); }
+.timer { font-size: 40rpx; font-weight: 600; text-align: center; }
+.primary { display: grid; place-items: center; min-height: 100rpx; border-radius: 100rpx; color: var(--cimoa-text-inverse); background: var(--cimoa-gradient-primary); font-size: 34rpx; font-weight: 600; }
+.link { display: grid; place-items: center; min-height: 88rpx; color: var(--cimoa-text-link); font-size: 28rpx; font-weight: 600; }
+.danger, .error { color: var(--cimoa-status-danger); }
 </style>

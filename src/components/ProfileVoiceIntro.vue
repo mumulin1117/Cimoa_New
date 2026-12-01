@@ -5,7 +5,9 @@ import SourceIcon from './SourceIcon.vue'
 import ProfilePhoto from './ProfilePhoto.vue'
 import BrandProgressMark from './BrandProgressMark.vue'
 
-defineEmits(['edit'])
+const emit = defineEmits(['edit', 'progress'])
+const player = ref(null)
+defineExpose({ play: () => player.value?.play() })
 defineProps({
   editable: Boolean,
   entry: Object,
@@ -17,7 +19,7 @@ defineProps({
 
 <template>
   <view class="profile-voice-intro" :class="{ inline: editable }" :data-audio-url="intro.audio_url">
-    <template v-if="entry"><text>{{ entry.question_text }}</text><RequestAudioPlayer feed :entry="entry" :src="entry.audio_url" :duration="entry.duration_ms" /><button v-if="editable" @click="$emit('edit')">Edit</button></template>
+    <template v-if="entry"><text>{{ entry.question_text }}</text><RequestAudioPlayer ref="player" @progress="emit('progress', $event)" feed :entry="entry" :src="entry.audio_url" :duration="entry.duration_ms" /><view v-if="editable" class="intro-edit" role="button" tabindex="0" data-interaction="profile.introduction.edit" @click="$emit('edit')" @keydown.enter="$emit('edit')">Edit</view></template>
     <EventAudio v-else :src="intro.audio_url" :duration="intro.duration_ms" interaction="expanded.voiceIntroPlay.click.1">
       <template #default="{ playing, pending, error, toggle }">
         <view class="profile-voice-bar" @click.stop>
@@ -36,7 +38,8 @@ defineProps({
 </template>
 
 <style scoped>
-.profile-voice-intro.inline { position: static; padding: 20rpx; color: var(--cimoa-text-primary); background: var(--cimoa-surface-card); }
+.intro-edit { display: grid; place-items: center; min-height: 88rpx; font-size: 28rpx; font-weight: 600; color: var(--cimoa-text-link); }
+.profile-voice-intro.inline { position: static; padding: 32rpx; color: var(--cimoa-text-primary); background: var(--cimoa-surface-card); }
 .profile-voice-intro { position: absolute; right: 26.718rpx; bottom: 22.901rpx; left: 26.718rpx; z-index: 4; border-radius: 41.985rpx; color: var(--cimoa-text-inverse); background: var(--cimoa-surface-profile-song); backdrop-filter: blur(26.718rpx); }
 .profile-voice-bar { display: flex; align-items: center; gap: 22.901rpx; height: 114.504rpx; padding: 15.267rpx; }
 .profile-voice-cover { position: relative; flex: none; width: 83.969rpx; height: 83.969rpx; overflow: hidden; border-radius: 22.901rpx; }

@@ -36,7 +36,7 @@ onHide(close)
       <view v-for="index in empty_slots" :key="`empty-${index}`" class="ice-question ice-empty" role="button" tabindex="0" data-interaction="obIce.e.tap.click.1" @click="open('library')" @keydown.enter="open('library')"><view class="ice-number">{{ selected.length + index }}</view><text class="ice-text">Choose a question</text><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg></view>
     </view>
     <view class="ice-browse" role="button" tabindex="0" data-interaction="obIce.browseQuestions.click.1" @click="open('library')" @keydown.enter="open('library')">Browse more questions</view><view class="ice-custom" role="button" tabindex="0" data-interaction="obIce.writeOwnQuestion.click.1" @click="open('custom')" @keydown.enter="open('custom')">Write my own</view>
-    <VoiceIntroEditor v-if="selected.length === 3" :questions="selected" :account-id="context?.account_id" />
+    <VoiceIntroEditor class="onboarding-recording" v-if="selected.length === 3" :questions="selected" :account-id="context?.account_id" />
     <template #button-icon><svg class="ice-continue-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></template>
     <template #overlays><IceLibrarySheet :open="sheet === 'library'" :questions="catalog.questions" :selected="selected" :error="sheet_error && auth_message(sheet_error)" @close="close" @choose="choose" /><IceCustomSheet v-model="custom" :open="sheet === 'custom'" :error="sheet_error && auth_message(sheet_error)" :notice="sheet_notice" :reset-key="custom_reset" @close="close" @add="choose(custom, true)" @dismiss-notice="sheet_notice = String()" /></template>
   </OnboardingFrame>
@@ -45,14 +45,43 @@ onHide(close)
 @import './onboarding.css';
 </style>
 <style scoped>
-.ice-list { display: flex; flex-direction: column; gap: 26.718rpx; margin-top: 41.985rpx; }
-.ice-question { display: flex; align-items: center; gap: 26.718rpx; padding: 34.351rpx; background: var(--cimoa-surface-card); border-radius: 45.802rpx; box-shadow: var(--cimoa-shadow-card); }
-.ice-number { flex: none; display: flex; align-items: center; justify-content: center; width: 72.519rpx; height: 72.519rpx; border-radius: 36.26rpx; background: var(--cimoa-gradient-ice-badge); font-size: 32.443rpx; font-weight: 800; color: var(--cimoa-text-inverse); }
-.ice-text { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 34.351rpx; font-weight: 700; letter-spacing: -.01em; }
+.onboarding-recording { margin-top: 32rpx; }
+.ice-list { display: flex; flex-direction: column; gap: 24rpx; margin-top: 32rpx; }
+.ice-question {
+  display: flex;
+  align-items: center;
+  gap: 26.718rpx;
+  min-height: 96rpx; padding: 8rpx 16rpx;
+  background: var(--cimoa-surface-card);
+  border-radius: 32rpx;
+  box-shadow: var(--cimoa-shadow-card);
+}
+.ice-number {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72.519rpx;
+  height: 72.519rpx;
+  border-radius: 36.26rpx;
+  background: var(--cimoa-gradient-ice-badge);
+  font-size: 24rpx;
+  font-weight: 400;
+  color: var(--cimoa-text-inverse);
+  line-height: 1.3;
+}
+.ice-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 34.351rpx;
+  font-weight: 600;
+  letter-spacing: -.01em;
+}
 .ice-icon { flex: none; display: flex; align-items: center; justify-content: center; width: 76.336rpx; height: 76.336rpx; color: var(--cimoa-text-secondary); }
 .ice-icon svg { width: 40.076rpx; height: 40.076rpx; }
 .ice-remove { color: var(--cimoa-text-onboarding-muted); }
-.ice-empty { min-height: 145.038rpx; background: var(--cimoa-surface-onboarding-empty); border: 2.863rpx dashed var(--cimoa-surface-onboarding-dashed); box-shadow: none; }
+.ice-empty { min-height: 96rpx; background: var(--cimoa-surface-onboarding-empty); border: 2.863rpx dashed var(--cimoa-surface-onboarding-dashed); box-shadow: none; }
 .ice-empty .ice-number { background: var(--cimoa-surface-onboarding-counter); color: var(--cimoa-text-onboarding-muted); }
 .ice-empty .ice-text { color: var(--cimoa-text-auth-placeholder); font-size: 32.443rpx; font-weight: 600; }
 .ice-empty > svg { flex: none; width: 41.985rpx; height: 41.985rpx; color: var(--cimoa-text-onboarding-muted); }

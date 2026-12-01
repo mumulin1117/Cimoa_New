@@ -20,6 +20,11 @@ function act() {
   store.tick()
   if (disabled.value) return
   if (primary.value.kind !== 'introduction') { emit('navigate', primary.value.destination); return }
+  if (!heard.value) {
+    if (has_listened(props.entry.user_id, props.entry.question_id, props.entry.audio_id, store)) emit('navigate', '/pages/profile/voice-intro')
+    else player.value?.play()
+    return
+  }
   const query = new URLSearchParams({ user_id: props.entry.user_id, question_id: props.entry.question_id })
   if (props.eventId) query.set('event_id', props.eventId)
   emit('navigate', '/pages/discover/icebreaker/voice?' + query)

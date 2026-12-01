@@ -8,12 +8,12 @@ const store = use_app_store()
 </script>
 <template>
   <SecondaryPageFrame ref="frame">
-    <template #header><view class="voice-heading"><button aria-label="Back" @click="frame.navigate_back('/pages/profile/index')">‹</button><text>My voice intro</text></view></template>
+    <template #header><view class="voice-heading"><view class="back" role="button" tabindex="0" aria-label="Back" data-interaction="profile.introduction.back" @click="frame.navigate_back('/pages/profile/index')" @keydown.enter="frame.navigate_back('/pages/profile/index')"><SourceIcon name="back" /></view><text>Your introduction</text></view></template>
     <VoiceIntroEditor v-if="store.session.is_authenticated" />
-    <text v-else role="alert">Sign in to manage your voice intro.</text>
+    <text v-else role="alert">Sign in to manage your introduction.</text>
   </SecondaryPageFrame>
 </template>
 <style scoped>
 .voice-heading { display: flex; align-items: center; gap: 24rpx; padding: 20rpx; font-weight: 700; }
-.voice-heading button { margin: 0; color: var(--cimoa-text-primary); background: var(--cimoa-surface-card); }
+.back { display: grid; place-items: center; width: 88rpx; height: 88rpx; padding: 24rpx; color: var(--cimoa-text-primary); background: var(--cimoa-surface-card); border-radius: 50%; }
 </style>
