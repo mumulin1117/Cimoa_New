@@ -700,7 +700,7 @@ export const use_app_store = defineStore('app', {
         }
         const match = require_owned(data, data.match_sessions, 'match_id', payload.match_id)
         require_student(data)
-        s.ensure(s.privacy_for(data, owner).auto_match_visible !== false, 'Enable Voice Match visibility in Privacy before joining the pool.')
+        s.ensure(s.privacy_for(data, owner).auto_match_visible !== false, 'Enable Meet someone new visibility in Privacy before joining the pool.')
         s.ensure(['searching', 'paused'].includes(s.match_status(match, now)) && !(match.priority_until > now), 'Priority Match is not available for this session.')
         add_transaction(data, -20, `priority:${payload.operation_id}`, 'spend', match.match_id, now)
         apply_priority(match, now)

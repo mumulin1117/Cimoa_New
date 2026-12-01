@@ -74,7 +74,7 @@ onUnmounted(()=>{cancel_range_drags();range_drags.forEach(({dispose})=>dispose()
 <view v-if="guard" class="am-error" role="alert">{{ guard }}<view role="button" tabindex="0" data-interaction="amPrefs.returnHome.error.click.1" @click="action('returnHome')" @keydown.enter="action('returnHome')">Return Home</view></view>
 <template v-else>
 <view v-if="draft" class="matching-options">
-  <text>Voice Match matches by voice answers and shared events first.</text>
+  <text>Meet someone new matches by voice answers and shared events first.</text>
   <picker v-for="field in preference_fields" :key="field.key" :aria-label="field.label" mode="selector"
     :range="field.labels || field.values" :value="field.values.indexOf(draft[field.key])"
     @change="draft[field.key] = field.values[Number($event.detail.value)]">

@@ -18,7 +18,7 @@ const voice = computed(() => props.mode === 'voice')
 const steps = computed(() => [
   { title: 'There’s a person behind every card', description: 'Tap a card to see their photos, interests and the little things that make them, them.', action: 'View profile', icon: 'person' },
   { title: 'Find a little common ground', description: 'Explore their photos, interests and connection goals. Head back to Discover when you’re ready to say hi.', action: 'Back to Discover', icon: 'people' },
-  { title: 'Start with more than “Hi”', description: 'Reply with your voice opens their icebreaker questions. Choose one to start a conversation that feels like you.', action: 'Try Say Hi', icon: 'support' },
+  { title: 'Start with more than “Hi”', description: 'Say hi opens their icebreaker questions. Choose one to start a conversation that feels like you.', action: 'Try Say Hi', icon: 'support' },
   { title: 'Pick something you’d love to answer', description: 'Tap one of their questions below. Your choice gives your introduction a natural place to begin.', action: 'Next', icon: 'support' },
   { title: 'Your voice. Your words.', description: 'Choose Text or Voice below. You can change your mind before sending anything.', action: 'Open your answer', icon: voice.value ? 'mic' : 'support' },
   { title: voice.value ? 'Let your personality come through' : 'A small answer can start something', description: voice.value ? 'When you’re ready, record your answer here. You’ll be able to listen, delete or record again before continuing.' : 'Write your answer here when you’re ready. Keep it personal, thoughtful and true to you.', action: 'Next', icon: voice.value ? 'mic' : 'support' },

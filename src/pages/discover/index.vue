@@ -25,7 +25,13 @@ import { use_discover_guide } from '@/composables/useDiscoverGuide.js'
 
 const store = use_app_store()
 const frame = ref(null)
-const modes = ['Voices', 'Photos']
+const voice_index = ref(0)
+const current_voice = computed(() => voices.value.find(row => row.user_id === requested_voice.value) || voices.value[voice_index.value % voices.value.length])
+function next_person() {
+  store.requested_voice = ''
+  store.autoplay_voice = ''
+  voice_index.value++
+}
 const mode = computed({ get: () => store.discover_mode, set: value => { store.discover_mode = value } })
 const requested_voice = computed(() => store.requested_voice)
 const filter_labels = { campus: 'University', event: 'Event', sort: 'Sort' }
@@ -96,7 +102,7 @@ const primary = computed(() => {
   const action = store.introduction_context(person.value.user_id).primary
   const row = photo_voice.value
   if (action?.kind !== 'introduction' || (row && can_reply(row.user_id, row.question_id, row.audio_id, store))) return action
-  return { ...action, disabled: true, label: 'Listen first' }
+  return { ...action, disabled: true, label: 'Say hi' }
 })
 const surface = use_send_surface_source({ identity: () => ({ auth_context: store.auth_context, user_id: person.value?.user_id || '' }), element: () => frame.value?.$el || frame.value, anchor: () => send_element.value?.$el || send_element.value })
 const prefs_surface = use_send_surface_source({ controller: match_preferences_surface, identity: () => ({ auth_context: store.auth_context, user_id: store.session.current_user_id }), element: () => frame.value?.$el || frame.value })
@@ -283,17 +289,14 @@ const styles = computed(() => [0, 1, 2].map(depth => deck_card_style({ depth, x:
   <Teleport to="#cimoa-send-surface-source" :disabled="!surface.borrowed.value">
   <Teleport to="#cimoa-match-preferences-surface-source" :disabled="!prefs_surface.borrowed.value">
   <MainTabFrame ref="frame" class="discover-request-deck" route="pages/discover/index" header-owns-safe-area :scroll-locked="mode === 'Photos'" :scroll-anchor="anchor" eager-content :style="press_style" @content-loading="loading_changed">
-    <template #header><DiscoverHeroHeader :profile-target="target('profile')" :preferences-target="target('preferences')" @profile="navigate('profile')" @preferences="navigate('preferences')" />
-      <view class="mode-tabs" role="group" aria-label="Discover">
-        <view v-for="item in modes" :key="item" class="mode-tab" role="button" tabindex="0" :aria-pressed="item === mode" :data-interaction="'discover.mode.' + item" @click="select_mode(item)" @keydown.enter="select_mode(item)">{{ item }}</view>
-      </view>
+    <template #header><DiscoverHeroHeader :profile-target="target('profile')" :preferences-target="target('preferences')" @profile="navigate('profile')" @preferences="navigate('preferences')" :photos="mode === 'Photos'" @photos="select_mode(mode === 'Photos' ? 'Voices' : 'Photos')" />
       <view class="discover-filters">
         <picker v-for="(options, key) in discovery_choices" :key="key" mode="selector" :range="options"
           :aria-label="filter_labels[key]" :value="options.indexOf(store.discover_filters[key])" @change="select_filter(key, $event)">
           <text>{{ filter_labels[key] }} · {{ store.discover_filters[key] }}</text>
         </picker>
       </view>
-      <text v-if="mode === 'Photos'" class="mode-note">Photos are secondary — hear their voice first.</text>
+      <text v-if="mode === 'Photos'" class="mode-note">Photos are just a part of it — take your time.</text>
     </template>
     <template #default="{ ready }">
     <view ref="content_element" class="discover-content" :class="{ 'feed-content': mode !== 'Photos' }">
@@ -302,9 +305,9 @@ const styles = computed(() => [0, 1, 2].map(depth => deck_card_style({ depth, x:
       <view v-else-if="!store.session.is_authenticated" class="discover-state discover-session-error" role="alert">Your session has expired. Please sign in again.</view>
       <view v-else-if="!ready && mode !== 'Photos'" class="discover-state" role="status" aria-busy="true"><BrandProgressMark /></view>
       <template v-else-if="mode === 'Voices'">
-        <VoiceFeedCard v-for="row in voices" :id="'voice-' + row.user_id" :key="store.auth_context + row.audio_id" :entry="row" :autoplay="store.autoplay_voice === row.user_id" @attempted="store.autoplay_voice = String()" @navigate="open_feed" />
+        <VoiceFeedCard v-if="current_voice" :id="'voice-' + current_voice.user_id" :key="store.auth_context + current_voice.audio_id" :entry="current_voice" :autoplay="store.autoplay_voice === current_voice.user_id" next-person @next="next_person" @attempted="store.autoplay_voice = String()" @navigate="open_feed" />
         <view v-if="!voices.length" class="discover-state">
-          <text>No voices yet — join an event to hear people there</text>
+          <text>No one here yet — join an event to meet people there</text>
           <view role="button" tabindex="0" data-interaction="discover.voices.events" @click="open_feed('/pages/events/index')" @keydown.enter="open_feed('/pages/events/index')">Explore events</view>
         </view>
       </template>
@@ -353,7 +356,7 @@ const styles = computed(() => [0, 1, 2].map(depth => deck_card_style({ depth, x:
     <template #footer="{ ready }">
       <view class="discover-footer" v-if="mode === 'Photos' || navigation_error">
         <FeedbackToast v-if="navigation_error" :message="navigation_error" @dismiss="navigation_error = String()" />
-        <view v-if="mode === 'Photos'" ref="send_element" class="discover-send" :class="{ 'discover-send--waiting': primary?.disabled }" role="button" :tabindex="primary?.disabled ? -1 : 0" :aria-disabled="!ready || !person || navigating || dragging || settling || resetting || !!primary?.disabled" :aria-busy="navigating" data-interaction="photo.sayHi.click.1" :data-target="person ? target('primary', person.user_id) : ''" @click="ready && person && navigate('primary', person.user_id)" @keydown.enter="ready && person && navigate('primary', person.user_id)" @keydown.space.prevent="ready && person && navigate('primary', person.user_id)"><text class="discover-send-label">{{ primary?.label || 'Reply with your voice' }}</text></view>
+        <view v-if="mode === 'Photos'" ref="send_element" class="discover-send" :class="{ 'discover-send--waiting': primary?.disabled }" role="button" :tabindex="primary?.disabled ? -1 : 0" :aria-disabled="!ready || !person || navigating || dragging || settling || resetting || !!primary?.disabled" :aria-busy="navigating" data-interaction="photo.sayHi.click.1" :data-target="person ? target('primary', person.user_id) : ''" @click="ready && person && navigate('primary', person.user_id)" @keydown.enter="ready && person && navigate('primary', person.user_id)" @keydown.space.prevent="ready && person && navigate('primary', person.user_id)"><text class="discover-send-label">{{ primary?.label || 'Say hi' }}</text></view>
       </view>
     </template>
     <template #overlays><FeedbackToast v-if="voice_notice" :message="voice_notice" @dismiss="voice_notice = String()" /><EventActionLoading :visible="filter_write.is_loading.value" label="Updating filters…" /><DiscoverGuide :open="guide.open.value" :step="guide.step.value" :busy="guide.busy.value" :error="guide.error.value" :target-user-id="guide.target_user_id.value" @next="guide.next" @back="guide.back" @skip="guide.skip" /><EventActionLoading :visible="guide.is_loading.value" label="Updating your preferences…" /></template>

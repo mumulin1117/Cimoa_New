@@ -31,7 +31,7 @@ const account_entries = new Set([
 ])
 const account_documents = new Set(['pages/legal/terms', 'pages/legal/privacy'])
 
-// Explicit source/target edges preserve Send, Voice Match, preferences, Tab and
+// Explicit source/target edges preserve Send, Meet someone new, preferences, Tab and
 // guest legal/permission presentation exceptions. No global route-prefix rule.
 export const stack_surface_route = (value = '') => {
   if (typeof value !== 'string' || !value || value !== value.trim() || /[\\\s]/.test(value) || /^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(value)) return ''

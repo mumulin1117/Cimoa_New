@@ -141,7 +141,7 @@ onUnmounted(cancel_refresh)
         <view class="home-toolbar">
           <view class="home-profile" role="button" tabindex="0" aria-label="Open profile" :aria-disabled="navigating" data-interaction="home.openMe.click.1" :data-target="target('profile')" @click="navigate('profile')" @keydown.enter="navigate('profile')"><view class="profile-icon"><SourceIcon name="person" /></view></view>
           <CimoaBrand />
-          <view ref="match_header" class="home-match" role="button" tabindex="0" aria-label="Voice Match" :aria-disabled="navigating" :aria-busy="navigating" data-interaction="home.startAutoMatch.click.1" :data-target="target('match')" @click="navigate('match', 'header', $event)" @keydown.enter="navigate('match', 'header', $event)">
+          <view ref="match_header" class="home-match" role="button" tabindex="0" aria-label="Meet someone new" :aria-disabled="navigating" :aria-busy="navigating" data-interaction="home.startAutoMatch.click.1" :data-target="target('match')" @click="navigate('match', 'header', $event)" @keydown.enter="navigate('match', 'header', $event)">
             <view class="flash-icon"><SourceIcon name="mic" /></view>
             <text v-if="home.quota?.remaining > 0" class="quota-badge" :aria-label="`${home.quota?.remaining} free matches remaining`">{{ home.quota?.remaining }}</text>
             <image v-else-if="home.quota?.is_paid" class="coin-badge" src="/static/assets/coins/home-coin-badge.png" mode="aspectFit" aria-label="Paid matching after daily free quota" />
@@ -164,13 +164,13 @@ onUnmounted(cancel_refresh)
         <template v-if="!cards.length">
           <view class="home-empty"><text class="empty-title">Your new connections will appear here.</text><text class="empty-copy">Join the matching pool or browse people on your campus to get started.</text></view>
           <view class="empty-actions">
-            <view ref="match_cta" class="home-primary" role="button" tabindex="0" :aria-disabled="navigating" :aria-busy="navigating" data-interaction="home.startAutoMatch.click.2" :data-target="target('match')" @click="navigate('match', 'cta', $event)" @keydown.enter="navigate('match', 'cta', $event)"><view class="empty-flash"><SourceIcon name="lightning" /></view><view class="match-entry-copy"><text>Voice Match</text><text class="match-entry-caption">Match by voice answers and events you join</text></view></view>
+            <view ref="match_cta" class="home-primary" role="button" tabindex="0" :aria-disabled="navigating" :aria-busy="navigating" data-interaction="home.startAutoMatch.click.2" :data-target="target('match')" @click="navigate('match', 'cta', $event)" @keydown.enter="navigate('match', 'cta', $event)"><view class="empty-flash"><SourceIcon name="lightning" /></view><view class="match-entry-copy"><text>Meet someone new</text><text class="match-entry-caption">Someone from your campus — same classes, same events, same interests.</text></view></view>
             <view class="home-secondary" role="button" tabindex="0" data-interaction="home.exploreDiscover.click.1" :data-target="target('discover')" @click="navigate('discover')" @keydown.enter="navigate('discover')">Explore People</view>
           </view>
         </template>
         <view v-else class="connections">
           <view v-for="card in cards" :id="`connection-${card.user_id}`" :key="card.user_id" class="connection" :class="{ 'connection--new': highlights.has(card.user_id) }" data-press-glow role="button" tabindex="0" :aria-disabled="navigating" :data-interaction="card_id(card)" :data-target="target('card', card.user_id)" @click="navigate('card', card.user_id, $event)" @keydown.enter="navigate('card', card.user_id, $event)">
-            <view class="connection-portrait"><view class="connection-avatar"><UserAvatar :src="card.user.avatar_url" :name="card.user.user_name" /></view><text class="connection-status" :class="`connection-status--${card.kind}`">{{ card.kind === 'auto_match' ? 'Voice Match' : card.status_label }}</text></view>
+            <view class="connection-portrait"><view class="connection-avatar"><UserAvatar :src="card.user.avatar_url" :name="card.user.user_name" /></view><text class="connection-status" :class="`connection-status--${card.kind}`">{{ card.kind === 'auto_match' ? 'Meet someone new' : card.status_label }}</text></view>
             <view class="connection-info">
               <view class="connection-heading"><text class="connection-name">{{ card.user.user_name }}{{ card.user.age ? `, ${card.user.age}` : '' }}</text><view class="connection-chevron"><SourceIcon name="chevron" /></view></view>
               <view class="connection-tags">
@@ -182,7 +182,7 @@ onUnmounted(cancel_refresh)
         </view>
         <view v-if="match_card" class="match-status" role="button" tabindex="0" data-interaction="home.amCardGo.click.1" :data-target="target('status')" @click="navigate('status')" @keydown.enter="navigate('status')"><view class="match-status-icon"><view><SourceIcon name="lightning" /></view></view><view class="match-status-copy"><text class="match-status-title">{{ match_card.title }}</text><text class="match-status-subtitle">{{ match_card.subtitle }}</text></view><text class="match-status-action">{{ match_card.action }}</text></view>
         <view v-if="cards.length" class="home-list-actions">
-          <view ref="match_cta" class="home-primary" role="button" tabindex="0" :aria-disabled="navigating" :aria-busy="navigating" data-interaction="home.startAutoMatch.click.3" :data-target="target('match')" @click="navigate('match', 'cta', $event)" @keydown.enter="navigate('match', 'cta', $event)"><view class="empty-flash"><SourceIcon name="lightning" /></view><view class="match-entry-copy"><text>Voice Match</text><text class="match-entry-caption">Match by voice answers and events you join</text></view></view>
+          <view ref="match_cta" class="home-primary" role="button" tabindex="0" :aria-disabled="navigating" :aria-busy="navigating" data-interaction="home.startAutoMatch.click.3" :data-target="target('match')" @click="navigate('match', 'cta', $event)" @keydown.enter="navigate('match', 'cta', $event)"><view class="empty-flash"><SourceIcon name="lightning" /></view><view class="match-entry-copy"><text>Meet someone new</text><text class="match-entry-caption">Someone from your campus — same classes, same events, same interests.</text></view></view>
         </view>
       </template>
     </view>

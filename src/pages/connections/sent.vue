@@ -33,7 +33,7 @@ const back = async () => { try { await frame.value.navigate_back(destination.val
       <view class="connection-card sent-question"><text class="connection-eyebrow">ICEBREAKER</text><text class="connection-question">{{ request.question }}</text></view>
       <view class="connection-card sent-answer"><text class="connection-eyebrow">YOUR ANSWER</text><text v-if="request.kind === 'text'" class="connection-answer">{{ request.text }}</text><EventAudio v-else-if="request.audio" :src="request.audio.media_url" :duration="request.audio.duration_ms" interaction="reqSent.togglePlay.click.1" /><text v-else class="connection-answer" role="alert">This voice recording is unavailable. Please try again.</text></view>
       <view class="sent-status"><view><ConnectionIcon name="clock" /></view><text>{{ status_label }}</text></view>
-      <text v-if="request.status === 'pending'" class="sent-note">Chat and video calls unlock once {{ first_name }} accepts.</text>
+      <text v-if="request.status === 'pending'" class="sent-note">Chat and video calls are available once {{ first_name }} accepts.</text>
     </view>
     <template #footer><FeedbackToast v-if="error" :message="error" @dismiss="error = String()" /><view class="connection-footer"><view class="connection-primary" role="button" tabindex="0" data-interaction="reqSent.doneSent.click.1" @click="done" @keydown.enter="done">Done</view></view></template>
   </SecondaryPageFrame>

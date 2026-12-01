@@ -23,7 +23,7 @@ const impacts = computed(() => [
   'Your profile and photos',
   'Your connections and chat history',
   'Your event participation',
-  'Your Voice Match history',
+  'Your Meet someone new history',
   `Your remaining coin balance (${store.coin_balance.toLocaleString(get_locale())})`,
 ])
 const recover = async () => { try { await relaunch_route(startup_destination(store)) } catch (cause) { error.value = cause.message } }

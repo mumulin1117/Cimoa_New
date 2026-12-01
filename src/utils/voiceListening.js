@@ -31,3 +31,9 @@ export function remember_introduction_event(auth, draft_id, event_id) {
     else globalThis.sessionStorage?.removeItem(key)
   } catch { /* 保留本次导航的内存来源。 */ }
 }
+
+// 所有相册使用同一实听比例；播放位置和快进均不参与计算。
+export function reveal_progress(seconds, duration_ms) {
+  if (!(duration_ms > 0)) return 0
+  return Math.max(0, Math.min(1, seconds / (duration_ms / 1000 * 0.8)))
+}

@@ -19,15 +19,15 @@ const voices = computed(() => {
 
 <template>
   <view class="today">
-    <text class="heading">Today on campus</text><text class="subtitle">Events happening today, and voices of people going.</text>
+    <text class="heading">Today on campus</text><text class="subtitle">Events happening today, and people going.</text>
     <view v-for="event in events" :key="event.event_id" class="row" role="button" tabindex="0" data-interaction="home.today.event" @click="emit('open', 'event', event.event_id)" @keydown.enter="emit('open', 'event', event.event_id)">
-      <image class="cover" :src="event.image_url" mode="aspectFill" /><view><text class="name">{{ event.title }}</text><text class="meta">{{ event.date_label }} · {{ event.location }}</text></view>
+      <image class="cover" :src="event.image_url" mode="aspectFill" /><view><text class="name">{{ event.title }}</text><text class="meta">{{ event.date_label }} · {{ event.location }} · {{ event.attendance_label }}</text></view>
     </view>
     <text v-if="!events.length" class="subtitle">No more events today.</text>
     <view v-for="row in voices" :key="row.audio_id" class="voice" role="button" tabindex="0" data-interaction="home.today.voice" @click="emit('open', 'voice', row.user_id)" @keydown.enter.self="emit('open', 'voice', row.user_id)">
       <view class="voice-link">
         <view class="avatar"><UserAvatar :src="store.user_by_id(row.user_id)?.avatar_url" :name="store.user_by_id(row.user_id)?.user_name" /></view>
-        <view><text class="name">{{ store.user_by_id(row.user_id)?.user_name }}</text><text class="meta">{{ row.question_text }}</text></view>
+        <view><text class="name">{{ store.user_by_id(row.user_id)?.user_name }}</text><text class="meta">{{ row.university }}</text></view>
       </view>
       <RequestAudioPlayer feed :src="row.audio_url" :duration="row.duration_ms" :entry="row" />
     </view>
@@ -35,13 +35,28 @@ const voices = computed(() => {
 </template>
 
 <style scoped>
-.today { padding: 22rpx 0; }
-.heading { display: block; font-size: 54rpx; font-weight: 800; }
-.subtitle, .meta { display: block; color: var(--cimoa-text-secondary); font-size: 27rpx; }
-.subtitle { margin: 6rpx 0 18rpx; }
-.row, .voice { margin-top: 12rpx; padding: 16rpx 22rpx; border-radius: 30rpx; background: var(--cimoa-surface-card); box-shadow: var(--cimoa-shadow-card); }
-.row, .voice-link { display: flex; align-items: center; gap: 20rpx; }
-.cover { width: 86rpx; height: 80rpx; border-radius: 18rpx; flex: none; }
-.name { display: block; font-size: 32rpx; font-weight: 700; }
-.avatar { width: 66rpx; height: 66rpx; overflow: hidden; border-radius: 50%; }
+.today { padding: 26rpx 0 48rpx; }
+.heading { display: block; font-size: 36rpx; font-weight: 700; line-height: 1.2; }
+.subtitle, .meta { display: block; color: var(--cimoa-text-secondary); font-size: 28rpx; line-height: 1.4; }
+.subtitle { margin: 8rpx 0 24rpx; }
+.row {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+  height: 168rpx;
+  margin-bottom: 24rpx;
+  padding: 0 16rpx;
+  border-radius: 32rpx;
+  background: var(--cimoa-surface-card);
+  box-shadow: var(--cimoa-shadow-card);
+}
+.row > view, .voice-link > view:last-child { min-width: 0; }
+.cover { width: 160rpx; height: 120rpx; border-radius: 24rpx; flex: none; }
+.name { display: block; font-size: 34rpx; font-weight: 600; }
+.name, .meta { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.voice { display: flex; align-items: center; gap: 16rpx; height: 112rpx; margin-bottom: 16rpx; }
+.voice-link { display: flex; flex: 1; align-items: center; gap: 24rpx; min-width: 0; }
+.avatar { width: 88rpx; height: 88rpx; overflow: hidden; border-radius: 50%; flex: none; }
+.voice :deep(.request-audio-wave), .voice :deep(.request-audio-duration) { display: none; }
+.voice :deep(.request-audio-row) { margin: 0; height: 96rpx; }
 </style>

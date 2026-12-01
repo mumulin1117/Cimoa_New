@@ -42,6 +42,7 @@ const prepare = async () => {
     const player = await create_audio_playback(props.src, { play: () => { if (current === token) { playing.value = true; emit('played') } }, pause: () => { if (current === token) playing.value = false }, ended: () => { if (current === token) { playing.value = false; current_time.value = 0; track_listen() } }, time: seconds => {
       if (current !== token) return
       current_time.value = seconds
+      emit('progress', { seconds: audio?.listened_seconds || 0, duration: props.duration / 1000 })
       if (playing.value) track_listen()
     }, error: message => { if (current === token) { playing.value = false; pending.value = false; error.value = message } } })
     if (current !== token) { player.destroy(); return }
@@ -59,6 +60,7 @@ const toggle = async () => {
   try { if (props.feed) uni.$emit('cimoa:voice-play', audio); await audio.play() } catch (cause) { if (current === token) { playing.value = false; error.value = cause.message } }
   finally { if (current === token) pending.value = false }
 }
+defineExpose({ play: async () => { if (!playing.value) await toggle() } })
 let trying_autoplay = false
 watch([() => props.autoplay, pending, error], async ([wanted, waiting]) => {
   if ((!audio && !error.value) || !wanted || waiting || trying_autoplay || !page_visible || suspended) return
@@ -122,10 +124,10 @@ onUnmounted(() => { page_visible = false; dispose(); unbind_seek?.(); if (props.
         <BrandProgressMark v-if="pending" /><IcebreakerIcon v-else :name="playing ? 'pause' : 'play'" />
       </view>
       <view v-if="peaks.length" class="request-audio-wave feed-wave" aria-hidden="true"><view v-for="(peak, i) in peaks" :key="i" :style="{ height: (3 + peak * 45) + 'rpx' }" :class="{ played: current_time > i / peaks.length * duration / 1000 }" /></view>
-      <text v-else-if="pending">Loading voice…</text>
+      <text v-else-if="pending">Loading…</text>
       <text v-if="receipt_write.is_loading.value" role="status">Saving listening progress…</text><text class="request-audio-duration">{{ label }}</text>
     </view>
-    <view v-if="error" class="request-audio-error" role="alert">Voice unavailable <text role="button" tabindex="0" data-interaction="voice.feed.retry" @click.stop="toggle" @keydown.enter.stop="toggle">Retry</text></view>
+    <view v-if="error" class="request-audio-error" role="alert">Couldn't load this introduction <text role="button" tabindex="0" data-interaction="voice.feed.retry" @click.stop="toggle" @keydown.enter.stop="toggle">Retry</text></view>
   </view>
   <view v-else class="request-audio">
     <view class="request-audio-row"><view class="request-audio-play" role="button" tabindex="0" :aria-label="pending ? 'Loading voice introduction' : playing ? 'Pause voice introduction' : 'Play voice introduction'" :aria-disabled="pending" :aria-busy="pending" data-interaction="reqReceived.togglePlay.click.1" @click="toggle" @keydown.enter="toggle"><view v-if="pending" class="request-audio-loading"><BrandProgressMark /></view><svg v-else-if="!playing" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M7.5 5 18.5 12 7.5 19z" /></svg><view v-else class="request-audio-pause"><view /><view /></view></view><view ref="waveform" class="request-audio-wave" role="slider" tabindex="0" aria-label="Voice introduction progress" :aria-disabled="pending || !audio" :aria-valuemin="0" :aria-valuemax="Math.ceil((duration || 0) / 1000)" :aria-valuenow="Math.floor(display_time)" data-interaction="reqReceived.seekLiam.click.1" @keydown.left.prevent="seek_by(-5)" @keydown.right.prevent="seek_by(5)"><view v-for="(height,index) in bars" :key="index" :style="{ height: `${height * 750 / 393}rpx` }" :class="{ played: display_time > 0 && index / bars.length < display_time / (duration / 1000) }" /></view><text class="request-audio-duration">{{ pending ? '…' : label }}</text></view>
@@ -134,6 +136,7 @@ onUnmounted(() => { page_visible = false; dispose(); unbind_seek?.(); if (props.
   </view>
 </template>
 <style scoped>
+.request-audio-row { min-height: 96rpx; }
 .feed-wave { cursor: default; }
 .request-audio-play > :deep(svg) { width: 42rpx; height: 42rpx; }
 .request-audio-error [role='button'] { display: inline-block; padding: 18rpx; color: var(--cimoa-text-link); }
@@ -143,8 +146,8 @@ onUnmounted(() => { page_visible = false; dispose(); unbind_seek?.(); if (props.
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 91.603rpx;
-  height: 91.603rpx;
+  width: 88rpx;
+  height: 88rpx;
   border-radius: 50%;
   color: var(--cimoa-text-inverse);
   background: var(--cimoa-gradient-connection-voice);

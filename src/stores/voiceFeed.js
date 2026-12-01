@@ -5,7 +5,7 @@ import { event_join_blocker } from './eventSelectors.js'
 export const discovery_choices = {
   campus: ['All', 'My university'],
   event: ['All', 'Going to the same event'],
-  sort: ['Same campus first', 'Same event first', 'Newest voices']
+  sort: ['Same campus first', 'Same event first', 'Newest']
 }
 
 export function discovery_filters(data) {
@@ -42,7 +42,7 @@ export function order_discovery(data, rows, filters) {
     ranked.push({ row, campus, event, date, interests })
   }
   ranked.sort((a, b) => {
-    if (filters.sort === 'Newest voices' && a.date !== b.date) return b.date - a.date
+    if (filters.sort === 'Newest' && a.date !== b.date) return b.date - a.date
     if (filters.sort === 'Same event first' && a.event !== b.event) return b.event - a.event
     const group = b.campus - a.campus || b.event - a.event || b.date - a.date
     if (group) return group

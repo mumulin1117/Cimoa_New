@@ -45,7 +45,7 @@ const is_self = computed(() => user_id.value === store.session.current_user_id)
 const request_context = computed(() => store.introduction_context(user_id.value))
 const voice = computed(() => voice_feed(store.data, store.clock_ms, { mine: is_self.value }).find(row => row.user_id === user_id.value))
 const locked = computed(() => request_context.value.primary?.kind === 'introduction' && (!voice.value || !can_reply(user_id.value, voice.value.question_id, voice.value.audio_id, store)))
-const primary_label = computed(() => is_self.value ? 'This is you' : locked.value ? 'Listen first' : request_context.value.primary?.label || 'Reply with your voice')
+const primary_label = computed(() => is_self.value ? 'This is you' : locked.value ? 'Listen first' : request_context.value.primary?.label || 'Say hi')
 const access_error = computed(() => store.hydration_status !== 'ready'
   ? 'Your data is unavailable. Please return and retry.'
   : !store.session.is_authenticated || !account_scope.is_current()

@@ -25,7 +25,7 @@ const {frame,c,error,modal,query,busy,is_loading,loading_label,guard,action,repl
   </view>
   <view class="photo-slot">
     <ProfilePhoto v-if="reply_ready" class="unlocked-photo" :src="c.am_img" :name="c.person_name" position="50% 26%" />
-    <text v-else>Photo unlocks after you listen</text>
+    <text v-else>Take your time</text>
   </view>
   <button class="profile-link" :disabled="busy || !reply_ready" data-interaction="amFound.openLimitedProfile.click.2" @click="action('openLimitedProfile')">View profile</button>
   <view v-if="c.shared_event_names.length || c.shared_chips.length" class="why-match">

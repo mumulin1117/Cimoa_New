@@ -26,7 +26,7 @@ export function introduction_context(data, target, draft_id = null, now = Date.n
   else if (relation.match_id) {
     const match = data.match_sessions.find(row => row.match_id === relation.match_id), incoming = match.owner_user_id !== owner
     primary = { kind: 'match', label: 'View match', destination: incoming ? `/pages/connections/received?match_id=${encodeURIComponent(match.match_id)}` : `/pages/auto-match/${relation.match_status}?match_id=${encodeURIComponent(match.match_id)}`, error: '' }
-  } else primary = { kind: 'introduction', label: 'Reply with your voice', destination: blocker ? '' : `/pages/discover/icebreaker/select?user_id=${encodeURIComponent(target)}`, error: blocker }
+  } else primary = { kind: 'introduction', label: 'Say hi', destination: blocker ? '' : `/pages/discover/icebreaker/select?user_id=${encodeURIComponent(target)}`, error: blocker }
   const error = draft_id && (!draft || !question) ? 'This introduction is unavailable. Choose a question again.' : ''
   return clone_data({ error, user, questions, question, draft: draft || null, audio, primary, blocker, completed_request_id: completed?.request_id || null, balance: balance(data) })
 }

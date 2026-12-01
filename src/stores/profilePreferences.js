@@ -1,6 +1,6 @@
 import { ONBOARDING_GOALS } from '../utils/onboardingFlow.js'
 import { authenticated, owner_id } from './selectors.js'
-// Source prefGroups -> the same numeric/catalog fields used by Voice Match.
+// Source prefGroups -> the same numeric/catalog fields used by Meet someone new.
 export const MATCH_LANGUAGES = ['English', 'Cantonese', 'Mandarin']
 export function profile_preference_groups(data, draft, now) {
   if (!authenticated(data, now) || !draft) return []

@@ -1,7 +1,7 @@
 <script setup>
 import SourceIcon from './SourceIcon.vue'
-defineProps({ profileTarget: { type: String, default: '' }, preferencesTarget: { type: String, default: '' } })
-defineEmits(['profile', 'preferences'])
+defineProps({ profileTarget: { type: String, default: '' }, preferencesTarget: { type: String, default: '' }, photos: Boolean })
+defineEmits(['profile', 'preferences', 'photos'])
 </script>
 
 <template>
@@ -10,13 +10,22 @@ defineEmits(['profile', 'preferences'])
       <view class="discover-tool discover-tool--profile" role="button" aria-label="My profile" tabindex="0" data-interaction="photo.openMe.click.1" :data-target="profileTarget" @click="$emit('profile')" @keydown.enter="$emit('profile')" @keydown.space.prevent="$emit('profile')"><view class="discover-person-icon"><SourceIcon name="person" /></view></view>
       <view class="discover-tool discover-tool--filter" role="button" aria-label="Discover preferences" tabindex="0" data-interaction="photo.openDiscoverFilters.click.1" :data-target="preferencesTarget" @click="$emit('preferences')" @keydown.enter="$emit('preferences')" @keydown.space.prevent="$emit('preferences')"><view class="discover-filter-icon"><SourceIcon name="filter" /></view></view>
     </view>
-    <text class="discover-title">Hear them first</text>
-    <text class="discover-subtitle">Listen to a 12-second voice intro before you see more.</text>
+    <view class="discover-title-row"><text class="discover-title">Take your time</text><view class="photos-link" role="button" tabindex="0" data-interaction="discover.mode.Photos" @click="$emit('photos')" @keydown.enter="$emit('photos')">{{ photos ? 'People' : 'Photos' }}</view></view>
+    <text class="discover-subtitle">Meet someone from your campus. Listen to how they introduce themselves, then decide.</text>
   </view>
 </template>
 
 <style scoped>
-.discover-title { display: block; margin: 16rpx 38rpx 2rpx; font-size: 52rpx; font-weight: 800; }
+.discover-title-row { display: flex; align-items: center; justify-content: space-between; margin: 16rpx 32rpx 8rpx; }
+.photos-link { display: grid; place-items: center; min-width: 88rpx; min-height: 88rpx; font-size: 28rpx; font-weight: 500; color: var(--cimoa-text-secondary); }
+.discover-title {
+  display: block;
+  margin: 0;
+  font-size: 56rpx;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
 .discover-subtitle { display: block; margin: 0 38rpx; font-size: 28rpx; color: var(--cimoa-text-secondary); }
 .discover-header { padding-top: calc(var(--app-safe-top) + 11.45rpx); padding-bottom: 30.534rpx; }
 .discover-toolbar { display: flex; align-items: center; justify-content: space-between; padding: 0 38.168rpx; }
