@@ -134,6 +134,8 @@ export const auto_match_actions = {
 export function validate_match_preferences(data,p) {
   s.ensure([p.age_min,p.age_max,p.height_min,p.height_max,p.distance_max].every(Number.isFinite)&&Number.isInteger(p.age_min)&&Number.isInteger(p.age_max)&&p.age_min>=18&&p.age_min<=p.age_max&&p.age_max<=100&&p.height_min>=100&&p.height_min<=p.height_max&&p.height_max<=250&&p.distance_max>=0&&p.distance_max<=100,'Check your matching ranges.')
   s.ensure(Array.isArray(p.interest_ids)&&p.interest_ids.length<=5&&new Set(p.interest_ids).size===p.interest_ids.length&&p.interest_ids.every(id=>data.interests.some(i=>i.item_id===id)),'Choose up to five valid interests.')
+  s.ensure(data.goals.some(goal => goal.item_id === p.goal_id), 'Choose a matching goal.')
+  s.ensure(typeof p.must_share_interest === 'boolean', 'Choose an interest preference.')
   for(const key of['university','major','mbti','religion','drinking','gender','language','goal_id'])s.ensure(typeof p[key]==='string'&&p[key].length>0&&p[key].length<100,'Check your matching preferences.')
 }
 export function matching_context(data,id,now,hydration='ready') {

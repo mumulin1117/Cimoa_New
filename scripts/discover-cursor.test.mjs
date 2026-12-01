@@ -27,11 +27,11 @@ test('settled browsing survives page reconciliation with no data revision, disk 
 test('a stable ID survives ordering changes, previous-card removal and current profile edits', () => {
   const { store } = fixture(), ids = store.discover_people.map(person => person.user_id), target = ids[3]
   store.remember_discover_card(target)
-  store.data.users.find(person => person.user_id === target).discover_order = -1
+  store.data.users.find(person => person.user_id === target).interest_ids = [...store.current_user.interest_ids]
   store.data.users.find(person => person.user_id === ids[0]).discoverable = false
   store.data.users.find(person => person.user_id === target).user_name = 'Updated student'
   store.reconcile_discover_cursor()
-  assert.equal(current(store), target); assert.equal(store.discover_card_index, 0)
+  assert.equal(current(store), target); assert.equal(store.discover_card_index, store.discover_people.findIndex(person => person.user_id === target))
   assert.equal(store.discover_people[store.discover_card_index].user_name, 'Updated student')
 })
 test('blocking the active person advances to a valid fallback; unblocking does not revive the old cursor', () => {
@@ -68,12 +68,12 @@ test('failed logout keeps the cursor; successful logout and same-account relogin
   assert.equal(f.store.logout().success, false); assert.equal(current(f.store), target)
   f.fail(false); assert.ok(f.store.logout().success); assert.equal(f.store.discover_cursor, null)
   assert.ok((await f.store.login('cimoa@connect.edu', '12341234')).success)
-  assert.equal(current(f.store), 'user_zane')
+  assert.equal(current(f.store), f.store.discover_people[0].user_id)
 })
 test('another auth context, expired session and a fresh app instance cannot expose the previous cursor', () => {
   const { store } = fixture(); store.remember_discover_card(store.discover_people[3].user_id)
-  store.data.auth_flow.flow_id = 'another-login'; assert.equal(current(store), 'user_zane')
+  store.data.auth_flow.flow_id = 'another-login'; assert.equal(current(store), store.discover_people[0].user_id)
   store.reconcile_discover_cursor(); store.data.session.expires_at = 1
   assert.equal(current(store), null); assert.equal(store.remember_discover_card('user_zane'), false)
-  const next = fixture(); assert.equal(next.store.discover_cursor, null); assert.equal(current(next.store), 'user_zane')
+  const next = fixture(); assert.equal(next.store.discover_cursor, null); assert.equal(current(next.store), next.store.discover_people[0].user_id)
 })

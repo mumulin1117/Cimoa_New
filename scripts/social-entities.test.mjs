@@ -33,7 +33,13 @@ async function register(store, email, name) {
   assert.equal(store.begin_onboarding(account_id).success, true)
   for (const [step, patch] of [['basic', { user_name: name, date_of_birth: '2004-03-12', gender: 'Non-binary', pronouns: 'they / them' }], ['uni', { university: 'HKUST', year: 'Year 3', major: '', graduation_year: '2027' }], ['major', { major: 'Engineering' }]]) assert.equal((await store.save_onboarding_step(step, patch, account_id)).success, true)
   assert.equal((await store.add_onboarding_photos([new Blob(['decoded image 1'], { type: 'image/png' }), new Blob(['decoded image 2'], { type: 'image/png' })], null, account_id)).success, true)
-  for (const [step, patch] of [['photos', {}], ['about', { bio: 'Looking for a campus photo-walk buddy.' }], ['interests', { interest_ids: ['coffee', 'photography', 'music'] }], ['goal', { goal_ids: ['friends'] }], ['ice', { questions: ['What is your favorite campus walk?', 'Which album should I try?', 'What is your weekend plan?'] }], ['notif', { notification_permission: 'skipped' }], ['complete', {}]]) assert.equal((await store.save_onboarding_step(step, patch, account_id)).success, true, step)
+  for (const [step, patch] of [['photos', {}], ['about', { bio: 'Looking for a campus photo-walk buddy.' }], ['interests', { interest_ids: ['coffee', 'photography', 'music'] }], ['goal', { goal_ids: ['friends'] }], ['ice', { questions: ['What is your favorite campus walk?', 'Which album should I try?', 'What is your weekend plan?'] }], ['notif', { notification_permission: 'skipped' }], ['complete', {}]]) {
+    if (step === 'complete') {
+      const clip = await store.save_media(new Blob(['voice answer'], { type: 'audio/webm' }), 'audio')
+      assert.ok((await store.save_my_voice_intro({ audio_id: clip.data.media_id, question_id: store.current_user.icebreaker_ids[0] })).success)
+    }
+    assert.equal((await store.save_onboarding_step(step, patch, account_id)).success, true, step)
+  }
   assert.equal(startup_destination(store), '/pages/home/index')
   assert.equal(store.social_eligible, true)
   assert.equal(store.current_user.verified, false)
@@ -42,7 +48,7 @@ async function register(store, email, name) {
 test('23 supplied unique portraits resolve to complete shared profiles; original six Discover media stay intact', () => {
   const { store } = fixture(create_seed(epoch)), manifest = JSON.parse(fs.readFileSync('docs/cimoa-avatar-assets.json'))
   assert.equal(manifest.unique_count, 23); assert.equal(new Set(manifest.assets.map(row => row.sha256)).size, 23)
-  assert.deepEqual(store.discover_people.slice(0, 6).map(row => row.user_id), DISCOVER_PROFILE_IDS)
+  assert.ok(DISCOVER_PROFILE_IDS.every(id => store.discover_people.some(row => row.user_id === id)))
   assert.equal(store.discover_people.length, 29)
   for (const row of manifest.assets) {
     const bytes = fs.readFileSync('.' + row.target), person = store.user_by_id(row.user_id)

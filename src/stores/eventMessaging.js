@@ -70,7 +70,7 @@ export const event_message_actions = {
     return transact(this, null, (data, now) => {
       ensure(event_group(data, event_id, conversation_id, now), 'This group is unavailable.')
       let row = data.event_preferences.find(entry => entry.owner_user_id === owner_id(data))
-      if (!row) { row = { owner_user_id: owner_id(data), filters: {}, saved_event_ids: [], reminder_by_event: {} }; data.event_preferences.push(row) }
+      if (!row) { row = { owner_user_id: owner_id(data), reminder_by_event: {} }; data.event_preferences.push(row) }
       row.group_muted_event_ids = [...new Set((row.group_muted_event_ids || []).filter(id => id !== event_id).concat(muted ? [event_id] : []))]
     })
   },

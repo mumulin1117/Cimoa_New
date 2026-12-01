@@ -31,7 +31,7 @@ test('Preferences wires all three cancellable horizontal drags without changing 
   assert.match(page, /range_pointer_position/)
   assert.match(page, /data-range-bound="min"/)
   assert.match(page, /data-range-bound="max"/)
-  assert.match(page, /kind:'height',min:140,max:200/)
+  assert.match(page, /kind:'height',min:100,max:250/)
   assert.match(page, /kind:'distance',min:0,max:100,value:'distance_max'/)
   assert.equal(page.match(/touch-action:\s*pan-y/g)?.length, 3)
   assert.match(page, /onUnmounted\(\(\)=>\{cancel_range_drags\(\);range_drags\.forEach/)

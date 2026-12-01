@@ -7,6 +7,12 @@ import { EVENT_COVERS } from './eventCovers.js'
 import { ACTIVE_COIN_PACKAGES } from './coinPackages.js'
 export const SCHEMA_VERSION = 2
 export const TEST_USER_ID = 'user_cimoa'
+export const ETHAN_INTRO = Object.freeze({
+  media_id: 'voice_ethan_weekend', owner_user_id: TEST_USER_ID, kind: 'audio', mime: 'audio/mpeg',
+  media_url: '/static/assets/discover/ethan/voice-intro.mp3', duration_ms: 13824, byte_size: 221184,
+  question_id: TEST_USER_ID + '_q_0', synthetic: true,
+  transcript: "My ideal weekend starts with my camera and a coffee. I'd walk across campus before everyone wakes up, find a new angle on the old library, and meet a friend for breakfast. Where would you take the first photo?"
+})
 export const TEST_ACCOUNT_ID = 'account_cimoa'
 export const TEST_EMAIL = 'cimoa@connect.edu'
 export const HOME_REQUEST_ID = 'request_lina'
@@ -126,7 +132,7 @@ export function create_seed(now = Date.now()) {
   const me = TEST_USER_ID
   const common_goals = ['friends', 'study', 'coffee', 'language', 'campus']
   const users = [
-    profile(me, 'Ethan', 'HKUST', 'me', { age: 22, major: 'Interaction Design', mbti: 'INFP', height_cm: 178,
+    profile(me, 'Ethan', 'HKUST', 'me', { bio_audio_id: ETHAN_INTRO.media_id, age: 22, major: 'Interaction Design', mbti: 'INFP', height_cm: 178,
       country: ['China'], year: 'Year 3', graduation_year: '2027', gender: 'Man', pronouns: 'he / him', languages: ['English'], clubs: 'Photo Society',
       religion: 'Prefer not to say', drinking: 'Occasionally', smoking: 'Never',
       bio: 'Always looking for good coffee, new photo spots, and people to explore campus with.',
@@ -139,7 +145,7 @@ export function create_seed(now = Date.now()) {
       bio: 'Design student who loves quiet cafés. Looking for genuine campus friendships.' }),
     profile('user_liam', 'Liam Park', 'Stanford', 'liam-av', { voice_intro: { audio_id: 'voice_liam_sunday', question_id: 'user_liam_q_0', audio_url: discover_asset('liam', 'voice-intro.mp3'), duration_ms: 10266, synthetic: true,
         transcript: "I'm Liam. On Sunday I'd take my film camera up the trail behind campus. I've got one shot left on this roll, so I'd save it for the ridge. After that? Noodles. Definitely noodles." },
-      age: 22, major: 'Comp Sci', mbti: 'INTJ', bio: 'Film photographer, weekend hiker, always down for a late-night noodle run.',
+      age: 22, height_cm: null, languages: ['English'], major: 'Comp Sci', mbti: 'INTJ', bio: 'Film photographer, weekend hiker, always down for a late-night noodle run.',
       goal_ids: ['activity', 'music', 'food'], interest_ids: ['photography', 'hiking', 'films'], discoverable: true }),
     profile('user_lina', 'Lina', 'HKU', 'maya-full', { voice_intro: { audio_id: 'voice_lina_sunday', question_id: 'user_lina_q_0', audio_url: discover_asset('lina', 'voice-intro.mp3'), duration_ms: 10867, synthetic: true,
         transcript: "Hi, I'm Lina. I'd put on a podcast and walk down to Kennedy Town for an egg tart. I always pause the episode for that first bite. What's the one dessert you'd cross town for?" },
@@ -147,8 +153,8 @@ export function create_seed(now = Date.now()) {
       country: ['Malaysia'], drinking: 'Never', smoking: 'Never', religion: 'Christian', clubs: 'Psychology Society',
       goal_ids: common_goals, interest_ids: ['photography', 'coffee', 'music'], song_id: 'good-luck-babe', discoverable: true,
       location: 'Pok Fu Lam', bio: 'Psych student who loves long walks, podcasts, and trying every dessert place in Kennedy Town.' }),
-    profile('user_jordan', 'Jordan Ellis', 'HKUST', 'jordan-av'),
-    profile('user_alex', 'Alex', 'HKUST', 'participant-38b22b41'), profile('user_zoe', 'Zoe', 'HKUST', 'participant-92ddcb8c'),
+    profile('user_jordan', 'Jordan Ellis', 'HKUST', 'jordan-av', { height_cm: null, languages: [] }),
+    profile('user_alex', 'Alex', 'HKUST', 'participant-38b22b41', { height_cm: null, languages: [] }), profile('user_zoe', 'Zoe', 'HKUST', 'participant-92ddcb8c', { height_cm: null, languages: [] }),
     ...DISCOVER_PROFILE_CONFIGS.map((item, discover_order) => profile(item.user_id, item.user_name, item.university, 'me', {
       age: item.age, major: item.major, mbti: item.mbti, height_cm: item.height_cm, country: item.country, year: item.year, graduation_year: item.graduation_year,
       gender: item.gender, pronouns: item.pronouns, languages: item.languages, clubs: item.clubs, religion: item.religion, drinking: item.drinking, smoking: item.smoking,
@@ -228,16 +234,16 @@ export function create_seed(now = Date.now()) {
     accounts: [{ account_id: TEST_ACCOUNT_ID, user_id: me, email: TEST_EMAIL, status: 'active', auth_provider: 'fixture', credential_hash: '1048c6721624beee8dee35c9f99a8024b9d7fa1272b7d5d5246296f85032f9a2' }],
     session: { account_id: TEST_ACCOUNT_ID, current_user_id: me, expires_at: now + 30 * 86400000 }, users,
     goals: GOALS, interests: INTERESTS, songs, picker_options: PICKER_OPTIONS, onboarding_steps: ONBOARDING_STEPS,
-    profile_photos, icebreakers, media_files: [],
+    profile_photos, icebreakers, media_files: [{ ...ETHAN_INTRO, created_at: now }],
     relationships: [[me, 'user_chloe'], ['user_chloe', me]].map(([from_user_id, to_user_id], index) => ({ relationship_id: `rel_seed_${index}`, from_user_id, to_user_id, created_at: now })),
     // The source-shaped request ID stays stable for route/interaction traceability;
     // its normalized sender is Grace, who owns an independent portrait fixture.
     requests: [{ request_id: HOME_REQUEST_ID, sender_id: HOME_REQUEST_USER_ID, recipient_id: me, question_id: `${me}_q_0`, question_text: 'How would you spend your ideal weekend?', kind: 'voice', text: '', audio_id: null, status: 'pending', fixture_media_unavailable: true, created_at: now - 3600000, resolved_at: null }],
     match_sessions: [{ match_id: 'match_liam', owner_user_id: me, candidate_id: 'user_liam', status: 'found', created_at: now, started_at: now, expires_at: now + 45000, priority_until: null, paused_at: null, self_accepted: false, peer_accepted: false, queue_position: null, estimated_wait_seconds: null, fixture: true }],
-    match_preferences: [{ owner_user_id: me, age_min: 18, age_max: 30, height_min: 150, height_max: 190, distance_max: 100, university: 'All', major: 'All', interest_ids: ['kpop'], interest_mode: 'Similar interests', mbti: 'All', religion: 'All', drinking: 'All', gender: 'Everyone', language: 'English', goal_id: 'friends' }],
+    match_preferences: [{ owner_user_id: me, age_min: 18, age_max: 30, height_min: 100, height_max: 250, distance_max: 100, university: 'All', major: 'All', interest_ids: ['photography'], must_share_interest: false, interest_mode: 'Similar interests', mbti: 'All', religion: 'All', drinking: 'All', gender: 'Everyone', language: 'English', goal_id: 'activity' }],
     quota_policy: QUOTA_POLICY, match_quota: [], match_distances: generated_match_distances(),
     events, memberships, organizers: [{ organizer_id: 'organizer_hkust', name: 'HKUST Student Union', avatar_url: '', description: '', update_text: '' }],
-    event_preferences: [{ owner_user_id: me, filters: { date: 'Today', university: 'All', category: 'All', price: 'Free', availability: 'All', accessibility: 'All' }, saved_event_ids: [], reminder_by_event: {}, blocked_organizer_ids: [] }],
+    event_preferences: [{ owner_user_id: me, reminder_by_event: {}, blocked_organizer_ids: [] }],
     call_sessions: [],
     conversations: [{ conversation_id: 'conversation_chloe', kind: 'direct', participant_ids: [me, 'user_chloe'], event_id: null }, { conversation_id: 'group_picnic', kind: 'group', participant_ids: [], event_id: 'event_picnic' }],
     messages: ['Hey! Your photowalk answer made me smile.', 'We should find a new spot on campus.', 'The garden near the library is underrated.', 'Tomorrow after class?', 'I’m in ✨'].map((body, index) => ({ message_id: `message_chloe_${index}`, conversation_id: 'conversation_chloe', sender_id: index % 2 ? me : 'user_chloe', kind: 'text', body, media_id: null, sent_at: now - (5 - index) * 60000, read_by: index === 4 ? ['user_chloe'] : [me, 'user_chloe'] })),

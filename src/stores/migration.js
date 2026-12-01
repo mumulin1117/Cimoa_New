@@ -51,6 +51,27 @@ export function upgrade_additive_data(value) {
   if (data.auth_flow && data.auth_flow.password_reset === undefined) data.auth_flow.password_reset = null
   for (const row of data.requests || []) if (row.question_text === undefined) row.question_text = data.icebreakers.find(question => question.question_id === row.question_id)?.text || ''
   const catalog = create_seed(Number.isFinite(data.updated_at) ? data.updated_at : Date.now())
+  const ethan = data.users.find(person => person.user_id === TEST_USER_ID && !person.deleted)
+  const sample = catalog.media_files[0]
+  if (ethan && !ethan.bio_audio_id && !ethan.bio_voice_removed && ethan.icebreaker_ids.includes(sample.question_id) &&
+      data.icebreakers.some(q => q.question_id === sample.question_id && q.text === 'How would you spend your ideal weekend?')) {
+    if (!data.media_files.some(row => row.media_id === sample.media_id)) data.media_files.push(sample)
+    ethan.bio_audio_id = sample.media_id
+  }
+  for (const prefs of data.event_preferences) {
+    delete prefs.filters
+    delete prefs.saved_event_ids
+  }
+  for (const prefs of data.match_preferences) {
+    if (prefs.must_share_interest !== undefined) continue
+    prefs.must_share_interest = false
+    if (prefs.owner_user_id === TEST_USER_ID && prefs.height_min === 150 && prefs.height_max === 190 &&
+        prefs.interest_ids.join() === 'kpop' && prefs.goal_id === 'friends') {
+      Object.assign(prefs, { height_min: 100, height_max: 250, interest_ids: ['photography'], goal_id: 'activity' })
+    }
+  }
+  const liam = data.users.find(person => person.user_id === 'user_liam')
+  if (liam && !liam.languages?.length && liam.voice_intro?.audio_id === 'voice_liam_sunday') liam.languages = ['English']
   const discover_ids = new Set([...DISCOVER_PROFILE_IDS, ...AVATAR_PROFILE_IDS])
   // 已安装账号可能仍保存同一路径下的旧版自我介绍时长和台词。
   for (const baseline of catalog.users.filter(person => person.voice_intro?.synthetic)) {

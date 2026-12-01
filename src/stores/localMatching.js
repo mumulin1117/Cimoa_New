@@ -20,6 +20,8 @@ export function match_candidates(data,now=Date.now(),exclude_match_id=null) {
     for (const key of ['major', 'mbti', 'religion', 'drinking']) if (preferences[key] && preferences[key] !== 'All' && norm(person[key]) !== norm(preferences[key])) return false
     if (preferences.gender !== 'Everyone' && ![person.gender, `${person.gender}s`, person.gender === 'Man' ? 'Men' : person.gender === 'Woman' ? 'Women' : person.gender].includes(preferences.gender)) return false
     if (preferences.language !== 'All' && person.languages?.length && !person.languages.includes(preferences.language)) return false
+    if (!person.goal_ids.includes(preferences.goal_id)) return false
+    if (preferences.must_share_interest && !preferences.interest_ids.some(id => person.interest_ids.includes(id))) return false
     return true
   }).map(person => ({ person, score: person.interest_ids.filter(id => (preferences.interest_ids.length ? preferences.interest_ids : me.interest_ids).includes(id)).length * (preferences.interest_mode==='A mix'?1:3) + person.goal_ids.filter(id => me.goal_ids.includes(id)).length }))
     .sort((a, b) => (preferences.interest_mode === 'Surprise me' ? 0 : b.score - a.score) || a.person.user_id.localeCompare(b.person.user_id)).map(row=>row.person)

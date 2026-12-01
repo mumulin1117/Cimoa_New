@@ -1,3 +1,4 @@
+import { discovery_choices, discovery_filters, order_discovery } from './voiceFeed.js'
 import { computed } from 'vue'
 import { defineStore } from 'pinia'
 import { create_seed, clone_data } from './seed.js'
@@ -107,11 +108,12 @@ export const use_app_store = defineStore('app', {
     questions_for_user: (state) => (id) => ready(state) ? clone_data((s.user_by_id(state.data, id)?.icebreaker_ids || []).map(question_id => state.data.icebreakers.find(row => row.question_id === question_id)).filter(Boolean).sort((a, b) => a.position - b.position)) : [],
     song_for_user: (state) => (id) => ready(state) ? clone_data(state.data.songs.find(row => row.song_id === s.user_by_id(state.data, id)?.song_id) || null) : null,
     visible_people: (state) => ready(state) ? state.data.users.filter((row) => row.user_id !== s.owner_id(state.data) && row.discoverable && s.visible(state.data, row.user_id) && state.data.settings.find((settings) => settings.owner_user_id === row.user_id)?.privacy.discover_visible !== false).map((row) => profile(state.data, row.user_id)) : [],
+    discover_filters: state => discovery_filters(state.data),
     discover_people: (state) => {
       if (!ready(state)) return []
-      return state.data.users
+      const pool = state.data.users
         .filter((row) => row.user_id !== s.owner_id(state.data) && row.discoverable && Number.isInteger(row.discover_order) && s.visible(state.data, row.user_id) && state.data.settings.find((settings) => settings.owner_user_id === row.user_id)?.privacy.discover_visible !== false)
-        .sort((a, b) => a.discover_order - b.discover_order)
+      return order_discovery(state.data, pool, discovery_filters(state.data))
         .map((row) => {
           const user = profile(state.data, row.user_id)
           const photos = state.data.profile_photos.filter((photo) => photo.user_id === row.user_id && user.photo_ids.includes(photo.photo_id)).sort((a, b) => a.position - b.position)
@@ -749,12 +751,11 @@ export const use_app_store = defineStore('app', {
       return transact(this, null, data => {
         s.ensure(ev.EVENT_TABS.some(tab => tab.label === label), 'Invalid event filter.')
         let row = data.event_preferences.find(entry => entry.owner_user_id === s.owner_id(data))
-        if (!row) { row = { owner_user_id: s.owner_id(data), filters: {}, saved_event_ids: [], reminder_by_event: {}, blocked_organizer_ids: [] }; data.event_preferences.push(row) }
+        if (!row) { row = { owner_user_id: s.owner_id(data), reminder_by_event: {}, blocked_organizer_ids: [] }; data.event_preferences.push(row) }
         row.active_tab = label
       })
     },
-    toggle_event_saved(id) { return transact(this, null, (data) => { s.ensure(data.events.some((row) => row.event_id === id), 'Event unavailable.'); const row = data.event_preferences.find((entry) => entry.owner_user_id === s.owner_id(data)); row.saved_event_ids = row.saved_event_ids.includes(id) ? row.saved_event_ids.filter((entry) => entry !== id) : [...row.saved_event_ids, id] }) },
-    update_event_preferences(patch) { return transact(this, null, (data) => { s.ensure(Object.keys(patch).every((key) => ['filters', 'reminder_by_event'].includes(key)), 'Invalid event preference.'); Object.assign(data.event_preferences.find((row) => row.owner_user_id === s.owner_id(data)), clone_data(patch)) }) },
+    update_event_preferences(patch) { return transact(this, null, (data) => { s.ensure(Object.keys(patch).every((key) => key === 'reminder_by_event'), 'Invalid event preference.'); Object.assign(data.event_preferences.find((row) => row.owner_user_id === s.owner_id(data)), clone_data(patch)) }) },
     async send_message(conversation_id, body, operation_id = make_id(), media_id = null) {
       const owner = s.owner_id(this.data)
       let media
@@ -813,6 +814,13 @@ export const use_app_store = defineStore('app', {
       }
     },
     report_user(id, reason) { return this.submit_report({ target_type: 'user', target_id: id, reason }) },
+    update_discover_filter(key, value) {
+      return transact(this, null, data => {
+        s.ensure(discovery_choices[key]?.includes(value), 'Invalid Discover filter.')
+        const settings = data.settings.find(row => row.owner_user_id === s.owner_id(data))
+        settings.discover_filters = { ...discovery_filters(data), [key]: value }
+      })
+    },
     update_settings(group, patch) { return transact(this, null, (data) => { const row = data.settings.find((entry) => entry.owner_user_id === s.owner_id(data)); s.ensure(['notifications', 'privacy'].includes(group) && Object.keys(patch).every((key) => key in row[group] && typeof patch[key] === 'boolean'), 'Invalid setting.'); Object.assign(row[group], patch) }) },
     set_privacy_visibility(value) { return transact(this, null, (data) => { const row = data.settings.find((entry) => entry.owner_user_id === s.owner_id(data)); s.ensure(['discover', 'auto_match', 'hidden'].includes(value), 'Choose a valid profile visibility.'); row.privacy.discover_visible = value === 'discover'; row.privacy.auto_match_visible = value !== 'hidden' }) },
     set_language(value) {

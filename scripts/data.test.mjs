@@ -40,8 +40,9 @@ test('source fixtures and independent UI scenarios have valid references and can
 })
 test('Discover deck is Store-backed with six complete profiles, three photos and playable introductions', () => {
   const { store } = fixture()
-  assert.deepEqual(store.discover_people.slice(0, 6).map((row) => row.user_id), DISCOVER_PROFILE_IDS)
-  for (const [index, person] of store.discover_people.slice(0, 6).entries()) {
+  for (const [index, id] of DISCOVER_PROFILE_IDS.entries()) {
+    const person = store.discover_people.find(row => row.user_id === id)
+    assert.ok(person)
     assert.equal(person.discover_order, index)
     assert.equal(person.photos.length, 3)
     assert.equal(store.questions_for_user(person.user_id).length, 3)
@@ -245,7 +246,7 @@ test('media persistence, refresh, voice payment and metadata failure compensatio
   const args = { user_id: 'user_liam', question_id: 'user_liam_q_0', kind: 'voice', audio_id: saved.data.media_id, operation_id: 'voice-1' }
   assert.equal((await f.store.send_introduction(args)).success, true); assert.equal(f.store.coin_balance, 250)
   assert.equal((await f.store.send_introduction(args)).repeated, true); assert.equal(f.store.coin_balance, 250)
-  const restore = use_app_store(createPinia()); configure_store_runtime(restore, { persistence: f.persistence, media: f.media, clock: f.clock.now }); assert.equal(restore.hydrate().success, true); assert.equal(restore.data.media_files[0].media_url, saved.data.media_url)
+  const restore = use_app_store(createPinia()); configure_store_runtime(restore, { persistence: f.persistence, media: f.media, clock: f.clock.now }); assert.equal(restore.hydrate().success, true); assert.equal(restore.data.media_files.find(row => row.media_id === saved.data.media_id).media_url, saved.data.media_url)
   const before = f.blobs.size; configure_store_runtime(f.store, { persistence: { ...f.persistence, write() { throw new Error('Full') } } }); assert.equal((await f.store.save_media(audio, 'audio')).success, false); assert.equal(f.blobs.size, before)
   const broken = fixture('default', { inspect_media: async () => { throw new Error('Decode failed') } }); assert.equal((await broken.store.save_media(audio, 'audio')).success, false); assert.equal(broken.blobs.size, 0)
 })

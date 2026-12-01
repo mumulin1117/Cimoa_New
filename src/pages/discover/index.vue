@@ -14,7 +14,8 @@ import DiscoverHeroHeader from '@/components/DiscoverHeroHeader.vue'
 import VoiceFeedCard from '@/components/VoiceFeedCard.vue'
 import { show_toast } from '@/utils/toast.js'
 import { can_reply } from '@/utils/voiceListening.js'
-import { voice_feed } from '@/stores/voiceFeed.js'
+import { use_write_loading } from '@/composables/useWriteLoading.js'
+import { voice_feed, discovery_choices } from '@/stores/voiceFeed.js'
 import { switch_tab_route } from '@/utils/routeTransition.js'
 const DiscoverProfileCard = defineAsyncComponent(() => import('@/components/DiscoverProfileCard.vue'))
 import BrandProgressMark from '@/components/BrandProgressMark.vue'
@@ -27,7 +28,14 @@ const frame = ref(null)
 const modes = ['Voices', 'Photos']
 const mode = computed({ get: () => store.discover_mode, set: value => { store.discover_mode = value } })
 const requested_voice = computed(() => store.requested_voice)
-const voices = computed(() => voice_feed(store.data, store.clock_ms))
+const filter_labels = { campus: 'University', event: 'Event', sort: 'Sort' }
+const filter_write = use_write_loading()
+async function select_filter(key, event) {
+  const value = discovery_choices[key][Number(event.detail.value)]
+  const result = await filter_write.run_with_loading(() => store.update_discover_filter(key, value))
+  if (result?.message) show_toast(result.message)
+}
+const voices = computed(() => voice_feed(store.data, store.clock_ms, { discover: true }))
 
 const anchor = computed(() => {
   if (mode.value !== 'Voices' || content_loading.value) return ''
@@ -255,6 +263,12 @@ const styles = computed(() => [0, 1, 2].map(depth => deck_card_style({ depth, x:
       <view class="mode-tabs" role="group" aria-label="Discover">
         <view v-for="item in modes" :key="item" class="mode-tab" role="button" tabindex="0" :aria-pressed="item === mode" :data-interaction="'discover.mode.' + item" @click="select_mode(item)" @keydown.enter="select_mode(item)">{{ item }}</view>
       </view>
+      <view class="discover-filters">
+        <picker v-for="(options, key) in discovery_choices" :key="key" mode="selector" :range="options"
+          :aria-label="filter_labels[key]" :value="options.indexOf(store.discover_filters[key])" @change="select_filter(key, $event)">
+          <text>{{ filter_labels[key] }} · {{ store.discover_filters[key] }}</text>
+        </picker>
+      </view>
       <text v-if="mode === 'Photos'" class="mode-note">Photos are secondary — hear their voice first.</text>
     </template>
     <template #default="{ ready }">
@@ -317,13 +331,15 @@ const styles = computed(() => [0, 1, 2].map(depth => deck_card_style({ depth, x:
         <view v-if="mode === 'Photos'" ref="send_element" class="discover-send" :class="{ 'discover-send--waiting': primary?.disabled }" role="button" :tabindex="primary?.disabled ? -1 : 0" :aria-disabled="!ready || !person || navigating || dragging || settling || resetting || primary?.disabled" :aria-busy="navigating" data-interaction="photo.sayHi.click.1" :data-target="person ? target('primary', person.user_id) : ''" @click="ready && person && navigate('primary', person.user_id)" @keydown.enter="ready && person && navigate('primary', person.user_id)" @keydown.space.prevent="ready && person && navigate('primary', person.user_id)"><text class="discover-send-label">{{ primary?.label || 'Reply with your voice' }}</text></view>
       </view>
     </template>
-    <template #overlays><DiscoverGuide :open="guide.open.value" :step="guide.step.value" :busy="guide.busy.value" :error="guide.error.value" :target-user-id="guide.target_user_id.value" @next="guide.next" @back="guide.back" @skip="guide.skip" /><EventActionLoading :visible="guide.is_loading.value" label="Updating your preferences…" /></template>
+    <template #overlays><EventActionLoading :visible="filter_write.is_loading.value" label="Updating filters…" /><DiscoverGuide :open="guide.open.value" :step="guide.step.value" :busy="guide.busy.value" :error="guide.error.value" :target-user-id="guide.target_user_id.value" @next="guide.next" @back="guide.back" @skip="guide.skip" /><EventActionLoading :visible="guide.is_loading.value" label="Updating your preferences…" /></template>
   </MainTabFrame>
   </Teleport>
   </Teleport>
 </template>
 
 <style scoped>
+.discover-filters { display: flex; flex-wrap: wrap; gap: 12rpx; margin: 0 38rpx 14rpx; font-size: 22rpx; color: var(--cimoa-text-primary); }
+.discover-filters picker { background: var(--cimoa-surface-tinted); padding: 8rpx 14rpx; border-radius: 18rpx; }
 .mode-tabs { display: flex; margin: 0 38rpx 20rpx; padding: 6rpx; border-radius: 48rpx; background: var(--cimoa-surface-tinted); }
 .mode-tab { flex: 1; padding: 17rpx 0; text-align: center; border-radius: 40rpx; font-weight: 700; }
 .mode-tab[aria-pressed='true'] { color: var(--cimoa-text-inverse); background: var(--cimoa-gradient-primary); }

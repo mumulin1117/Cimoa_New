@@ -41,12 +41,12 @@ export function use_auto_match_page(page) {
   const pick=row=>{if(busy.value||!draft.value)return;if(row.key==='interest_ids'){const ids=draft.value.interest_ids;if(ids.includes(row.value))draft.value.interest_ids=ids.filter(i=>i!==row.value);else if(ids.length<5)draft.value.interest_ids=[...ids,row.value];else error.value='Choose up to five interests.'}else{draft.value[row.key]=row.value;if(row.key==='university'){query.value='';modal.value=''}}}
   const track=async(kind,event)=>{
     if(busy.value||!draft.value)return
-    if(event.type==='keydown'){if(event.key==='Enter'&&kind!=='distance'){range_end[kind]=range_end[kind]==='min'?'max':'min';return}const increment=event.key==='ArrowLeft'?-1:event.key==='ArrowRight'?1:0;if(!increment)return;if(kind==='distance')draft.value.distance_max=Math.max(0,Math.min(100,draft.value.distance_max+increment));else{const upper=range_end[kind]==='max',key=kind+(upper?'_max':'_min'),limit=kind==='age'?[18,35]:[140,200];draft.value[key]=Math.max(upper?draft.value[kind+'_min']:limit[0],Math.min(upper?limit[1]:draft.value[kind+'_max'],draft.value[key]+increment))}return}
+    if(event.type==='keydown'){if(event.key==='Enter'&&kind!=='distance'){range_end[kind]=range_end[kind]==='min'?'max':'min';return}const increment=event.key==='ArrowLeft'?-1:event.key==='ArrowRight'?1:0;if(!increment)return;if(kind==='distance')draft.value.distance_max=Math.max(0,Math.min(100,draft.value.distance_max+increment));else{const upper=range_end[kind]==='max',key=kind+(upper?'_max':'_min'),limit=kind==='age'?[18,35]:[100,250];draft.value[key]=Math.max(upper?draft.value[kind+'_min']:limit[0],Math.min(upper?limit[1]:draft.value[kind+'_max'],draft.value[key]+increment))}return}
     const target=event.currentTarget,rect=await new Promise(resolve=>{if(target?.getBoundingClientRect)resolve(target.getBoundingClientRect());else uni.createSelectorQuery().select(`[data-range="${kind}"]`).boundingClientRect(resolve).exec()})
     if(!rect)return
     const x=event.clientX??event.touches?.[0]?.clientX??event.detail?.x??rect.left,ratio=Math.max(0,Math.min(1,(x-rect.left-uni.upx2px(38.168))/(rect.width-uni.upx2px(76.336))))
     if(kind==='distance')draft.value.distance_max=Math.round(ratio*100)
-    else{const [min,max]=kind==='age'?[18,35]:[140,200],value=Math.round(min+(max-min)*ratio),low=`${kind}_min`,high=`${kind}_max`;if(Math.abs(value-draft.value[low])<=Math.abs(value-draft.value[high]))draft.value[low]=Math.min(value,draft.value[high]);else draft.value[high]=Math.max(value,draft.value[low])}
+    else{const [min,max]=kind==='age'?[18,35]:[100,250],value=Math.round(min+(max-min)*ratio),low=`${kind}_min`,high=`${kind}_max`;if(Math.abs(value-draft.value[low])<=Math.abs(value-draft.value[high]))draft.value[low]=Math.min(value,draft.value[high]);else draft.value[high]=Math.max(value,draft.value[low])}
   }
   const action=async(name,event,row)=>{
     if(unloaded||!visible||busy.value)return
