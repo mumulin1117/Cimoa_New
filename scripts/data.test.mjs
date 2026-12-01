@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import { createPinia } from 'pinia'
 import { use_app_store, configure_store_runtime } from '../src/stores/store.js'
 import { create_seed, TEST_USER_ID, clone_data, DISCOVER_PROFILE_IDS, HOME_REQUEST_USER_ID } from '../src/stores/seed.js'
+import { upgrade_additive_data } from '../src/stores/migration.js'
 import { validate_data, home_cards, utc_date_key } from '../src/stores/selectors.js'
 import { SCENARIOS, create_scenario, create_source_scenario } from '../src/stores/scenarios.js'
 import { STATE_KEY, LEGACY_KEY } from '../src/utils/statePersistence.js'
@@ -45,9 +46,32 @@ test('Discover deck is Store-backed with six complete profiles, three photos and
     assert.equal(person.photos.length, 3)
     assert.equal(store.questions_for_user(person.user_id).length, 3)
     assert.match(person.voice_intro.audio_url, new RegExp(`/discover/${person.user_name.toLowerCase()}/voice-intro\\.mp3$`))
-    assert.ok(person.voice_intro.duration_ms >= 14000)
-    assert.ok(person.voice_intro.transcript.includes(person.user_name))
+    const intro = person.voice_intro
+    assert.equal(intro.question_id, `${person.user_id}_q_0`)
+    assert.ok(store.questions_for_user(person.user_id).some(question => question.question_id === intro.question_id))
+    assert.ok(intro.duration_ms >= 10000 && intro.duration_ms <= 18000)
+    assert.equal(intro.synthetic, true)
+    assert.ok(intro.transcript.endsWith('?'))
+    assert.doesNotMatch(intro.transcript, /^(Hey|Hi)\b/i)
   }
+})
+test('仅升级原有静态配音，保留自行录制和移除的语音', () => {
+  const seed = create_seed(now)
+  const old = clone_data(seed)
+  const people = new Map(old.users.map(person => [person.user_id, person]))
+  const zane = people.get('user_zane')
+  zane.voice_intro = { audio_url: zane.voice_intro.audio_url, duration_ms: 16728, transcript: "Hey, I'm Zane." }
+  const evan = people.get('user_evan')
+  evan.bio_audio_id = 'personal_recording'
+  evan.voice_intro = { audio_url: evan.voice_intro.audio_url, duration_ms: 18672, transcript: 'My own recording.' }
+  people.get('user_linden').voice_intro = null
+
+  const updated = upgrade_additive_data(old)
+  const by_id = new Map(updated.users.map(person => [person.user_id, person]))
+  assert.deepEqual(by_id.get('user_zane').voice_intro, seed.users.find(person => person.user_id === 'user_zane').voice_intro)
+  assert.deepEqual(by_id.get('user_evan').voice_intro, evan.voice_intro)
+  assert.equal(by_id.get('user_linden').voice_intro, null)
+  assert.deepEqual(upgrade_additive_data(updated), updated)
 })
 test('fixture login validates identity; logout/deletion and expired sessions hide private data', async () => {
   const { store } = fixture()
