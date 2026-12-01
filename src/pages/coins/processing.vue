@@ -4,6 +4,8 @@ import { onHide, onLoad, onReady, onShow } from '@dcloudio/uni-app'
 import { use_app_store } from '@/stores/store.js'
 import { use_write_loading } from '@/composables/useWriteLoading.js'
 import { use_account_scope } from '@/composables/useAccountScope.js'
+import { event_reply_blocker } from '@/stores/voiceFeed.js'
+import { introduction_event } from '@/utils/voiceListening.js'
 import { MOTION } from '@/config/navigation.js'
 import SecondaryPageFrame from '@/components/SecondaryPageFrame.vue'
 import CoinActionLoading from '@/components/CoinActionLoading.vue'
@@ -13,14 +15,17 @@ const { is_loading, run_with_loading, cancel_loading } = use_write_loading()
 let active = true, ready = false, started = false, generation = 0
 const leave = () => { active = false; generation++; started = false; cancel_loading() }
 const account_scope = use_account_scope(store, leave)
-onLoad(options => { context_id.value = String(options?.return_context_id || '') })
+const route_event = ref('')
+onLoad(options => { route_event.value = String(options?.event_id || ''); context_id.value = String(options?.return_context_id || '') })
 const context = computed(() => account_scope.is_current() ? store.current_drafts.find(row => row.draft_id === context_id.value && row.kind === 'coin_spend') : null)
-const access_error = computed(() => account_scope.access_error.value || (!context.value ? 'This coin operation is unavailable. No coins were deducted.' : !['text_introduction', 'voice_introduction', 'priority_match'].includes(context.value.payload?.kind) ? 'This coin operation is invalid. No coins were deducted.' : ''))
+const event_id = computed(() => route_event.value || introduction_event(store.auth_context, context.value?.payload?.introduction_draft_id))
+const reply_blocker = () => event_reply_blocker(store.data, event_id.value, context.value?.payload?.user_id, Date.now())
+const access_error = computed(() => account_scope.access_error.value || reply_blocker() || (!context.value ? 'This coin operation is unavailable. No coins were deducted.' : !['text_introduction', 'voice_introduction', 'priority_match'].includes(context.value.payload?.kind) ? 'This coin operation is invalid. No coins were deducted.' : ''))
 const run = async () => {
   if (!ready || !active || started || access_error.value) return
   started = true; error.value = ''
   const token = generation, payload = context.value.payload
-  const result = await run_with_loading(scope => store.complete_coin_spend(context_id.value, { is_current: () => scope.is_current() && active && account_scope.is_current() }))
+  const result = await run_with_loading(scope => store.complete_coin_spend(context_id.value, { is_current: () => scope.is_current() && active && account_scope.is_current() && !reply_blocker() }))
   if (token !== generation || !active || !account_scope.is_current() || result.reason === 'cancelled') return
   let route
   if (!result.success) {
@@ -28,6 +33,7 @@ const run = async () => {
     route = '/pages/coins/spend-failed?return_context_id=' + encodeURIComponent(context_id.value)
   } else if (['text_introduction', 'voice_introduction'].includes(payload.kind)) {
     route = '/pages/connections/sent?request_id=' + encodeURIComponent(result.data.destination_id)
+    if (event_id.value) route += '&event_id=' + encodeURIComponent(event_id.value)
   } else {
     route = '/pages/auto-match/searching?match_id=' + encodeURIComponent(result.data.destination_id)
   }

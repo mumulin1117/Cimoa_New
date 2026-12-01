@@ -1,6 +1,6 @@
 <script setup>
-import { Teleport, computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
-import { onHide, onShow } from '@dcloudio/uni-app'
+import { defineAsyncComponent, Teleport, computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { onHide, onLoad, onShow } from '@dcloudio/uni-app'
 import { use_app_store } from '@/stores/store.js'
 import { discover_destination, require_discover_destination_ready } from '@/utils/discoverNavigation.js'
 import { DISCOVER_DECK } from '@/config/discoverDeck.js'
@@ -11,7 +11,11 @@ import { swipe_commits, deck_card_style } from '@/utils/discoverSwipe.js'
 import { create_discover_entrance } from '@/utils/discoverEntrance.js'
 import MainTabFrame from '@/components/MainTabFrame.vue'
 import DiscoverHeroHeader from '@/components/DiscoverHeroHeader.vue'
-import DiscoverProfileCard from '@/components/DiscoverProfileCard.vue'
+import VoiceFeedCard from '@/components/VoiceFeedCard.vue'
+import { event_feed } from '@/stores/eventSelectors.js'
+import { voice_feed } from '@/stores/voiceFeed.js'
+import { switch_tab_route } from '@/utils/routeTransition.js'
+const DiscoverProfileCard = defineAsyncComponent(() => import('@/components/DiscoverProfileCard.vue'))
 import BrandProgressMark from '@/components/BrandProgressMark.vue'
 import DiscoverGuide from '@/components/DiscoverGuide.vue'
 import EventActionLoading from '@/components/EventActionLoading.vue'
@@ -19,6 +23,34 @@ import { use_discover_guide } from '@/composables/useDiscoverGuide.js'
 
 const store = use_app_store()
 const frame = ref(null)
+const modes = ['Voices', 'Events', 'Photos']
+const mode = ref('Voices')
+const requested_voice = ref('')
+const voices = computed(() => voice_feed(store.data, store.clock_ms))
+const events = computed(() => event_feed(store.data, store.clock_ms, 'Upcoming').sort((a, b) => a.starts_at - b.starts_at))
+const anchor = computed(() => {
+  if (mode.value !== 'Voices' || content_loading.value) return ''
+  if (voices.value.some(row => row.user_id === requested_voice.value)) return 'voice-' + requested_voice.value
+  return ''
+})
+onLoad(options => { requested_voice.value = String(options?.voice || '') })
+function select_mode(next) {
+  if (navigating.value || mode.value === next) return
+  stop_interaction()
+  entrance.interrupt()
+  requested_voice.value = ''
+  mode.value = next
+}
+async function open_feed(url) {
+  if (navigating.value || !url) return
+  navigating.value = true
+  navigation_error.value = ''
+  try {
+    if (url === '/pages/events/index') await switch_tab_route(url)
+    else await frame.value.navigate_forward(url)
+  } catch (cause) { navigation_error.value = cause.message }
+  finally { navigating.value = false }
+}
 const content_element = ref(null), deck_element = ref(null), send_element = ref(null)
 const navigation_error = ref('')
 const navigating = ref(false)
@@ -33,7 +65,7 @@ const dragging = ref(false)
 const settling = ref(false)
 const resetting = ref(false)
 const people = computed(() => store.discover_people)
-const person = computed(() => people.value.length ? people.value[card_index.value % people.value.length] : null)
+const person = computed(() => mode.value === 'Photos' && people.value.length ? people.value[card_index.value % people.value.length] : null)
 const cards = computed(() => Array.from({ length: Math.min(3, people.value.length) }, (_, depth) => ({ person: people.value[(card_index.value + depth) % people.value.length], depth })).reverse())
 const primary = computed(() => person.value ? store.introduction_context(person.value.user_id).primary : null)
 const surface = use_send_surface_source({ identity: () => ({ auth_context: store.auth_context, user_id: person.value?.user_id || '' }), element: () => frame.value?.$el || frame.value, anchor: () => send_element.value?.$el || send_element.value })
@@ -204,13 +236,29 @@ const styles = computed(() => [0, 1, 2].map(depth => deck_card_style({ depth, x:
 <template>
   <Teleport to="#cimoa-send-surface-source" :disabled="!surface.borrowed.value">
   <Teleport to="#cimoa-match-preferences-surface-source" :disabled="!prefs_surface.borrowed.value">
-  <MainTabFrame ref="frame" class="discover-request-deck" route="pages/discover/index" header-owns-safe-area scroll-locked eager-content :style="press_style" @content-loading="loading_changed">
-    <template #header><DiscoverHeroHeader :profile-target="target('profile')" :preferences-target="target('preferences')" @profile="navigate('profile')" @preferences="navigate('preferences')" /></template>
+  <MainTabFrame ref="frame" class="discover-request-deck" route="pages/discover/index" header-owns-safe-area :scroll-locked="mode === 'Photos'" :scroll-anchor="anchor" eager-content :style="press_style" @content-loading="loading_changed">
+    <template #header><DiscoverHeroHeader :profile-target="target('profile')" :preferences-target="target('preferences')" @profile="navigate('profile')" @preferences="navigate('preferences')" />
+      <view class="mode-tabs" role="group" aria-label="Discover">
+        <view v-for="item in modes" :key="item" class="mode-tab" role="button" tabindex="0" :aria-pressed="item === mode" :data-interaction="'discover.mode.' + item" @click="select_mode(item)" @keydown.enter="select_mode(item)">{{ item }}</view>
+      </view>
+      <text v-if="mode === 'Photos'" class="mode-note">Photos are secondary — hear their voice first.</text>
+    </template>
     <template #default="{ ready }">
-    <view ref="content_element" class="discover-content">
+    <view ref="content_element" class="discover-content" :class="{ 'feed-content': mode !== 'Photos' }">
       <view v-if="store.hydration_status === 'error'" class="discover-state discover-read-error" role="alert"><text>{{ store.hydration_error }}</text><view class="discover-retry" role="button" tabindex="0" @click="store.hydrate" @keydown.enter="store.hydrate">Retry</view></view>
       <view v-else-if="store.hydration_status !== 'ready'" class="discover-state" role="status" aria-busy="true"><view class="discover-loading-mark"><BrandProgressMark /></view><text>Loading profiles…</text></view>
       <view v-else-if="!store.session.is_authenticated" class="discover-state discover-session-error" role="alert">Your session has expired. Please sign in again.</view>
+      <view v-else-if="!ready && mode !== 'Photos'" class="discover-state" role="status" aria-busy="true"><BrandProgressMark /></view>
+      <template v-else-if="mode === 'Voices'">
+        <VoiceFeedCard v-for="row in voices" :id="'voice-' + row.user_id" :key="store.auth_context + row.audio_id" :entry="row" @navigate="open_feed" />
+        <view v-if="!voices.length" class="discover-state"><text>No voices yet — join an event to hear people there</text><view role="button" tabindex="0" data-interaction="discover.voices.events" @click="open_feed('/pages/events/index')" @keydown.enter="open_feed('/pages/events/index')">Explore events</view></view>
+      </template>
+      <template v-else-if="mode === 'Events'">
+        <view v-for="event in events" :key="event.event_id" class="event-tile" role="button" tabindex="0" data-interaction="discover.events.detail" @click="open_feed('/pages/events/detail?event_id=' + encodeURIComponent(event.event_id))" @keydown.enter="open_feed('/pages/events/detail?event_id=' + encodeURIComponent(event.event_id))">
+          <image class="event-photo" :src="event.image_url" mode="aspectFill" /><view class="event-body"><text class="event-title">{{ event.title }}</text><text class="event-info">{{ event.date_label }}</text><text class="event-info">{{ event.location }}</text><text class="event-count">{{ event.participant_count }} going · {{ event.available_count }} spaces left of {{ event.capacity }}</text></view>
+        </view>
+        <view v-if="!events.length" class="discover-state">No events match this filter. Try another option.</view>
+      </template>
       <view v-else-if="!person" class="discover-state discover-empty"><text>No profiles available right now.</text><text>Check back when more students are available.</text></view>
       <view
         v-else
@@ -254,9 +302,9 @@ const styles = computed(() => [0, 1, 2].map(depth => deck_card_style({ depth, x:
     </view>
     </template>
     <template #footer="{ ready }">
-      <view class="discover-footer">
+      <view class="discover-footer" v-if="mode === 'Photos' || navigation_error">
         <FeedbackToast v-if="navigation_error" :message="navigation_error" @dismiss="navigation_error = String()" />
-        <view ref="send_element" class="discover-send" :class="{ 'discover-send--waiting': primary?.disabled }" role="button" :tabindex="primary?.disabled ? -1 : 0" :aria-disabled="!ready || !person || navigating || dragging || settling || resetting || primary?.disabled" :aria-busy="navigating" data-interaction="photo.sayHi.click.1" :data-target="person ? target('primary', person.user_id) : ''" @click="ready && person && navigate('primary', person.user_id)" @keydown.enter="ready && person && navigate('primary', person.user_id)" @keydown.space.prevent="ready && person && navigate('primary', person.user_id)"><text class="discover-send-label">{{ primary?.label || 'Send shot' }}</text></view>
+        <view v-if="mode === 'Photos'" ref="send_element" class="discover-send" :class="{ 'discover-send--waiting': primary?.disabled }" role="button" :tabindex="primary?.disabled ? -1 : 0" :aria-disabled="!ready || !person || navigating || dragging || settling || resetting || primary?.disabled" :aria-busy="navigating" data-interaction="photo.sayHi.click.1" :data-target="person ? target('primary', person.user_id) : ''" @click="ready && person && navigate('primary', person.user_id)" @keydown.enter="ready && person && navigate('primary', person.user_id)" @keydown.space.prevent="ready && person && navigate('primary', person.user_id)"><text class="discover-send-label">{{ primary?.label || 'Reply with your voice' }}</text></view>
       </view>
     </template>
     <template #overlays><DiscoverGuide :open="guide.open.value" :step="guide.step.value" :busy="guide.busy.value" :error="guide.error.value" :target-user-id="guide.target_user_id.value" @next="guide.next" @back="guide.back" @skip="guide.skip" /><EventActionLoading :visible="guide.is_loading.value" label="Updating your preferences…" /></template>
@@ -265,7 +313,15 @@ const styles = computed(() => [0, 1, 2].map(depth => deck_card_style({ depth, x:
   </Teleport>
 </template>
 
+<style scoped src="../../components/campusEventCard.css"></style>
 <style scoped>
+.mode-tabs { display: flex; margin: 0 38rpx 20rpx; padding: 6rpx; border-radius: 48rpx; background: var(--cimoa-surface-tinted); }
+.mode-tab { flex: 1; padding: 17rpx 0; text-align: center; border-radius: 40rpx; font-weight: 700; }
+.mode-tab[aria-pressed='true'] { color: var(--cimoa-text-inverse); background: var(--cimoa-gradient-primary); }
+.mode-note { display: block; margin: 0 38rpx 14rpx; color: var(--cimoa-text-secondary); }
+.discover-content.feed-content { height: auto; overflow: visible; }
+.event-tile { margin-bottom: 22rpx; overflow: hidden; border-radius: 42rpx; background: var(--cimoa-surface-card); box-shadow: var(--cimoa-shadow-card); }
+.event-photo { width: 100%; height: 240rpx; }
 .discover-request-deck { -webkit-font-smoothing: antialiased; }
 .discover-content { height: 100%; min-height: 0; overflow: hidden; padding: 0 38.168rpx 26.718rpx; }
 .discover-deck { position: relative; width: 100%; height: min(100%, 1034.351rpx); min-height: 0; overflow: visible; isolation: isolate; }

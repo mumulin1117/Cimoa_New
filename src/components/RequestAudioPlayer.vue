@@ -3,31 +3,45 @@ import { computed, onUnmounted, ref, watch } from 'vue'
 import { onHide, onShow } from '@dcloudio/uni-app'
 import { create_audio_playback } from '@/utils/audioPlayback.js'
 import { bind_card_pointer_events, create_pointer_gesture } from '@/utils/discoverSwipe.js'
+import IcebreakerIcon from './IcebreakerIcon.vue'
 import BrandProgressMark from './BrandProgressMark.vue'
-const props = defineProps({ src: String, duration: Number })
+const props = defineProps({ src: String, duration: Number, feed: Boolean })
+const emit = defineEmits(['progress', 'failure'])
+const peaks = ref([])
 const playing = ref(false), pending = ref(false), error = ref(''), current_time = ref(0)
+watch(error, value => emit('failure', !!value), { flush: 'sync' })
 const waveform = ref(null), seek_position = ref(null)
 const display_time = computed(() => seek_position.value ?? current_time.value)
 const bars = [8,14,22,12,26,16,20,10,24,14,18,8,22,12,16,10,20,14]
-const label = computed(() => { const seconds = Math.ceil((props.duration || 0) / 1000); return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}` })
+const label = computed(() => {
+  const duration = (props.duration || 0) / 1000
+  const seconds = props.feed ? Math.round(duration) : Math.ceil(duration)
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
+})
 let audio, token = 0, page_visible = true, suspended = false, unbind_seek
-const dispose = () => { token++; seek_gesture.cancel(); audio?.destroy(); audio = null; playing.value = false; pending.value = false; current_time.value = 0; seek_position.value = null }
+const dispose = () => { token++; seek_gesture.cancel(); audio?.destroy(); audio = null; playing.value = false; pending.value = false; current_time.value = 0; seek_position.value = null; peaks.value = [] }
 const prepare = async () => {
   if (audio || pending.value) return
   const current = ++token; pending.value = true; error.value = ''
   try {
-    const player = await create_audio_playback(props.src, { play: () => { if (current === token) playing.value = true }, pause: () => { if (current === token) playing.value = false }, ended: () => { if (current === token) { playing.value = false; current_time.value = 0 } }, time: seconds => { if (current === token) current_time.value = seconds }, error: message => { if (current === token) { playing.value = false; pending.value = false; error.value = message } } })
+    const player = await create_audio_playback(props.src, { play: () => { if (current === token) playing.value = true }, pause: () => { if (current === token) playing.value = false }, ended: () => { if (current === token) { playing.value = false; current_time.value = 0; if (props.feed) emit('progress', 1) } }, time: seconds => {
+      if (current !== token) return
+      current_time.value = seconds
+      if (props.feed && playing.value && audio?.duration > 0) emit('progress', seconds / audio.duration)
+    }, error: message => { if (current === token) { playing.value = false; pending.value = false; error.value = message } } })
     if (current !== token) { player.destroy(); return }
     audio = player
+    if (props.feed) player.waveform().then(values => { if (current === token) peaks.value = values }).catch(() => { /* 无法解码波形时仍可用原音轨播放。 */ })
   } catch (cause) { if (current === token) error.value = cause.message }
   finally { if (current === token) pending.value = false }
 }
 const toggle = async () => {
   if (pending.value || !page_visible || suspended) return
+  if (error.value) dispose()
   if (!audio) { await prepare(); if (!audio) return }
   if (playing.value) { audio.pause(); return }
   const current = token; pending.value = true; error.value = ''
-  try { await audio.play() } catch (cause) { if (current === token) { playing.value = false; error.value = cause.message } }
+  try { if (props.feed) uni.$emit('cimoa:voice-play', audio); await audio.play() } catch (cause) { if (current === token) { playing.value = false; error.value = cause.message } }
   finally { if (current === token) pending.value = false }
 }
 const can_seek = () => page_visible && !suspended && !pending.value && audio && Number.isFinite(audio.duration) && audio.duration > 0
@@ -50,6 +64,7 @@ const seek_gesture = create_pointer_gesture({
 const seek_by = delta => { if (can_seek()) audio.seek(Math.max(0, Math.min(audio.duration, current_time.value + delta))) }
 watch(waveform, () => {
   seek_gesture.cancel(); unbind_seek?.()
+  if (props.feed) return
   unbind_seek = bind_card_pointer_events(waveform.value?.$el || waveform.value, {
     ...seek_gesture,
     suspend: () => { suspended = true; dispose() },
@@ -57,17 +72,41 @@ watch(waveform, () => {
   })
 }, { flush: 'post' })
 watch(() => props.src, () => { dispose(); if (page_visible && !suspended) prepare() }, { immediate: true })
+const pause_other = player => { if (audio && audio !== player) audio.pause() }
+function visibility_changed() {
+  if (document.hidden) { suspended = true; dispose(); return }
+  suspended = false
+  if (page_visible) prepare()
+}
+if (props.feed) {
+  uni.$on('cimoa:voice-play', pause_other)
+  globalThis.document?.addEventListener('visibilitychange', visibility_changed)
+}
 onShow(() => { page_visible = true; suspended = false; prepare() })
 onHide(() => { page_visible = false; dispose() })
-onUnmounted(() => { page_visible = false; dispose(); unbind_seek?.() })
+onUnmounted(() => { page_visible = false; dispose(); unbind_seek?.(); if (props.feed) { uni.$off('cimoa:voice-play', pause_other); globalThis.document?.removeEventListener('visibilitychange', visibility_changed) } })
 </script>
 <template>
-  <view class="request-audio">
+  <view v-if="feed" class="request-audio">
+    <view class="request-audio-row">
+      <view class="request-audio-play" role="button" tabindex="0" :aria-disabled="pending" :aria-label="error ? 'Retry' : playing ? 'Pause voice introduction' : 'Play voice introduction'" data-interaction="voice.feed.play" @click="toggle" @keydown.enter="toggle">
+        <BrandProgressMark v-if="pending" /><IcebreakerIcon v-else :name="playing ? 'pause' : 'play'" />
+      </view>
+      <view v-if="peaks.length" class="request-audio-wave feed-wave" aria-hidden="true"><view v-for="(peak, i) in peaks" :key="i" :style="{ height: (3 + peak * 45) + 'rpx' }" :class="{ played: current_time > i / peaks.length * duration / 1000 }" /></view>
+      <text v-else-if="pending">Loading voice…</text>
+      <text class="request-audio-duration">{{ label }}</text>
+    </view>
+    <view v-if="error" class="request-audio-error" role="alert">Voice unavailable <text role="button" tabindex="0" data-interaction="voice.feed.retry" @click="toggle" @keydown.enter="toggle">Retry</text></view>
+  </view>
+  <view v-else class="request-audio">
     <view class="request-audio-row"><view class="request-audio-play" role="button" tabindex="0" :aria-label="pending ? 'Loading voice introduction' : playing ? 'Pause voice introduction' : 'Play voice introduction'" :aria-disabled="pending" :aria-busy="pending" data-interaction="reqReceived.togglePlay.click.1" @click="toggle" @keydown.enter="toggle"><view v-if="pending" class="request-audio-loading"><BrandProgressMark /></view><svg v-else-if="!playing" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M7.5 5 18.5 12 7.5 19z" /></svg><view v-else class="request-audio-pause"><view /><view /></view></view><view ref="waveform" class="request-audio-wave" role="slider" tabindex="0" aria-label="Voice introduction progress" :aria-disabled="pending || !audio" :aria-valuemin="0" :aria-valuemax="Math.ceil((duration || 0) / 1000)" :aria-valuenow="Math.floor(display_time)" data-interaction="reqReceived.seekLiam.click.1" @keydown.left.prevent="seek_by(-5)" @keydown.right.prevent="seek_by(5)"><view v-for="(height,index) in bars" :key="index" :style="{ height: `${height * 750 / 393}rpx` }" :class="{ played: display_time > 0 && index / bars.length < display_time / (duration / 1000) }" /></view><text class="request-audio-duration">{{ pending ? '…' : label }}</text></view>
     <text v-if="error" class="request-audio-error" role="alert">{{ error }}</text>
   </view>
 </template>
 <style scoped>
+.feed-wave { cursor: default; }
+.request-audio-play > :deep(svg) { width: 42rpx; height: 42rpx; }
+.request-audio-error [role='button'] { display: inline-block; padding: 18rpx; color: var(--cimoa-text-link); }
 .request-audio-row { display: flex; align-items: center; gap: 26.718rpx; margin-top: 22.901rpx; }
 .request-audio-play {
   display: flex;

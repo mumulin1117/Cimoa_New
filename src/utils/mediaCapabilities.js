@@ -30,7 +30,7 @@ export function inspect_media(blob, kind) {
   return inspect_element()
 }
 export async function create_recorder({ devices = globalThis.navigator?.mediaDevices, Recorder = globalThis.MediaRecorder, clock = Date.now, signal, timers = globalThis, request_timeout = 15000, stop_timeout = 8000 } = {}) {
-  if (!devices?.getUserMedia || !Recorder) throw new Error('Voice recording is currently unavailable.')
+  if (!devices?.getUserMedia || !Recorder) throw Object.assign(new Error('Voice recording is currently unavailable.'), { name: 'NotSupportedError' })
   const media_error = (name, message) => Object.assign(new Error(message), { name })
   const stop_stream = value => (value?.getTracks?.() || []).forEach(track => { try { track.stop() } catch {} })
   let stream

@@ -33,7 +33,7 @@ export function use_event_media(error, { max_duration_ms = 120000 } = {}) {
       const next = await create_recorder({ signal: capture_controller.signal }); if (current !== token) { next.dispose(); return }
       recorder = next; recorder.start(); recording.value = true
       const began = Date.now(); timer = setInterval(() => { const elapsed = Date.now() - began; seconds.value = Math.floor(elapsed / 1000); if (elapsed >= max_duration_ms - 250) stop() }, 250)
-    } catch (cause) { if (current === token) { recorder?.dispose(); recorder = null; error.value = auth_message(cause.message, 'Recording couldn’t be started. Check microphone access and try again.') } } finally { if (current === token) busy.value = false }
+    } catch (cause) { if (current === token) { recorder?.dispose(); recorder = null; error.value = auth_message(cause.message, 'Recording couldn’t be started. Check microphone access and try again.'); return cause.name } } finally { if (current === token) busy.value = false }
   }
   return { draft, recording, busy, processing, seconds, clear, photo, start, stop }
 }

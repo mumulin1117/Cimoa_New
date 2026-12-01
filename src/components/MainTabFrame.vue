@@ -16,7 +16,7 @@ import { use_stack_surface } from '@/composables/useStackSurface.js'
 import { frame_scope_attributes } from '@/utils/frameScope.js'
 
 defineOptions({ inheritAttrs: false })
-const props = defineProps({ route: { type: String, required: true }, headerOwnsSafeArea: Boolean, scrollLocked: Boolean, eagerContent: Boolean, pullToRefresh: Boolean, refreshing: Boolean, refreshEnabled: { type: Boolean, default: true } })
+const props = defineProps({ route: { type: String, required: true }, headerOwnsSafeArea: Boolean, scrollLocked: Boolean, eagerContent: Boolean, scrollAnchor: String, pullToRefresh: Boolean, refreshing: Boolean, refreshEnabled: { type: Boolean, default: true } })
 const emit = defineEmits(['scroll', 'refresh', 'content-loading'])
 const store = use_app_store(), transition = ref(null), scroll_region = ref(null), root = ref(null), instance = getCurrentInstance()
 const stack = use_stack_surface({ element: () => root.value?.$el || root.value })
@@ -78,6 +78,7 @@ const pull_gesture = create_pointer_gesture({
 })
 watch(scroll_region, () => {
   pull_gesture.cancel(); unbind_pull?.()
+  if (!props.pullToRefresh) return
   unbind_pull = bind_card_pointer_events(scroll_region.value?.$el || scroll_region.value, { ...pull_gesture, suspend: stop_pull })
 }, { flush: 'post' })
 watch(can_refresh, enabled => { if (!enabled) { pull_gesture.cancel(); stop_pull() } })
@@ -108,7 +109,7 @@ defineExpose({ get $el() { return root.value?.$el || root.value }, navigate_forw
     <PageTransition ref="transition" :home="route === 'pages/home/index'" :duration="route === 'pages/discover/index' ? MOTION.discover : route === 'pages/events/index' ? MOTION.events : null">
       <view v-if="setup_required" class="main-setup-guard"><text role="alert">{{ guard_error || (store.session.is_authenticated ? 'Complete your account setup to continue.' : 'Please sign in to continue.') }}</text><view role="button" tabindex="0" @click="continue_setup" @keydown.enter="continue_setup">{{ store.session.is_authenticated ? 'Continue account setup' : 'Sign in' }}</view></view>
       <template v-else><view class="main-tab-header"><slot name="header" /></view>
-      <scroll-view ref="scroll_region" class="main-tab-scroll" :data-interaction="pullToRefresh ? 'home.refresh.pull.1' : undefined" :scroll-y="!scrollLocked" :show-scrollbar="false" :refresher-enabled="can_refresh" :refresher-triggered="refresher_triggered" :refresher-threshold="refresh_threshold" refresher-default-style="none" refresher-background="var(--cimoa-surface-transparent)" @refresherpulling="pulling" @refresherrefresh="refresh" @refresherrestore="reset_pull" @refresherabort="reset_pull" @touchcancel="cancel_pull" @scroll="$emit('scroll')">
+      <scroll-view ref="scroll_region" class="main-tab-scroll" :data-interaction="pullToRefresh ? 'home.refresh.pull.1' : undefined" :scroll-y="!scrollLocked" :scroll-into-view="scrollAnchor" :show-scrollbar="false" :refresher-enabled="can_refresh" :refresher-triggered="refresher_triggered" :refresher-threshold="refresh_threshold" refresher-default-style="none" refresher-background="var(--cimoa-surface-transparent)" @refresherpulling="pulling" @refresherrefresh="refresh" @refresherrestore="reset_pull" @refresherabort="reset_pull" @touchcancel="cancel_pull" @scroll="$emit('scroll')">
         <template v-if="pullToRefresh" #refresher><BrandRefresh :refreshing="refreshing" :progress="pull_progress" /></template>
         <MainTabSkeleton v-if="skeleton && !eagerContent" :route="route" />
         <slot v-else :ready="!skeleton" />

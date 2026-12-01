@@ -2,6 +2,8 @@
 import { computed, onUnmounted, ref } from 'vue'
 import { onHide, onLoad, onReady } from '@dcloudio/uni-app'
 import { use_app_store } from '@/stores/store.js'
+import { event_reply_blocker } from '@/stores/voiceFeed.js'
+import { introduction_event } from '@/utils/voiceListening.js'
 import { use_write_loading } from '@/composables/useWriteLoading.js'
 import SecondaryPageFrame from '@/components/SecondaryPageFrame.vue'
 import IcebreakerHeader from '@/components/IcebreakerHeader.vue'
@@ -14,9 +16,12 @@ import EventActionLoading from '@/components/EventActionLoading.vue'
 const store = use_app_store(), frame = ref(null), user_id = ref(''), draft_id = ref(''), media_id = ref(''), error = ref(''), removing = ref(false), sheet = ref(''), navigating = ref(false), loading_label = ref('Preparing your request…')
 const { is_loading, run_with_loading, cancel_loading } = use_write_loading()
 const context = computed(() => store.introduction_context(user_id.value, draft_id.value))
-const access_error = computed(() => context.value.error || context.value.blocker || (!context.value.audio || context.value.audio.media_id !== media_id.value ? 'This voice introduction is unavailable. Record it again.' : ''))
-onLoad(options => { user_id.value = String(options?.user_id || ''); draft_id.value = String(options?.draft_id || ''); media_id.value = String(options?.media_id || '') })
-const voice_url = computed(() => `/pages/discover/icebreaker/voice?user_id=${encodeURIComponent(user_id.value)}&draft_id=${encodeURIComponent(draft_id.value)}`)
+const route_event = ref('')
+const event_id = computed(() => route_event.value || introduction_event(store.auth_context, draft_id.value))
+const event_query = computed(() => event_id.value ? '&event_id=' + encodeURIComponent(event_id.value) : '')
+const access_error = computed(() => event_reply_blocker(store.data, event_id.value, user_id.value, store.clock_ms) || context.value.error || context.value.blocker || (!context.value.audio || context.value.audio.media_id !== media_id.value ? 'This voice introduction is unavailable. Record it again.' : ''))
+onLoad(options => { route_event.value = String(options?.event_id || ''); user_id.value = String(options?.user_id || ''); draft_id.value = String(options?.draft_id || ''); media_id.value = String(options?.media_id || '') })
+const voice_url = computed(() => `/pages/discover/icebreaker/voice?user_id=${encodeURIComponent(user_id.value)}&draft_id=${encodeURIComponent(draft_id.value)}${event_query.value}`)
 const back = async () => { if (is_loading.value || navigating.value || sheet.value) return; try { await frame.value.navigate_back(voice_url.value) } catch (cause) { error.value = cause.message } }
 const rerecord = async () => {
   if (is_loading.value || navigating.value || access_error.value) return
@@ -44,14 +49,14 @@ const confirm_voice = async () => {
   if (result.reason === 'cancelled') return
   if (!result.success) { error.value = result.message; return }
   sheet.value = ''; navigating.value = true
-  try { await frame.value.navigate_forward(`/pages/coins/processing?return_context_id=${encodeURIComponent(result.data)}`) } catch (cause) { error.value = cause.message } finally { navigating.value = false }
+  try { await frame.value.navigate_forward(`/pages/coins/processing?return_context_id=${encodeURIComponent(result.data)}${event_query.value}`) } catch (cause) { error.value = cause.message } finally { navigating.value = false }
 }
 const coins = async () => {
   if (is_loading.value || navigating.value) return
   sheet.value = ''; navigating.value = true
-  try { await frame.value.navigate_forward(`/pages/coins/index?return_context_id=${encodeURIComponent(draft_id.value)}`) } catch (cause) { error.value = cause.message } finally { navigating.value = false }
+  try { await frame.value.navigate_forward(`/pages/coins/index?return_context_id=${encodeURIComponent(draft_id.value)}${event_query.value}`) } catch (cause) { error.value = cause.message } finally { navigating.value = false }
 }
-onReady(() => { if (context.value.completed_request_id) frame.value.navigate_replace(`/pages/connections/sent?request_id=${encodeURIComponent(context.value.completed_request_id)}`) })
+onReady(() => { if (context.value.completed_request_id) frame.value.navigate_replace(`/pages/connections/sent?request_id=${encodeURIComponent(context.value.completed_request_id)}${event_query.value}`) })
 const hide = () => { removing.value = false; sheet.value = ''; navigating.value = false; cancel_loading() }
 onHide(hide); onUnmounted(hide)
 </script>

@@ -50,6 +50,13 @@ export function upgrade_additive_data(value) {
   for (const row of data.requests || []) if (row.question_text === undefined) row.question_text = data.icebreakers.find(question => question.question_id === row.question_id)?.text || ''
   const catalog = create_seed(Number.isFinite(data.updated_at) ? data.updated_at : Date.now())
   const discover_ids = new Set([...DISCOVER_PROFILE_IDS, ...AVATAR_PROFILE_IDS])
+  // 已安装账号只补齐内置角色缺失的配音，保留用户的录音、编辑与删除状态。
+  for (const baseline of catalog.users.filter(person => person.voice_intro?.synthetic)) {
+    const current = data.users.find(person => person.user_id === baseline.user_id)
+    if (current && !current.deleted && !current.bio_audio_id && current.voice_intro === undefined) {
+      current.voice_intro = clone_data(baseline.voice_intro)
+    }
+  }
   const added_user_ids = new Set()
   for (const baseline of catalog.users.filter((row) => discover_ids.has(row.user_id))) {
     const current = data.users.find((row) => row.user_id === baseline.user_id)

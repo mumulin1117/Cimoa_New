@@ -12,6 +12,26 @@ export async function create_audio_playback(source, handlers = {}, { acquire = a
   for (const [name, handler] of Object.entries(listeners)) if (handler) audio.addEventListener(name, handler)
   audio.preload = 'metadata'; audio.src = lease.url
   return {
+    async waveform(count = 30) {
+      const Decoder = globalThis.OfflineAudioContext || globalThis.webkitOfflineAudioContext
+      if (!Decoder || disposed) return []
+      const response = await fetch(lease.url)
+      if (!response.ok || disposed) return []
+      const decoder = new Decoder(1, 1, 22050)
+      const buffer = await decoder.decodeAudioData(await response.arrayBuffer())
+      if (disposed) return []
+      const samples = buffer.getChannelData(0)
+      const peaks = []
+      for (let index = 0; index < count; index++) {
+        const start = Math.floor(index * samples.length / count)
+        const end = Math.floor((index + 1) * samples.length / count)
+        let peak = 0
+        for (let i = start; i < end; i++) peak = Math.max(peak, Math.abs(samples[i]))
+        peaks.push(peak)
+      }
+      const loudest = Math.max(...peaks, 0.001)
+      return peaks.map(peak => peak / loudest)
+    },
     play() {
       if (disposed) return Promise.reject(new Error('Audio playback has ended. Please reopen it.'))
       // Call play synchronously inside the user event, before any await.

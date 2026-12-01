@@ -38,10 +38,10 @@ function stage(store, draft, patch) {
   return { success: true, data: form.draft_id }
 }
 export const introduction_form_actions = {
-  stage_introduction_form(user_id, question_id, mode = 'text') {
+  stage_introduction_form(user_id, question_id, mode = 'text', { same_question = false } = {}) {
     try {
       require_form_context(this, user_id)
-      const existing = introduction_form_data(this).drafts.find(row => row.kind === 'introduction' && row.owner_user_id === owner_id(this.data) && row.target_id === user_id && !row.payload.completed_request_id)
+      const existing = introduction_form_data(this).drafts.find(row => row.kind === 'introduction' && row.owner_user_id === owner_id(this.data) && row.target_id === user_id && !row.payload.completed_request_id && (!same_question || row.payload.question_id === question_id))
       return stage(this, existing || { draft_id: make_id('intro_form'), target_id: user_id, payload: {} }, { question_id, mode })
     } catch (cause) { return failure('form_unavailable', auth_message(cause.message, 'Your introduction is unavailable. Please reopen it and try again.')) }
   },

@@ -2756,12 +2756,22 @@
       "backToDiscover@5804"
     ],
     "return_owner": "replace_route 在 Home/Discover/Events 间切换，不 Push",
-    "completion_navigation": "Tab replacement keeps root depth; Send shot/pending/Chat/match opens canonical target ID",
-    "fixed_regions": "DiscoverHeroHeader; CustomTabBar; Send shot CTA",
-    "scroll_region": "Non-scrolling flex card region; shorter iPhones shrink the card instead of adding vertical scroll",
+    "completion_navigation": "顶部切换 Voices、Events、Photos。回复带上目标人和问题进入录音；活动内回复还带活动 ID。已有关系沿用原有决定。",
+    "fixed_regions": "DiscoverHeroHeader、模式切换、CustomTabBar；照片主操作仅在 Photos 内显示。",
+    "scroll_region": "Voices 和 Events 使用主 Tab 的纵向滚动区；从 Home 进入语音可定位对应卡。Photos 保留原来独立的卡片堆叠。",
     "top_safe_area_owner": "DiscoverHeroHeader",
     "bottom_safe_area_owner": "CustomTabBar",
     "interaction_ids": [
+      "discover.mode.Voices",
+      "discover.mode.Events",
+      "discover.mode.Photos",
+      "voice.feed.play",
+      "voice.feed.retry",
+      "voice.card.primary",
+      "voice.card.profile",
+      "discover.voices.events",
+      "discover.events.detail",
+      "photo.browse.drag.1",
       "photo.openMe.click.1",
       "photo.openDiscoverFilters.click.1",
       "photo.expand.click.1",
@@ -2797,6 +2807,21 @@
           "source_id": "a8",
           "local_path": "static/assets/songs/stateside.jpg",
           "mime": "image/jpeg"
+        },
+        {
+          "source_id": "voice_chloe_sunday",
+          "local_path": "static/assets/discover/chloe/voice-intro.mp3",
+          "mime": "audio/mpeg"
+        },
+        {
+          "source_id": "voice_liam_sunday",
+          "local_path": "static/assets/discover/liam/voice-intro.mp3",
+          "mime": "audio/mpeg"
+        },
+        {
+          "source_id": "voice_lina_sunday",
+          "local_path": "static/assets/discover/lina/voice-intro.mp3",
+          "mime": "audio/mpeg"
         }
       ],
       "svg_source_lines": [
@@ -2827,15 +2852,16 @@
     "source_lock": "locked",
     "visual_acceptance": "pending",
     "source_lock_artifact": "docs/ui-restoration/discover-request-deck/source-contract.json",
-    "current_functional_increment": "docs/ui-restoration/discover-request-deck/swipe-2026-10-20/source-contract.json",
+    "current_functional_increment": "scripts/voice-feed-browser.test.mjs",
     "local_acceptance": "passed",
     "full_acceptance": "pending",
     "acceptance_policy": "用户授权各页分段验收；待依赖时回 pending；完整闭环与本地提交完成后才 verified",
-    "mapping_status": "2026-10-20 user-authorized staggered three-layer swipe increment passed: 197 unit tests, 17 browser checks, 2 bundled WKWebView tests. Threshold approximately 1/3 with coordinate tolerance, stable incoming photo node, cancelled/vertical/rapid gestures and single/empty pool covered. New geometry does not inherit historical pixel/full acceptance.",
-    "acceptance_evidence": "docs/ui-restoration/discover-request-deck/swipe-2026-10-20/acceptance.json",
+    "mapping_status": "2026-12-01：语音与校园活动 P0 的本地 H5 功能验收通过。",
+    "acceptance_evidence": "scripts/voice-feed-browser.test.mjs",
     "visual_audit_artifact": "docs/ui-restoration/discover-request-deck/difference-audit.md",
-    "acceptance_notes": "Current increment retains original content, entities, navigation and fixed single-screen layout. Whole-page pixel/full status remains pending; this is not an exact third-party UI or physical-device FPS claim. Previous request-flow evidence remains historical.",
-    "previous_implementation_commit": "f8924a99"
+    "acceptance_notes": "已登录冷启动首屏、80% 试听门槛、录音和 10 coins 确认、活动报名、Photos 切换、资源重试及草稿恢复均经本地 Chrome 验证。Chloe、Liam、Lina 按确认使用约 10–11 秒的 HeyGen 首版。真机和 WKWebView 尚待验收。",
+    "previous_implementation_commit": "f8924a99",
+    "previous_acceptance_evidence": "docs/ui-restoration/discover-request-deck/swipe-2026-10-20/acceptance.json"
   },
   {
     "source_screen": "Discover / Profile / Expanded",

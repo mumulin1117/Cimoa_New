@@ -15,7 +15,7 @@ const make = change => {
 }
 test('deck/profile next action is one canonical read-only decision for unconnected, pending and connected', async () => {
   const store = make(), original = JSON.stringify(store.data), context = store.introduction_context('user_zane')
-  assert.equal(context.user.user_name, 'Zane'); assert.equal(context.questions.length, 3); assert.equal(context.primary.label, 'Send shot')
+  assert.equal(context.user.user_name, 'Zane'); assert.equal(context.questions.length, 3); assert.equal(context.primary.label, 'Reply with your voice')
   assert.equal(discover_destination(store,'primary','user_zane'), '/pages/discover/icebreaker/select?user_id=user_zane')
   assert.equal(JSON.stringify(store.data),original)
   const sent = await store.send_introduction({ user_id:'user_zane', question_id:context.questions[0].question_id, text:'What is your favourite campus court?', operation_id:'deck-request' })

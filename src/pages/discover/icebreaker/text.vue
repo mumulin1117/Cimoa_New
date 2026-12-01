@@ -2,6 +2,8 @@
 import { computed, onUnmounted, ref } from 'vue'
 import { onHide, onLoad, onReady } from '@dcloudio/uni-app'
 import { use_app_store } from '@/stores/store.js'
+import { event_reply_blocker } from '@/stores/voiceFeed.js'
+import { introduction_event } from '@/utils/voiceListening.js'
 import { use_write_loading } from '@/composables/useWriteLoading.js'
 import { use_visual_viewport } from '@/composables/useEventViewport.js'
 import SecondaryPageFrame from '@/components/SecondaryPageFrame.vue'
@@ -17,7 +19,10 @@ const store = use_app_store(), frame = ref(null), user_id = ref(''), draft_id = 
 const { is_loading, run_with_loading, cancel_loading } = use_write_loading()
 const { height: viewport_height, keyboard_open } = use_visual_viewport()
 const context = computed(() => store.introduction_context(user_id.value, draft_id.value))
-const access_error = computed(() => context.value.error || context.value.blocker || (!context.value.question ? 'Choose a question before writing your answer.' : ''))
+const route_event = ref('')
+const event_id = computed(() => route_event.value || introduction_event(store.auth_context, draft_id.value))
+const event_query = computed(() => event_id.value ? '&event_id=' + encodeURIComponent(event_id.value) : '')
+const access_error = computed(() => event_reply_blocker(store.data, event_id.value, user_id.value, store.clock_ms) || context.value.error || context.value.blocker || (!context.value.question ? 'Choose a question before writing your answer.' : ''))
 const motion = use_icebreaker_motion({ auth_context: () => store.auth_context, user_id: () => user_id.value, question_id: () => context.value.question?.question_id || '', kind: 'text' })
 const guide_ready = ref(false)
 const { open: guide_open, step: guide_step, busy: guide_busy, error: guide_error, is_loading: guide_loading, next_disabled: guide_next_disabled, next: guide_next, back: guide_back, skip: guide_skip, target_user_id: guide_target, mode: guide_mode } = use_discover_guide('text', {
@@ -28,7 +33,7 @@ const { open: guide_open, step: guide_step, busy: guide_busy, error: guide_error
   element: () => frame.value?.$el || frame.value,
   return_select: () => back(),
 })
-onLoad(options => {
+onLoad(options => { route_event.value = String(options?.event_id || '');
   user_id.value = String(options?.user_id || ''); draft_id.value = String(options?.draft_id || '')
   if ((!context.value.draft || context.value.error) && options?.question_id) {
     const opened = store.stage_introduction_form(user_id.value, String(options.question_id), 'text')
@@ -57,11 +62,11 @@ const switch_voice = async () => {
   if (guide_open.value || is_loading.value || navigating.value || sheet.value || access_error.value || !stage('voice')) return
   navigating.value = true
   const receipt = motion.arm('voice')
-  try { if (await frame.value.navigate_replace(`/pages/discover/icebreaker/voice?user_id=${encodeURIComponent(user_id.value)}&draft_id=${encodeURIComponent(draft_id.value)}&question_id=${encodeURIComponent(context.value.question.question_id)}`) === false) motion.cancel(receipt) } catch (cause) { motion.cancel(receipt); error.value = cause.message } finally { navigating.value = false }
+  try { if (await frame.value.navigate_replace(`/pages/discover/icebreaker/voice?user_id=${encodeURIComponent(user_id.value)}&draft_id=${encodeURIComponent(draft_id.value)}&question_id=${encodeURIComponent(context.value.question.question_id)}${event_query.value}`) === false) motion.cancel(receipt) } catch (cause) { motion.cancel(receipt); error.value = cause.message } finally { navigating.value = false }
 }
 const open_result = async request_id => {
   navigating.value = true
-  try { await frame.value.navigate_replace(`/pages/connections/sent?request_id=${encodeURIComponent(request_id)}`) } catch (cause) { error.value = cause.message } finally { navigating.value = false }
+  try { await frame.value.navigate_replace(`/pages/connections/sent?request_id=${encodeURIComponent(request_id)}${event_query.value}`) } catch (cause) { error.value = cause.message } finally { navigating.value = false }
 }
 const send = async () => {
   if (guide_open.value || is_loading.value || navigating.value || sheet.value || access_error.value) return
@@ -79,7 +84,7 @@ const confirm_text = async () => {
   if (result.reason === 'cancelled') return
   if (!result.success) { error.value = result.message; return }
   sheet.value = ''; navigating.value = true
-  try { await frame.value.navigate_forward(`/pages/coins/processing?return_context_id=${encodeURIComponent(result.data)}`) } catch (cause) { error.value = cause.message } finally { navigating.value = false }
+  try { await frame.value.navigate_forward(`/pages/coins/processing?return_context_id=${encodeURIComponent(result.data)}${event_query.value}`) } catch (cause) { error.value = cause.message } finally { navigating.value = false }
 }
 const coins = async () => {
   if (guide_open.value || is_loading.value || navigating.value || access_error.value) return
@@ -87,7 +92,7 @@ const coins = async () => {
   if (result.reason === 'cancelled') return
   if (!result.success) { error.value = result.message; return }
   sheet.value = ''; navigating.value = true
-  try { await frame.value.navigate_forward(`/pages/coins/index?return_context_id=${encodeURIComponent(draft_id.value)}`) } catch (cause) { error.value = cause.message } finally { navigating.value = false }
+  try { await frame.value.navigate_forward(`/pages/coins/index?return_context_id=${encodeURIComponent(draft_id.value)}${event_query.value}`) } catch (cause) { error.value = cause.message } finally { navigating.value = false }
 }
 onReady(() => {
   if (context.value.completed_request_id) open_result(context.value.completed_request_id)

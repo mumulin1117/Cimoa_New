@@ -9,13 +9,15 @@ import UserAvatar from '@/components/UserAvatar.vue'
 import EventAudio from '@/components/EventAudio.vue'
 
 const store = use_app_store(), frame = ref(null), request_id = ref(''), error = ref('')
-onLoad(options => { request_id.value = String(options?.request_id || '') })
+const event_id = ref('')
+onLoad(options => { event_id.value = String(options?.event_id || ''); request_id.value = String(options?.request_id || '') })
 const request = computed(() => store.request_detail(request_id.value))
 const first_name = computed(() => request.value?.other?.user_name.split(' ')[0] || '')
 const access_error = computed(() => !store.session.is_authenticated ? 'Your session has expired. Please sign in again.' : !request.value || request.value.sender_id !== store.session.current_user_id ? 'This sent request is unavailable.' : '')
-const status_label = computed(() => request.value?.status === 'pending' ? `Waiting for ${first_name.value}` : request.value?.status === 'accepted' ? request.value.conversation_id ? 'Connected' : 'Connection no longer available' : request.value?.status === 'declined' ? 'Request closed' : 'Request cancelled')
-const done = async () => { try { await frame.value.navigate_relaunch('/pages/discover/index') } catch (cause) { error.value = cause.message } }
-const back = async () => { try { await frame.value.navigate_back('/pages/discover/index') } catch (cause) { error.value = cause.message } }
+const status_label = computed(() => request.value?.status === 'pending' ? 'Waiting for reply' : request.value?.status === 'accepted' ? request.value.conversation_id ? 'Connected' : 'Connection no longer available' : request.value?.status === 'declined' ? 'Request closed' : 'Request cancelled')
+const destination = computed(() => event_id.value && store.event_by_id(event_id.value) ? '/pages/events/detail?event_id=' + encodeURIComponent(event_id.value) : '/pages/discover/index')
+const done = async () => { try { await frame.value.navigate_relaunch(destination.value) } catch (cause) { error.value = cause.message } }
+const back = async () => { try { await frame.value.navigate_back(destination.value) } catch (cause) { error.value = cause.message } }
 </script>
 
 <template>

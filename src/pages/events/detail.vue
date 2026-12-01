@@ -1,5 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
+import VoiceFeedCard from '@/components/VoiceFeedCard.vue'
+import { event_voice_feed } from '@/stores/voiceFeed.js'
 import { use_event_page } from '@/composables/useEventPage.js'
 import { open_event_location } from '@/utils/eventCapabilities.js'
 import SecondaryPageFrame from '@/components/SecondaryPageFrame.vue'
@@ -15,6 +17,15 @@ import ContentSkeleton from '@/components/ContentSkeleton.vue'
 import { use_entity_skeleton } from '@/composables/useEntitySkeleton.js'
 const frame = ref(null)
 const { event_id, event, error, sheet, locked, is_loading, access_error, go, back, open, close, attendance } = use_event_page(frame)
+const voices = computed(() => event_voice_feed(event_id.value).slice(0, 3))
+const voice_navigation = ref(false)
+async function open_voice(url) {
+  if (voice_navigation.value || locked.value || is_loading.value) return
+  voice_navigation.value = true
+  try { await frame.value.navigate_forward(url) }
+  catch (cause) { error.value = cause.message }
+  finally { voice_navigation.value = false }
+}
 const skeleton = use_entity_skeleton('event', event_id, computed(() => !access_error.value && !!event.value))
 const map = async () => { try { await open_event_location(event.value) } catch (cause) { error.value = cause.message } }
 </script>
@@ -33,6 +44,9 @@ const map = async () => { try { await open_event_location(event.value) } catch (
           <view class="event-detail-row" role="button" tabindex="0" data-interaction="eventDetail.location.open.click.1" @click="open('location')" @keydown.enter="open('location')"><view class="event-detail-disc event-detail-disc--location"><view class="event-page-icon"><SourceIcon name="location" /></view></view><view class="event-detail-row-main"><text class="event-detail-row-title">{{ event.location }}</text></view></view>
           <view class="event-detail-row" role="button" tabindex="0" data-interaction="evDetail.openParticipantsList.click.1" @click="go('participants')" @keydown.enter="go('participants')"><view class="event-detail-disc event-detail-disc--people"><view class="event-page-icon"><SourceIcon name="people" /></view></view><view class="event-detail-row-main"><text class="event-detail-row-title" data-event-count>{{ event.attendance_label }}</text><view class="event-detail-avatars"><view v-for="person in event.participants" :key="person.user_id" class="event-detail-avatar"><UserAvatar :src="person.avatar_url" :name="person.user_name" /></view><text class="event-detail-participants-link">View participants ›</text></view></view></view>
         </view>
+        <text class="event-page-section">Hear them first</text>
+        <VoiceFeedCard v-for="row in voices" :key="row.audio_id" :entry="row" :event-id="event_id" @join="open('join')" @navigate="open_voice" />
+        <text v-if="!voices.length" class="event-page-copy">No participant voices yet.</text>
         <text class="event-page-copy event-detail-description">{{ event.description || 'The organizer has not added a description yet.' }}</text>
         <text class="event-page-section">Schedule</text>
         <view class="event-page-card event-detail-schedule"><view v-for="(item, index) in event.schedule" :key="index" class="event-detail-schedule-row"><view class="event-detail-timeline" /><view><text class="event-detail-time">{{ item.time_label }}</text><text class="event-detail-schedule-title">{{ item.label }}</text><text class="event-detail-schedule-copy">{{ item.description }}</text></view></view><text v-if="!event.schedule.length" class="event-detail-schedule-copy">No schedule has been provided.</text></view>
@@ -45,7 +59,7 @@ const map = async () => { try { await open_event_location(event.value) } catch (
       <FeedbackToast v-if="error && !sheet" :message="error" @dismiss="error = String()" />
       <view v-if="event && !access_error" class="event-page-footer">
         <template v-if="event.joined"><view class="event-page-primary" role="button" tabindex="0" data-interaction="evDetail.openGroup.click.1" @click="go('group')" @keydown.enter="go('group')"><view class="event-page-icon"><SourceIcon name="support" /></view>Open Group Chat</view><view class="event-page-secondary" role="button" tabindex="0" data-interaction="evDetail.manageAttendance.click.1" @click="open('cancel')" @keydown.enter="open('cancel')">Manage Attendance</view></template>
-        <view v-else class="event-page-primary" role="button" tabindex="0" :aria-disabled="event.join_disabled" data-interaction="evDetail.askJoin.click.1" @click="!event.join_disabled && open('join')" @keydown.enter="!event.join_disabled && open('join')">{{ event.join_disabled ? event.join_label : 'Join Event' }}</view>
+        <view v-else class="event-page-primary" role="button" tabindex="0" :aria-disabled="event.join_disabled" data-interaction="evDetail.askJoin.click.1" @click="!event.join_disabled && open('join')" @keydown.enter="!event.join_disabled && open('join')">{{ event.available_count === 0 ? 'Full' : event.join_disabled ? event.join_label : 'Join Event' }}</view>
       </view>
     </template>
     <template #overlays>

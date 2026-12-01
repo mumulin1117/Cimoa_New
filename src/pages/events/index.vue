@@ -129,6 +129,7 @@ watch(() => store.session.current_user_id, reset_transient)
   </MainTabFrame>
 </template>
 
+<style scoped src="../../components/campusEventCard.css"></style>
 <style scoped>
 .events-header { padding: 11.45rpx 38.168rpx 26.718rpx; }
 .events-toolbar { display: flex; align-items: center; justify-content: space-between; }
@@ -284,16 +285,11 @@ watch(() => store.session.current_user_id, reset_transient)
   pointer-events: none;
 }
 .event-card[data-touch-state='pressed'] .event-cover::after, .event-card[data-touch-state='held'] .event-cover::after { animation: event-cover-shine calc(var(--events-press-out) * 2) ease-out both; }
-.event-body { display: flex; flex-direction: column; flex: 1; min-width: 0; padding: 26.718rpx 30.534rpx 30.534rpx; }
-.event-title { font-size: 43.893rpx; font-weight: 800; letter-spacing: -0.03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
-.event-info { display: flex; align-items: center; gap: 17.176rpx; margin-top: 15.267rpx; font-size: 32.443rpx; }
-.event-info text { min-width: 0; overflow-wrap: anywhere; }
 .event-location { margin-top: 13.359rpx; }
 .event-participants { display: flex; align-items: center; gap: 22.901rpx; margin-top: 22.901rpx; }
 .event-avatars { display: flex; flex: none; }
 .event-avatar { width: 68.702rpx; height: 68.702rpx; border-radius: 50%; border: 2px solid var(--cimoa-surface-card); }
 .event-avatar + .event-avatar { margin-left: -20.992rpx; }
-.event-count { min-width: 0; font-size: 28.626rpx; color: var(--cimoa-text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .event-actions { margin-top: auto; padding-top: 26.718rpx; }
 .event-join {
   position: relative;

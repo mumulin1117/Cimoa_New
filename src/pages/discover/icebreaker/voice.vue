@@ -2,6 +2,8 @@
 import { computed, onUnmounted, ref } from 'vue'
 import { onHide, onLoad, onShow } from '@dcloudio/uni-app'
 import { use_app_store } from '@/stores/store.js'
+import { event_reply_blocker } from '@/stores/voiceFeed.js'
+import { introduction_event, remember_introduction_event } from '@/utils/voiceListening.js'
 import { use_write_loading } from '@/composables/useWriteLoading.js'
 import { use_event_media } from '@/composables/useEventMedia.js'
 import SecondaryPageFrame from '@/components/SecondaryPageFrame.vue'
@@ -19,8 +21,12 @@ import { use_icebreaker_motion } from '@/composables/useIcebreakerMotion.js'
 const store = use_app_store(), frame = ref(null), user_id = ref(''), draft_id = ref(''), error = ref(''), sheet = ref(''), discard = ref(false), navigating = ref(false), active = ref(true)
 const { is_loading, run_with_loading, cancel_loading } = use_write_loading()
 const { draft: recording_draft, recording, busy: media_busy, seconds, clear, start, stop } = use_event_media(error)
+const event_id = ref('')
+const entry_error = ref('')
+const source_event = computed(() => event_id.value || introduction_event(store.auth_context, draft_id.value))
+const route_context = computed(() => source_event.value ? '&event_id=' + encodeURIComponent(source_event.value) : '')
 const context = computed(() => store.introduction_context(user_id.value, draft_id.value))
-const access_error = computed(() => context.value.error || context.value.blocker || (!context.value.question ? 'Choose a question before recording your answer.' : ''))
+const access_error = computed(() => entry_error.value || event_reply_blocker(store.data, source_event.value, user_id.value, store.clock_ms) || context.value.error || context.value.blocker || (!context.value.question ? 'Choose a question before recording your answer.' : ''))
 const motion = use_icebreaker_motion({ auth_context: () => store.auth_context, user_id: () => user_id.value, question_id: () => context.value.question?.question_id || '', kind: 'voice' })
 const audio_source = computed(() => recording_draft.value?.url || context.value.audio?.media_url || '')
 const audio_duration = computed(() => recording_draft.value?.duration_ms || context.value.audio?.duration_ms || 0)
@@ -38,15 +44,19 @@ const { open: guide_open, step: guide_step, busy: guide_busy, error: guide_error
 })
 onLoad(options => {
   user_id.value = String(options?.user_id || ''); draft_id.value = String(options?.draft_id || '')
-  if ((!context.value.draft || context.value.error) && options?.question_id) {
-    const opened = store.stage_introduction_form(user_id.value, String(options.question_id), 'voice')
-    if (opened.success) draft_id.value = opened.data
+  event_id.value = String(options?.event_id || '')
+  if (event_reply_blocker(store.data, source_event.value, user_id.value)) return
+  if (!draft_id.value && options?.question_id) {
+    const opened = store.stage_introduction_form(user_id.value, String(options.question_id), 'voice', { same_question: true })
+    if (!opened.success) { entry_error.value = opened.message; return }
+    draft_id.value = opened.data
+    remember_introduction_event(store.auth_context, draft_id.value, event_id.value)
   }
   if (context.value.draft && !context.value.completed_request_id) store.edit_introduction_form(draft_id.value, { mode: 'voice' })
   motion.enter()
 })
 onShow(() => { active.value = true })
-const back_now = async () => { if (navigating.value) return false; navigating.value = true; clear(); discard.value = false; try { return await frame.value.navigate_back(`/pages/discover/icebreaker/select?user_id=${encodeURIComponent(user_id.value)}`) } catch (cause) { error.value = cause.message; return false } finally { navigating.value = false } }
+const back_now = async () => { if (navigating.value) return false; navigating.value = true; clear(); discard.value = false; try { return await frame.value.navigate_back(source_event.value ? '/pages/events/detail?event_id=' + encodeURIComponent(source_event.value) : `/pages/discover/icebreaker/select?user_id=${encodeURIComponent(user_id.value)}`) } catch (cause) { error.value = cause.message; return false } finally { navigating.value = false } }
 const back = () => { if (is_loading.value || navigating.value || media_busy.value || sheet.value) return false; if (recording.value || recording_draft.value) { discard.value = true; return false } return back_now() }
 const persist_recording = async () => {
   if (guide_open.value) return null
@@ -76,17 +86,24 @@ const switch_text = async () => {
     if (result.reason === 'cancelled') return
     if (!result.success) { error.value = result.message; return }
     receipt = motion.arm('text')
-    if (await frame.value.navigate_replace(`/pages/discover/icebreaker/text?user_id=${encodeURIComponent(user_id.value)}&draft_id=${encodeURIComponent(draft_id.value)}&question_id=${encodeURIComponent(context.value.question.question_id)}`) === false) motion.cancel(receipt)
+    if (await frame.value.navigate_replace(`/pages/discover/icebreaker/text?user_id=${encodeURIComponent(user_id.value)}&draft_id=${encodeURIComponent(draft_id.value)}&question_id=${encodeURIComponent(context.value.question.question_id)}${route_context.value}`) === false) motion.cancel(receipt)
   } catch (cause) { if (receipt != null) motion.cancel(receipt); error.value = cause.message } finally { navigating.value = false }
 }
 const record = () => { if (guide_open.value || is_loading.value || navigating.value || media_busy.value || sheet.value || discard.value || access_error.value) return; recording.value ? stop() : sheet.value = 'microphone' }
-const allow = async () => { if (guide_open.value || navigating.value || !active.value) return; sheet.value = ''; if (!access_error.value) await start() }
+const allow = async () => {
+  if (guide_open.value || navigating.value || !active.value || access_error.value) return
+  sheet.value = ''
+  const failure = await start()
+  if (!active.value || !['NotAllowedError', 'NotFoundError', 'SecurityError', 'NotSupportedError'].includes(failure)) return
+  try { await frame.value.navigate_forward('/pages/permissions/mic') }
+  catch (cause) { error.value = cause.message }
+}
 const review = async () => {
   if (guide_open.value || is_loading.value || navigating.value || media_busy.value || recording.value || access_error.value) return
   const id = await persist_recording()
   if (!id) { if (!error.value) error.value = 'Record a playable voice introduction first.'; return }
   navigating.value = true
-  try { await frame.value.navigate_forward(`/pages/discover/icebreaker/preview?user_id=${encodeURIComponent(user_id.value)}&draft_id=${encodeURIComponent(draft_id.value)}&media_id=${encodeURIComponent(id)}`) } catch (cause) { error.value = cause.message } finally { navigating.value = false }
+  try { await frame.value.navigate_forward(`/pages/discover/icebreaker/preview?user_id=${encodeURIComponent(user_id.value)}&draft_id=${encodeURIComponent(draft_id.value)}&media_id=${encodeURIComponent(id)}${route_context.value}`) } catch (cause) { error.value = cause.message } finally { navigating.value = false }
 }
 const rerecord = () => { if (guide_open.value) return; sheet.value = ''; clear(); sheet.value = 'microphone' }
 const remove_audio = async () => {

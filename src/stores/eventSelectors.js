@@ -31,14 +31,14 @@ export function event_card(data, event, now) {
     date_label: `${day_label} · ${time}`, time_zone_label: zone,
     conversation_id: joined(data, event.event_id) ? data.conversations.find(row => row.kind === 'group' && row.event_id === event.event_id)?.conversation_id || null : null }
 }
-export function event_feed(data, now) {
-  const tab = active_event_tab(data)
+export function event_feed(data, now, tab = active_event_tab(data)) {
   return data.events.filter(event => {
     if (event.ends_at <= now) return false
     // This tab is the current account's attendance, not a campus recommendation.
     // Blocking an organizer hides recommendations without removing joined events.
     if (tab === 'My campus') return joined(data, event.event_id)
     if (organizer_blocked(data, event.organizer_id)) return false
+    if (tab === 'Upcoming') return true
     const zone = event.time_zone || 'UTC', today = date_day(now, zone), day = date_day(event.starts_at, zone)
     if (tab === 'Today') return day === today
     const monday = today - ((new Date(today * 86400000).getUTCDay() + 6) % 7)
@@ -46,14 +46,16 @@ export function event_feed(data, now) {
   }).sort((a, b) => Number(b.featured_tab === tab) - Number(a.featured_tab === tab) || (a.feed_order ?? a.starts_at) - (b.feed_order ?? b.starts_at))
     .map(event => event_card(data, event, now))
 }
-export function event_join_blocker(data, id, now) {
+export function event_join_blocker(data, id, now, { for_reply = false } = {}) {
   if (!authenticated(data, now)) return 'Your session has expired. Please sign in again.'
   if (!social_eligible(data)) return 'Complete account verification and profile setup first.'
   const event = data.events.find(row => row.event_id === id)
   if (!event) return 'This event is no longer available.'
   if (event.ends_at <= now) return 'This event has ended.'
-  if (joined(data, id)) return 'You have already joined this event.'
+  const attending = joined(data, id)
+  if (!for_reply && attending) return 'You have already joined this event.'
   if (members(data, id).length >= event.capacity) return 'This event is full.'
+  if (for_reply && !attending) return 'Join event to reply'
   // Paid-event checkout is not part of the source join flow. Never silently charge or waive it.
   if (event.price !== 0) return 'Paid event booking is currently unavailable. No changes were made.'
   return ''

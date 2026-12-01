@@ -7,6 +7,7 @@ import { home_destination, require_home_destination_ready } from '@/utils/homeNa
 import MainTabFrame from '@/components/MainTabFrame.vue'
 import SourceIcon from '@/components/SourceIcon.vue'
 import UserAvatar from '@/components/UserAvatar.vue'
+import TodayOnCampus from '@/components/TodayOnCampus.vue'
 import CimoaBrand from '@/components/CimoaBrand.vue'
 import BrandProgressMark from '@/components/BrandProgressMark.vue'
 import ConnectionGoalsPopover from '@/components/ConnectionGoalsPopover.vue'
@@ -81,10 +82,18 @@ const open_goals = (user_id) => {
   })
 }
 const target = (kind, id) => { try { return home_destination(store, kind, id) } catch { return '' } }
+const guide_requested = ref(false)
 const navigate = async (kind, id, event) => {
   if (navigating.value) return false
+  // 首屏先开放活动与试听；主动打开匹配时再展示原有引导。
+  if (kind === 'match' && store.auto_match_guide.eligible && !guide_requested.value) {
+    guide_requested.value = true
+    return true
+  }
   close_goals(); navigation_error.value = ''; navigating.value = true
   try {
+    if (kind === 'event') return await frame.value.navigate_forward('/pages/events/detail?event_id=' + encodeURIComponent(id))
+    if (kind === 'voice') return await switch_tab_route('/pages/discover/index?voice=' + encodeURIComponent(id))
     const url = require_home_destination_ready(home_destination(store, kind, id))
     if (kind === 'match') {
       const button = id === 'header' ? match_header.value : match_cta.value
@@ -102,14 +111,14 @@ const navigate = async (kind, id, event) => {
   } catch (error) { clear_avatar_relay(); clear_match_ignition(); navigation_error.value = error.message; return false } finally { navigating.value = false }
 }
 const { open: guide_open, step: guide_step, busy: guide_busy, error: guide_error, is_loading: guide_loading, next: guide_next, back: guide_back, skip: guide_skip } = use_auto_match_guide('home', {
-  ready: computed(() => !content_loading.value && ['ready', 'empty'].includes(home.value.status)),
+  ready: computed(() => guide_requested.value && !content_loading.value && ['ready', 'empty'].includes(home.value.status)),
   available: () => !refreshing.value && !navigating.value && !goal_user_id.value,
   open_entry: () => navigate('match', 'header'),
 })
 const card_id = (card) => card.kind === 'connected' ? 'home.openMaya.click.1' : card.kind === 'auto_match' ? 'home.openLiam.click.1' : card.kind === 'sent' ? 'home.openSentRequest.click.1' : card.kind === 'match_invite' ? 'home.openMatchInvitation.click.1' : 'home.openJordan.click.1'
 const goal_id = (card) => card.kind === 'connected' ? 'home.popMaya.click.1' : card.kind === 'auto_match' ? 'home.popLiam.click.1' : 'home.popJordan.click.1'
 watch(() => home.value.owner_user_id, () => { close_goals(); clear_highlights(); navigation_error.value = '' })
-watch(() => store.auth_context, cancel_refresh)
+watch(() => store.auth_context, () => { guide_requested.value = false; cancel_refresh() })
 watch(() => cards.value.some(card => card.user_id === goal_user_id.value), available => { if (goal_user_id.value && !available) close_goals() })
 onHide(close_goals)
 onHide(cancel_refresh)
@@ -127,14 +136,12 @@ onUnmounted(cancel_refresh)
         <view class="home-toolbar">
           <view class="home-profile" role="button" tabindex="0" aria-label="Open profile" :aria-disabled="navigating" data-interaction="home.openMe.click.1" :data-target="target('profile')" @click="navigate('profile')" @keydown.enter="navigate('profile')"><view class="profile-icon"><SourceIcon name="person" /></view></view>
           <CimoaBrand />
-          <view ref="match_header" class="home-match" role="button" tabindex="0" aria-label="Start Auto Match" :aria-disabled="navigating" :aria-busy="navigating" data-interaction="home.startAutoMatch.click.1" :data-target="target('match')" @click="navigate('match', 'header', $event)" @keydown.enter="navigate('match', 'header', $event)">
+          <view ref="match_header" class="home-match" role="button" tabindex="0" aria-label="Voice Match" :aria-disabled="navigating" :aria-busy="navigating" data-interaction="home.startAutoMatch.click.1" :data-target="target('match')" @click="navigate('match', 'header', $event)" @keydown.enter="navigate('match', 'header', $event)">
             <view class="flash-icon"><SourceIcon name="lightning" /></view>
             <text v-if="home.quota?.remaining > 0" class="quota-badge" :aria-label="`${home.quota?.remaining} free matches remaining`">{{ home.quota?.remaining }}</text>
             <image v-else-if="home.quota?.is_paid" class="coin-badge" src="/static/assets/coins/home-coin-badge.png" mode="aspectFit" aria-label="Paid matching after daily free quota" />
           </view>
         </view>
-        <text class="home-title">People you’ve met</text>
-        <text class="home-subtitle">Keep in touch and see what’s next.</text>
         <FeedbackToast v-if="navigation_error" :message="navigation_error" @dismiss="navigation_error = String()" />
       </view>
     </template>
@@ -146,16 +153,19 @@ onUnmounted(cancel_refresh)
       </view>
       <view v-else-if="home.status === 'session_expired'" class="home-empty"><text class="empty-title">Your session has expired.</text><text class="empty-copy">Please sign in again to view your connections.</text></view>
       <template v-else>
+        <TodayOnCampus @open="navigate" />
+        <text class="home-title">People you’ve met</text>
+        <text class="home-subtitle">Keep in touch and see what’s next.</text>
         <template v-if="!cards.length">
           <view class="home-empty"><text class="empty-title">Your new connections will appear here.</text><text class="empty-copy">Join the matching pool or browse people on your campus to get started.</text></view>
           <view class="empty-actions">
-            <view ref="match_cta" class="home-primary" role="button" tabindex="0" :aria-disabled="navigating" :aria-busy="navigating" data-interaction="home.startAutoMatch.click.2" :data-target="target('match')" @click="navigate('match', 'cta', $event)" @keydown.enter="navigate('match', 'cta', $event)"><view class="empty-flash"><SourceIcon name="lightning" /></view><text>Start Auto Match</text></view>
+            <view ref="match_cta" class="home-primary" role="button" tabindex="0" :aria-disabled="navigating" :aria-busy="navigating" data-interaction="home.startAutoMatch.click.2" :data-target="target('match')" @click="navigate('match', 'cta', $event)" @keydown.enter="navigate('match', 'cta', $event)"><view class="empty-flash"><SourceIcon name="lightning" /></view><view class="match-entry-copy"><text>Voice Match</text><text class="match-entry-caption">Match by voice answers and events you join</text></view></view>
             <view class="home-secondary" role="button" tabindex="0" data-interaction="home.exploreDiscover.click.1" :data-target="target('discover')" @click="navigate('discover')" @keydown.enter="navigate('discover')">Explore People</view>
           </view>
         </template>
         <view v-else class="connections">
           <view v-for="card in cards" :id="`connection-${card.user_id}`" :key="card.user_id" class="connection" :class="{ 'connection--new': highlights.has(card.user_id) }" data-press-glow role="button" tabindex="0" :aria-disabled="navigating" :data-interaction="card_id(card)" :data-target="target('card', card.user_id)" @click="navigate('card', card.user_id, $event)" @keydown.enter="navigate('card', card.user_id, $event)">
-            <view class="connection-portrait"><view class="connection-avatar"><UserAvatar :src="card.user.avatar_url" :name="card.user.user_name" /></view><text class="connection-status" :class="`connection-status--${card.kind}`">{{ card.status_label }}</text></view>
+            <view class="connection-portrait"><view class="connection-avatar"><UserAvatar :src="card.user.avatar_url" :name="card.user.user_name" /></view><text class="connection-status" :class="`connection-status--${card.kind}`">{{ card.kind === 'auto_match' ? 'Voice Match' : card.status_label }}</text></view>
             <view class="connection-info">
               <view class="connection-heading"><text class="connection-name">{{ card.user.user_name }}{{ card.user.age ? `, ${card.user.age}` : '' }}</text><view class="connection-chevron"><SourceIcon name="chevron" /></view></view>
               <view class="connection-tags">
@@ -167,7 +177,7 @@ onUnmounted(cancel_refresh)
         </view>
         <view v-if="match_card" class="match-status" role="button" tabindex="0" data-interaction="home.amCardGo.click.1" :data-target="target('status')" @click="navigate('status')" @keydown.enter="navigate('status')"><view class="match-status-icon"><view><SourceIcon name="lightning" /></view></view><view class="match-status-copy"><text class="match-status-title">{{ match_card.title }}</text><text class="match-status-subtitle">{{ match_card.subtitle }}</text></view><text class="match-status-action">{{ match_card.action }}</text></view>
         <view v-if="cards.length" class="home-list-actions">
-          <view ref="match_cta" class="home-primary" role="button" tabindex="0" :aria-disabled="navigating" :aria-busy="navigating" data-interaction="home.startAutoMatch.click.3" :data-target="target('match')" @click="navigate('match', 'cta', $event)" @keydown.enter="navigate('match', 'cta', $event)"><view class="empty-flash"><SourceIcon name="lightning" /></view><text>Start Auto Match</text></view>
+          <view ref="match_cta" class="home-primary" role="button" tabindex="0" :aria-disabled="navigating" :aria-busy="navigating" data-interaction="home.startAutoMatch.click.3" :data-target="target('match')" @click="navigate('match', 'cta', $event)" @keydown.enter="navigate('match', 'cta', $event)"><view class="empty-flash"><SourceIcon name="lightning" /></view><view class="match-entry-copy"><text>Voice Match</text><text class="match-entry-caption">Match by voice answers and events you join</text></view></view>
         </view>
       </template>
     </view>
@@ -181,6 +191,8 @@ onUnmounted(cancel_refresh)
 </template>
 
 <style scoped>
+.match-entry-copy { display: grid; gap: 4rpx; padding: 12rpx 0; }
+.match-entry-caption { font-size: 24rpx; font-weight: 500; }
 .home-header { padding: 11.45rpx 38.168rpx 0; }
 .home-toolbar { display: flex; align-items: flex-start; justify-content: space-between; }
 .home-profile, .home-match {
