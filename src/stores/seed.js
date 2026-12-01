@@ -69,7 +69,7 @@ const DISCOVER_PROFILE_CONFIGS = [
     questions: ['What hidden food spot should I try next?', 'What is your ideal weekend hike?', 'Which sport could you play all afternoon?'],
     duration_ms: 14328,
     transcript: "You have to try the little dai pai dong down the hill from the sports hall. Plastic stools, no menu in English, but the fish ball noodles after training are unreal. I go there every Friday. What is your post-workout spot?",
-    focal_points: ['50% 30%', '50% 32%', '50% 26%'],
+    focal_points: ['50% 50%', '50% 50%', '50% 50%'],
   },
   {
     user_id: 'user_linden', slug: 'linden', user_name: 'Linden', age: 21, university: 'HKU', major: 'Design', mbti: 'INFP', height_cm: 181,
@@ -80,7 +80,7 @@ const DISCOVER_PROFILE_CONFIGS = [
     questions: ['What song have you had on repeat lately?', 'Where is your favorite place to watch sunset?', 'What would you photograph on a free afternoon?'],
     duration_ms: 15600,
     transcript: "Lately it is \"Birds of a Feather\" on repeat. I put it on every sunset walk and somehow it still hits the same. I have probably played it forty times this week. What song are you stuck on right now?",
-    focal_points: ['50% 24%', '50% 44%', '58% 35%'],
+    focal_points: ['50% 50%', '50% 50%', '50% 50%'],
   },
   {
     user_id: 'user_evan', slug: 'evan', user_name: 'Evan', age: 22, university: 'CUHK', major: 'Media', mbti: 'ENTP', height_cm: 179,
@@ -91,7 +91,7 @@ const DISCOVER_PROFILE_CONFIGS = [
     questions: ['Which film never gets old for you?', 'What dish should everyone know how to cook?', 'Are you more stay-in or spontaneous-day-out?'],
     duration_ms: 13560,
     transcript: "For me it is Spirited Away. I have watched it maybe six times and I still notice something new every time. The train scene gets me without fail. Which film could you watch on repeat?",
-    focal_points: ['50% 32%', '50% 24%', '50% 32%'],
+    focal_points: ['50% 50%', '50% 50%', '50% 50%'],
   },
   {
     user_id: 'user_coco', slug: 'coco', user_name: 'Coco', age: 20, university: 'HKUST', major: 'Design', mbti: 'ESFP', height_cm: 166,
@@ -102,7 +102,7 @@ const DISCOVER_PROFILE_CONFIGS = [
     questions: ['What is the funniest thing that happened to you lately?', 'Which exhibition would you visit twice?', 'Where should we go for a photo walk?'],
     duration_ms: 13944,
     transcript: "Last week I laughed so hard at an exhibition that security actually came over to check on me. It was just a banana taped to a wall. I know, I know. What is the funniest thing that happened to you lately?",
-    focal_points: ['50% 28%', '50% 30%', '50% 27%'],
+    focal_points: ['50% 50%', '50% 50%', '50% 50%'],
   },
   {
     user_id: 'user_anna', slug: 'anna', user_name: 'Anna', age: 21, university: 'HKU', major: 'Psychology', mbti: 'ISFJ', height_cm: 165,
@@ -113,7 +113,7 @@ const DISCOVER_PROFILE_CONFIGS = [
     questions: ['Which book stayed with you after you finished it?', 'What makes a conversation feel easy?', 'How do you spend a perfect quiet afternoon?'],
     duration_ms: 15480,
     transcript: "The Midnight Library stayed with me for weeks. I kept thinking about all the lives I did not choose, and it made me look at my own choices differently. Have you read a book that changed how you see things?",
-    focal_points: ['50% 30%', '50% 28%', '50% 35%'],
+    focal_points: ['50% 50%', '50% 50%', '50% 50%'],
   },
   {
     user_id: 'user_bella', slug: 'bella', user_name: 'Bella', age: 22, university: 'CUHK', major: 'International Business', mbti: 'ISTP', height_cm: 170,
@@ -124,7 +124,7 @@ const DISCOVER_PROFILE_CONFIGS = [
     questions: ['What new thing would you try this month?', 'Which city would you happily get lost in?', 'What deserves your full attention every time?'],
     duration_ms: 15312,
     transcript: "This month I want to try surfing. I have never even stood on a board, but I keep watching videos and thinking, why not. If I fall off ten times, at least it will be a good story. What new thing would you try?",
-    focal_points: ['50% 31%', '50% 28%', '50% 28%'],
+    focal_points: ['50% 50%', '50% 50%', '50% 50%'],
   },
 ]
 export const DISCOVER_PROFILE_IDS = Object.freeze(DISCOVER_PROFILE_CONFIGS.map((item) => item.user_id))

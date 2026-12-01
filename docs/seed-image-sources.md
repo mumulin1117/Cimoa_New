@@ -1,0 +1,222 @@
+# 种子图片来源
+
+检查日期：2026-12-01。共 9 张独立头像与 27 张大学相册，全部为本地 JPG，应用不使用远程热链。
+
+许可：[Unsplash License](https://unsplash.com/license)，免费可商用，不使用 Unsplash+。素材不表示人物真实就读所列学校。每组相册依次为校园场景、食物、学习日常；已逐张解码并检查联系表。
+
+- `static/assets/discover/chloe/avatar.jpg`
+  - 来源：https://images.unsplash.com/photo-1494790108377-be9c29b29330
+  - 下载地址：https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=1000&h=1000&fit=crop&crop=faces&q=85&fm=jpg
+  - 许可：Unsplash License；https://unsplash.com/license
+  - 尺寸：  pixelWidth: 1000;   pixelHeight: 1000；94517 bytes
+  - SHA-256：`cde87fa6acc3035b8c048e5e773d67e81f9bf118b50900d50f10104d204ea98a`
+- `static/assets/discover/chloe/photo-1.jpg`
+  - 来源：https://images.unsplash.com/photo-1741061966372-8e7e2c221de7
+  - 下载地址：https://images.unsplash.com/photo-1741061966372-8e7e2c221de7?w=1200&h=900&fit=crop&q=82&fm=jpg
+  - 许可：Unsplash License；https://unsplash.com/license
+  - 尺寸：  pixelWidth: 1200;   pixelHeight: 900；189690 bytes
+  - SHA-256：`3b76405e727d477a8f6effca3be52f0d0d8ea24a5674a71c0e7214ad150b698a`
+- `static/assets/discover/chloe/photo-2.jpg`
+  - 来源：https://images.unsplash.com/photo-1568993942805-2f1006a93d7b
+  - 下载地址：https://images.unsplash.com/photo-1568993942805-2f1006a93d7b?w=1200&h=900&fit=crop&q=82&fm=jpg
+  - 许可：Unsplash License；https://unsplash.com/license
+  - 尺寸：  pixelWidth: 1200;   pixelHeight: 900；267614 bytes
+  - SHA-256：`f96467917ae05399f50f8df9598f2f6760f39e0c5828e196c6435a7474d3acf7`
+- `static/assets/discover/chloe/photo-3.jpg`
+  - 来源：https://images.unsplash.com/photo-1741699427799-3fbb70fce948
+  - 下载地址：https://images.unsplash.com/photo-1741699427799-3fbb70fce948?w=1200&h=900&fit=crop&q=82&fm=jpg
+  - 许可：Unsplash License；https://unsplash.com/license
+  - 尺寸：  pixelWidth: 1200;   pixelHeight: 900；266871 bytes
+  - SHA-256：`b12ad65eb3b5c479142c9a08b1798f5d45b82ee40ae6e2c26801197701427f9a`
+- `static/assets/discover/liam/avatar.jpg`
+  - 来源：https://images.unsplash.com/photo-1506794778202-cad84cf45f1d
+  - 下载地址：https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=1000&h=1000&fit=crop&crop=faces&q=85&fm=jpg
+  - 许可：Unsplash License；https://unsplash.com/license
+  - 尺寸：  pixelWidth: 1000;   pixelHeight: 1000；166214 bytes
+  - SHA-256：`cc8df4dbefce0a47abfdcc328a4af64055ae52edccf4af8f6637762a16f69aff`
+- `static/assets/discover/liam/photo-1.jpg`
+  - 来源：https://images.unsplash.com/photo-1562774053-701939374585
+  - 下载地址：https://images.unsplash.com/photo-1562774053-701939374585?w=1200&h=900&fit=crop&q=82&fm=jpg
+  - 许可：Unsplash License；https://unsplash.com/license
+  - 尺寸：  pixelWidth: 1200;   pixelHeight: 900；283220 bytes
+  - SHA-256：`f900859662950f41a2dc0e03ffcaa57ef07c6787a45a7c6ff1873d6b7571913d`
+- `static/assets/discover/liam/photo-2.jpg`
+  - 来源：https://images.unsplash.com/photo-1715796182174-7b00f75262da
+  - 下载地址：https://images.unsplash.com/photo-1715796182174-7b00f75262da?w=1200&h=900&fit=crop&q=82&fm=jpg
+  - 许可：Unsplash License；https://unsplash.com/license
+  - 尺寸：  pixelWidth: 1200;   pixelHeight: 900；272838 bytes
+  - SHA-256：`289e5a01283063f343d3ff89a8786150335dce5b0660240a813a1f7fe9ee6ba7`
+- `static/assets/discover/liam/photo-3.jpg`
+  - 来源：https://images.unsplash.com/photo-1455390582262-044cdead277a
+  - 下载地址：https://images.unsplash.com/photo-1455390582262-044cdead277a?w=1200&h=900&fit=crop&q=82&fm=jpg
+  - 许可：Unsplash License；https://unsplash.com/license
+  - 尺寸：  pixelWidth: 1200;   pixelHeight: 900；103367 bytes
+  - SHA-256：`102a968bd5f9bed94c37ff8a5de50c7499aa21020262c58a3553702bde54bbbc`
+- `static/assets/discover/lina/avatar.jpg`
+  - 来源：https://images.unsplash.com/photo-1517841905240-472988babdf9
+  - 下载地址：https://images.unsplash.com/photo-1517841905240-472988babdf9?w=1000&h=1000&fit=crop&crop=faces&q=85&fm=jpg
+  - 许可：Unsplash License；https://unsplash.com/license
+  - 尺寸：  pixelWidth: 1000;   pixelHeight: 1000；183966 bytes
+  - SHA-256：`69a217e789797c8c461b09ff1f964f9c931f49382937ee1adb342684ee622039`
+- `static/assets/discover/lina/photo-1.jpg`
+  - 来源：https://images.unsplash.com/photo-1723720307511-3070cd5333b3
+  - 下载地址：https://images.unsplash.com/photo-1723720307511-3070cd5333b3?w=1200&h=900&fit=crop&q=82&fm=jpg
+  - 许可：Unsplash License；https://unsplash.com/license
+  - 尺寸：  pixelWidth: 1200;   pixelHeight: 900；251097 bytes
+  - SHA-256：`3fadd3da9ecd9562f8fd0171dc76c8bcc72d80856bde46bd807ac844916a91c4`
+- `static/assets/discover/lina/photo-2.jpg`
+  - 来源：https://images.unsplash.com/photo-1509042239860-f550ce710b93
+  - 下载地址：https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=1200&h=900&fit=crop&q=82&fm=jpg
+  - 许可：Unsplash License；https://unsplash.com/license
+  - 尺寸：  pixelWidth: 1200;   pixelHeight: 900；178840 bytes
+  - SHA-256：`5a03e2ed2eced5eccbc2a7103cb6f90e0bec908db9b007d51efad73201ca064a`
+- `static/assets/discover/lina/photo-3.jpg`
+  - 来源：https://images.unsplash.com/photo-1516321318423-f06f85e504b3
+  - 下载地址：https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=1200&h=900&fit=crop&q=82&fm=jpg
+  - 许可：Unsplash License；https://unsplash.com/license
+  - 尺寸：  pixelWidth: 1200;   pixelHeight: 900；140293 bytes
+  - SHA-256：`0f8f35ce1ae56949e66720ab88ea66c38c421d2d96f6dab9e2e2f247506d6b34`
+- `static/assets/discover/zane/avatar.jpg`
+  - 来源：https://images.unsplash.com/photo-1500648767791-00dcc994a43e
+  - 下载地址：https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=1000&h=1000&fit=crop&crop=faces&q=85&fm=jpg
+  - 许可：Unsplash License；https://unsplash.com/license
+  - 尺寸：  pixelWidth: 1000;   pixelHeight: 1000；158360 bytes
+  - SHA-256：`51e17a107fd49dc699536cce6d9da8bdb5c5b1801f2eacedc6037a60822b118f`
+- `static/assets/discover/zane/photo-1.jpg`
+  - 来源：https://images.unsplash.com/photo-1498243691581-b145c3f54a5a
+  - 下载地址：https://images.unsplash.com/photo-1498243691581-b145c3f54a5a?w=1200&h=900&fit=crop&q=82&fm=jpg
+  - 许可：Unsplash License；https://unsplash.com/license
+  - 尺寸：  pixelWidth: 1200;   pixelHeight: 900；205603 bytes
+  - SHA-256：`3f6f0a935fdcc338e1c3e923eb9a3eaa7dba021719c8cd0f89b1c0a48e9f8efc`
+- `static/assets/discover/zane/photo-2.jpg`
+  - 来源：https://images.unsplash.com/photo-1512621776951-a57141f2eefd
+  - 下载地址：https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=1200&h=900&fit=crop&q=82&fm=jpg
+  - 许可：Unsplash License；https://unsplash.com/license
+  - 尺寸：  pixelWidth: 1200;   pixelHeight: 900；260313 bytes
+  - SHA-256：`345569d2202ed18a0628038072b522f1cacda6a0520bb665fe87b4b8bd36ab53`
+- `static/assets/discover/zane/photo-3.jpg`
+  - 来源：https://images.unsplash.com/photo-1516979187457-637abb4f9353
+  - 下载地址：https://images.unsplash.com/photo-1516979187457-637abb4f9353?w=1200&h=900&fit=crop&q=82&fm=jpg
+  - 许可：Unsplash License；https://unsplash.com/license
+  - 尺寸：  pixelWidth: 1200;   pixelHeight: 900；108667 bytes
+  - SHA-256：`511da4dee1c06e4cda458c52383068507147e88b9ef27b6ac5d23b96a1fa57d8`
+- `static/assets/discover/linden/avatar.jpg`
+  - 来源：https://images.unsplash.com/photo-1535713875002-d1d0cf377fde
+  - 下载地址：https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=1000&h=1000&fit=crop&crop=faces&q=85&fm=jpg
+  - 许可：Unsplash License；https://unsplash.com/license
+  - 尺寸：  pixelWidth: 1000;   pixelHeight: 1000；116984 bytes
+  - SHA-256：`6af6ad1b7eaddb334b999cc0ab47acdbc7c2dbb21a80313ee1c7e007e4b6bb81`
+- `static/assets/discover/linden/photo-1.jpg`
+  - 来源：https://images.unsplash.com/photo-1564981797816-1043664bf78d
+  - 下载地址：https://images.unsplash.com/photo-1564981797816-1043664bf78d?w=1200&h=900&fit=crop&q=82&fm=jpg
+  - 许可：Unsplash License；https://unsplash.com/license
+  - 尺寸：  pixelWidth: 1200;   pixelHeight: 900；291967 bytes
+  - SHA-256：`768a158cceae191670cb3cd81dd2ab2f3e121bd8a8529d007d2c42adc40d5601`
+- `static/assets/discover/linden/photo-2.jpg`
+  - 来源：https://images.unsplash.com/photo-1546069901-ba9599a7e63c
+  - 下载地址：https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=1200&h=900&fit=crop&q=82&fm=jpg
+  - 许可：Unsplash License；https://unsplash.com/license
+  - 尺寸：  pixelWidth: 1200;   pixelHeight: 900；248061 bytes
+  - SHA-256：`449e5d891963b725b8d105db90cbac41233bbbf4614a8db8b1522a18722fa9d3`
+- `static/assets/discover/linden/photo-3.jpg`
+  - 来源：https://images.unsplash.com/photo-1481627834876-b7833e8f5570
+  - 下载地址：https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=1200&h=900&fit=crop&q=82&fm=jpg
+  - 许可：Unsplash License；https://unsplash.com/license
+  - 尺寸：  pixelWidth: 1200;   pixelHeight: 900；137898 bytes
+  - SHA-256：`b39fad605976b64d3aecd28fe9ce2b0391cb2f688b051d39b015be79a310db2f`
+- `static/assets/discover/evan/avatar.jpg`
+  - 来源：https://images.unsplash.com/photo-1527980965255-d3b416303d12
+  - 下载地址：https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=1000&h=1000&fit=crop&crop=faces&q=85&fm=jpg
+  - 许可：Unsplash License；https://unsplash.com/license
+  - 尺寸：  pixelWidth: 1000;   pixelHeight: 1000；143210 bytes
+  - SHA-256：`07cf8abb0e7027c381ff96bf7668d7a04dec5b860b1cc0bd790e0e13484db99f`
+- `static/assets/discover/evan/photo-1.jpg`
+  - 来源：https://images.unsplash.com/photo-1723720474126-8704a01f6089
+  - 下载地址：https://images.unsplash.com/photo-1723720474126-8704a01f6089?w=1200&h=900&fit=crop&q=82&fm=jpg
+  - 许可：Unsplash License；https://unsplash.com/license
+  - 尺寸：  pixelWidth: 1200;   pixelHeight: 900；257342 bytes
+  - SHA-256：`3e050f99af636e46e967e0e8ecac87e37870b197c62aba2140a5bf77b5f513f4`
+- `static/assets/discover/evan/photo-2.jpg`
+  - 来源：https://images.unsplash.com/photo-1513104890138-7c749659a591
+  - 下载地址：https://images.unsplash.com/photo-1513104890138-7c749659a591?w=1200&h=900&fit=crop&q=82&fm=jpg
+  - 许可：Unsplash License；https://unsplash.com/license
+  - 尺寸：  pixelWidth: 1200;   pixelHeight: 900；297739 bytes
+  - SHA-256：`5a72d858d9d11cd8badaca1125d1adc5d7f2a78a3a0105ad1048c939ef124113`
+- `static/assets/discover/evan/photo-3.jpg`
+  - 来源：https://images.unsplash.com/photo-1519682337058-a94d519337bc
+  - 下载地址：https://images.unsplash.com/photo-1519682337058-a94d519337bc?w=1200&h=900&fit=crop&q=82&fm=jpg
+  - 许可：Unsplash License；https://unsplash.com/license
+  - 尺寸：  pixelWidth: 1200;   pixelHeight: 900；57094 bytes
+  - SHA-256：`ec45513cbe86e53594675b0deddf84cde564d0270550b8f06de53a31a0361694`
+- `static/assets/discover/coco/avatar.jpg`
+  - 来源：https://images.unsplash.com/photo-1524504388940-b1c1722653e1
+  - 下载地址：https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=1000&h=1000&fit=crop&crop=faces&q=85&fm=jpg
+  - 许可：Unsplash License；https://unsplash.com/license
+  - 尺寸：  pixelWidth: 1000;   pixelHeight: 1000；91915 bytes
+  - SHA-256：`6e1c73e6317f89adfad72e00545e7954de5da8df7f7cdb0f57a2dd12f6c05890`
+- `static/assets/discover/coco/photo-1.jpg`
+  - 来源：https://images.unsplash.com/photo-1592280771190-3e2e4d571952
+  - 下载地址：https://images.unsplash.com/photo-1592280771190-3e2e4d571952?w=1200&h=900&fit=crop&q=82&fm=jpg
+  - 许可：Unsplash License；https://unsplash.com/license
+  - 尺寸：  pixelWidth: 1200;   pixelHeight: 900；226912 bytes
+  - SHA-256：`ca78a2afe5137c1c4cee6ac7af9cecd75242fc2fb93297ccc7022300523bd1b7`
+- `static/assets/discover/coco/photo-2.jpg`
+  - 来源：https://images.unsplash.com/photo-1490645935967-10de6ba17061
+  - 下载地址：https://images.unsplash.com/photo-1490645935967-10de6ba17061?w=1200&h=900&fit=crop&q=82&fm=jpg
+  - 许可：Unsplash License；https://unsplash.com/license
+  - 尺寸：  pixelWidth: 1200;   pixelHeight: 900；279111 bytes
+  - SHA-256：`5188fe2ad32c781ab95b4dda930f02a4e1a69364e072aca0262e5756ff7aab64`
+- `static/assets/discover/coco/photo-3.jpg`
+  - 来源：https://images.unsplash.com/photo-1456324504439-367cee3b3c32
+  - 下载地址：https://images.unsplash.com/photo-1456324504439-367cee3b3c32?w=1200&h=900&fit=crop&q=82&fm=jpg
+  - 许可：Unsplash License；https://unsplash.com/license
+  - 尺寸：  pixelWidth: 1200;   pixelHeight: 900；252326 bytes
+  - SHA-256：`384ae6998539e127b4abd046bb4aa73b2b9f6057903d359f98713ee98ae50e34`
+- `static/assets/discover/anna/avatar.jpg`
+  - 来源：https://images.unsplash.com/photo-1488426862026-3ee34a7d66df
+  - 下载地址：https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?w=1000&h=1000&fit=crop&crop=faces&q=85&fm=jpg
+  - 许可：Unsplash License；https://unsplash.com/license
+  - 尺寸：  pixelWidth: 1000;   pixelHeight: 1000；182423 bytes
+  - SHA-256：`714cb002e834b60267ab2ecf0e42093c3f86d97396aa9350c6aa873433e14136`
+- `static/assets/discover/anna/photo-1.jpg`
+  - 来源：https://images.unsplash.com/photo-1752440707167-37fcb02eba92
+  - 下载地址：https://images.unsplash.com/photo-1752440707167-37fcb02eba92?w=1200&h=900&fit=crop&q=82&fm=jpg
+  - 许可：Unsplash License；https://unsplash.com/license
+  - 尺寸：  pixelWidth: 1200;   pixelHeight: 900；267764 bytes
+  - SHA-256：`cd9e620c6db7f8bb2bdb025b92027ea21e01da68d68a995d314b9e3892ea5cde`
+- `static/assets/discover/anna/photo-2.jpg`
+  - 来源：https://images.unsplash.com/photo-1473093295043-cdd812d0e601
+  - 下载地址：https://images.unsplash.com/photo-1473093295043-cdd812d0e601?w=1200&h=900&fit=crop&q=82&fm=jpg
+  - 许可：Unsplash License；https://unsplash.com/license
+  - 尺寸：  pixelWidth: 1200;   pixelHeight: 900；186229 bytes
+  - SHA-256：`182fd04e6a7e0ab205e343027615507476bbc28dba646225b3ac3964adff1716`
+- `static/assets/discover/anna/photo-3.jpg`
+  - 来源：https://images.unsplash.com/photo-1501504905252-473c47e087f8
+  - 下载地址：https://images.unsplash.com/photo-1501504905252-473c47e087f8?w=1200&h=900&fit=crop&q=82&fm=jpg
+  - 许可：Unsplash License；https://unsplash.com/license
+  - 尺寸：  pixelWidth: 1200;   pixelHeight: 900；128052 bytes
+  - SHA-256：`7ac175b44386b61870e2983bd2e25a546a2cf0f4b34b2c6c8551df8af2b420fd`
+- `static/assets/discover/bella/avatar.jpg`
+  - 来源：https://images.unsplash.com/photo-1524250502761-1ac6f2e30d43
+  - 下载地址：https://images.unsplash.com/photo-1524250502761-1ac6f2e30d43?w=1000&h=1000&fit=crop&crop=faces&q=85&fm=jpg
+  - 许可：Unsplash License；https://unsplash.com/license
+  - 尺寸：  pixelWidth: 1000;   pixelHeight: 1000；176007 bytes
+  - SHA-256：`d331680b2a3ccd6b3bfdd9800e437a9d6da13aef87fa1f50d29d1cb2f059fcc4`
+- `static/assets/discover/bella/photo-1.jpg`
+  - 来源：https://images.unsplash.com/photo-1741638211345-7cf2d13961de
+  - 下载地址：https://images.unsplash.com/photo-1741638211345-7cf2d13961de?w=1200&h=900&fit=crop&q=82&fm=jpg
+  - 许可：Unsplash License；https://unsplash.com/license
+  - 尺寸：  pixelWidth: 1200;   pixelHeight: 900；297074 bytes
+  - SHA-256：`8352aca240cd716c34de693cab5ac8604024dd1355e5ba767a0eb8a4a864c455`
+- `static/assets/discover/bella/photo-2.jpg`
+  - 来源：https://images.unsplash.com/photo-1511690743698-d9d85f2fbf38
+  - 下载地址：https://images.unsplash.com/photo-1511690743698-d9d85f2fbf38?w=1200&h=900&fit=crop&q=82&fm=jpg
+  - 许可：Unsplash License；https://unsplash.com/license
+  - 尺寸：  pixelWidth: 1200;   pixelHeight: 900；206090 bytes
+  - SHA-256：`d03c2f7260430140d6eb0a3cf61c2c2cbc8414e8fc117bb986bc756b48d15720`
+- `static/assets/discover/bella/photo-3.jpg`
+  - 来源：https://images.unsplash.com/photo-1434030216411-0b793f4b4173
+  - 下载地址：https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=1200&h=900&fit=crop&q=82&fm=jpg
+  - 许可：Unsplash License；https://unsplash.com/license
+  - 尺寸：  pixelWidth: 1200;   pixelHeight: 900；122617 bytes
+  - SHA-256：`754abbc8d3f4a935a0a5e1a8657e9caed4d9b48d23fc1b16e1aefbb929b00dea`
