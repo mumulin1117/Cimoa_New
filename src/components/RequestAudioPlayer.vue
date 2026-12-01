@@ -3,10 +3,24 @@ import { computed, onUnmounted, ref, watch } from 'vue'
 import { onHide, onShow } from '@dcloudio/uni-app'
 import { create_audio_playback } from '@/utils/audioPlayback.js'
 import { bind_card_pointer_events, create_pointer_gesture } from '@/utils/discoverSwipe.js'
+import { can_reply, has_listened } from '@/utils/voiceListening.js'
+import { use_app_store } from '@/stores/store.js'
+import { use_write_loading } from '@/composables/useWriteLoading.js'
 import IcebreakerIcon from './IcebreakerIcon.vue'
 import BrandProgressMark from './BrandProgressMark.vue'
-const props = defineProps({ src: String, duration: Number, feed: Boolean })
+const props = defineProps({ src: String, duration: Number, feed: Boolean, entry: Object })
 const emit = defineEmits(['progress', 'failure'])
+const store = use_app_store()
+const receipt_write = use_write_loading()
+async function track_listen() {
+  const row = props.entry
+  if (!row || !audio || receipt_write.is_loading.value || has_listened(row.user_id, row.question_id, row.audio_id, store)) return
+  if (!can_reply(row.user_id, row.question_id, row.audio_id, store, { seconds: audio.listened_seconds, duration: audio.duration })) return
+  const context = store.auth_context
+  const key = JSON.stringify([context, row.user_id, row.question_id, row.audio_id])
+  const result = await receipt_write.run_with_loading(() => store.remember_voice_listen(key, context))
+  if (!result.success && result.reason !== 'cancelled') error.value = result.message
+}
 const peaks = ref([])
 const playing = ref(false), pending = ref(false), error = ref(''), current_time = ref(0)
 watch(error, value => emit('failure', !!value), { flush: 'sync' })
@@ -24,10 +38,10 @@ const prepare = async () => {
   if (audio || pending.value) return
   const current = ++token; pending.value = true; error.value = ''
   try {
-    const player = await create_audio_playback(props.src, { play: () => { if (current === token) playing.value = true }, pause: () => { if (current === token) playing.value = false }, ended: () => { if (current === token) { playing.value = false; current_time.value = 0; if (props.feed) emit('progress', 1) } }, time: seconds => {
+    const player = await create_audio_playback(props.src, { play: () => { if (current === token) playing.value = true }, pause: () => { if (current === token) playing.value = false }, ended: () => { if (current === token) { playing.value = false; current_time.value = 0; track_listen() } }, time: seconds => {
       if (current !== token) return
       current_time.value = seconds
-      if (props.feed && playing.value && audio?.duration > 0) emit('progress', seconds / audio.duration)
+      if (playing.value) track_listen()
     }, error: message => { if (current === token) { playing.value = false; pending.value = false; error.value = message } } })
     if (current !== token) { player.destroy(); return }
     audio = player
@@ -94,7 +108,7 @@ onUnmounted(() => { page_visible = false; dispose(); unbind_seek?.(); if (props.
       </view>
       <view v-if="peaks.length" class="request-audio-wave feed-wave" aria-hidden="true"><view v-for="(peak, i) in peaks" :key="i" :style="{ height: (3 + peak * 45) + 'rpx' }" :class="{ played: current_time > i / peaks.length * duration / 1000 }" /></view>
       <text v-else-if="pending">Loading voice…</text>
-      <text class="request-audio-duration">{{ label }}</text>
+      <text v-if="receipt_write.is_loading.value" role="status">Saving listening progress…</text><text class="request-audio-duration">{{ label }}</text>
     </view>
     <view v-if="error" class="request-audio-error" role="alert">Voice unavailable <text role="button" tabindex="0" data-interaction="voice.feed.retry" @click="toggle" @keydown.enter="toggle">Retry</text></view>
   </view>

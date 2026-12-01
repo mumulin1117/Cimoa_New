@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { use_app_store } from '@/stores/store.js'
 import { event_reply_blocker } from '@/stores/voiceFeed.js'
-import { heard_voice, remember_voice } from '@/utils/voiceListening.js'
+import { can_reply } from '@/utils/voiceListening.js'
 import UserAvatar from './UserAvatar.vue'
 import RequestAudioPlayer from './RequestAudioPlayer.vue'
 
@@ -13,14 +13,9 @@ const user = computed(() => store.user_by_id(props.entry.user_id))
 const primary = computed(() => store.introduction_context(props.entry.user_id).primary)
 const event = computed(() => props.eventId && store.event_by_id(props.eventId))
 const receipt = computed(() => JSON.stringify([store.auth_context, props.entry.user_id, props.entry.question_id, props.entry.audio_id]))
-const heard = ref(false)
+const heard = computed(() => can_reply(props.entry.user_id, props.entry.question_id, props.entry.audio_id, store))
 const failed = ref(false)
-watch(receipt, key => { heard.value = heard_voice(key); failed.value = false }, { immediate: true })
-function progress(ratio) {
-  if (ratio < 0.8 || heard.value || failed.value) return
-  heard.value = true
-  remember_voice(receipt.value)
-}
+watch(receipt, () => { failed.value = false })
 const event_error = computed(() => props.eventId && event_reply_blocker(store.data, props.eventId, props.entry.user_id, store.clock_ms))
 const join_first = computed(() => !!event.value && !event.value.joined && !store.event_join_blocker(props.eventId))
 const duration = computed(() => {
@@ -60,7 +55,7 @@ function profile() {
       <text v-if="!eventId" class="meta">{{ [user.university, user.major].filter(Boolean).join(' · ') }}</text>
     </view></view>
     <text v-if="!eventId" class="question">{{ entry.question_text }}</text>
-    <RequestAudioPlayer :key="receipt" feed :src="entry.audio_url" :duration="entry.duration_ms" @progress="progress" @failure="failed = $event" />
+    <RequestAudioPlayer :key="receipt" feed :src="entry.audio_url" :duration="entry.duration_ms" :entry="entry" @failure="failed = $event" />
     <text v-if="!eventId && entry.song" class="song">♪ {{ entry.song.title }} · {{ entry.song.artist }}</text>
     <view v-if="label" class="reply" role="button" :tabindex="disabled ? -1 : 0" :aria-disabled="disabled" data-interaction="voice.card.primary" @click="act" @keydown.enter="act">{{ label }}</view>
     <view v-if="!eventId" class="profile" role="button" tabindex="0" data-interaction="voice.card.profile" @click="profile" @keydown.enter="profile">View profile</view>

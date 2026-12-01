@@ -139,7 +139,7 @@ export async function test_discover({ page, origin, evidence, check }) {
   await page.locator('.discover-header:visible').waitFor()
   await page.locator('.page-transition').evaluate((element) => Promise.all(element.getAnimations().map((animation) => animation.finished)))
   assert.equal(await front().getAttribute('data-user-id'), 'user_linden')
-  check('Send shot uses the currently visible user and their three Store-backed icebreakers, then returns to the same card')
+  check('Reply with your voice uses the currently visible user and their three Store-backed icebreakers, then returns to the same card')
 
   await load('discover_empty')
   assert.equal(await page.locator('.discover-photo-card').count(), 0)

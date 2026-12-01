@@ -10,7 +10,7 @@ export function match_candidates(data,now=Date.now(),exclude_match_id=null) {
     if (data.requests.some(row => row.status === 'pending' && [row.sender_id, row.recipient_id].includes(owner) && [row.sender_id, row.recipient_id].includes(person.user_id))) return false
     if(data.match_sessions.some(row=>row.match_id!==exclude_match_id&&row.candidate_id&&[row.owner_user_id,row.candidate_id].includes(owner)&&[row.owner_user_id,row.candidate_id].includes(person.user_id)&&['found','waiting'].includes(match_status(row,now))))return false
     if (person.age < preferences.age_min || person.age > preferences.age_max) return false
-    if (person.height_cm == null ? preferences.height_min>100||preferences.height_max<250 : person.height_cm < preferences.height_min || person.height_cm > preferences.height_max) return false
+    if (person.height_cm != null && (person.height_cm < preferences.height_min || person.height_cm > preferences.height_max)) return false
     if(preferences.distance_max<100&&(matching_distance(data,me,person)===null||matching_distance(data,me,person)>preferences.distance_max))return false
     const university=preferences.university
     if(university==='My university'&&campus_key(person.university)!==campus_key(me.university))return false
@@ -19,7 +19,7 @@ export function match_candidates(data,now=Date.now(),exclude_match_id=null) {
     const norm=value=>String(value).toLowerCase().replaceAll('-',' ').replace('buddhism','buddhist').replace('hinduism','hindu').replace(/^comp sci$/,'computer science')
     for (const key of ['major', 'mbti', 'religion', 'drinking']) if (preferences[key] && preferences[key] !== 'All' && norm(person[key]) !== norm(preferences[key])) return false
     if (preferences.gender !== 'Everyone' && ![person.gender, `${person.gender}s`, person.gender === 'Man' ? 'Men' : person.gender === 'Woman' ? 'Women' : person.gender].includes(preferences.gender)) return false
-    if (preferences.language !== 'All' && !person.languages.includes(preferences.language)) return false
+    if (preferences.language !== 'All' && person.languages?.length && !person.languages.includes(preferences.language)) return false
     return true
   }).map(person => ({ person, score: person.interest_ids.filter(id => (preferences.interest_ids.length ? preferences.interest_ids : me.interest_ids).includes(id)).length * (preferences.interest_mode==='A mix'?1:3) + person.goal_ids.filter(id => me.goal_ids.includes(id)).length }))
     .sort((a, b) => (preferences.interest_mode === 'Surprise me' ? 0 : b.score - a.score) || a.person.user_id.localeCompare(b.person.user_id)).map(row=>row.person)

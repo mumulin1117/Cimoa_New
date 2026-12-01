@@ -41,7 +41,7 @@ const conversation = computed(() => store.current_conversations.find((row) => ro
 const photo = computed(() => photos.value[photo_index.value] || null)
 const is_self = computed(() => user_id.value === store.session.current_user_id)
 const request_context = computed(() => store.introduction_context(user_id.value))
-const primary_label = computed(() => is_self.value ? 'This is you' : request_context.value.primary?.label || 'Send shot')
+const primary_label = computed(() => is_self.value ? 'This is you' : request_context.value.primary?.label || 'Reply with your voice')
 const access_error = computed(() => store.hydration_status !== 'ready'
   ? 'Your data is unavailable. Please return and retry.'
   : !store.session.is_authenticated || !account_scope.is_current()

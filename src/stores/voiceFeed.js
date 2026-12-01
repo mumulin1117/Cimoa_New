@@ -2,7 +2,7 @@ import { use_app_store } from './store.js'
 import { authenticated, owner_id, visible, privacy_for, joined } from './selectors.js'
 import { event_join_blocker } from './eventSelectors.js'
 
-export function voice_feed(auth, now = Date.now()) {
+export function voice_feed(auth, now = Date.now(), { mine = false } = {}) {
   if (!authenticated(auth, now)) return []
   const owner = owner_id(auth)
   const me = auth.users.find(person => person.user_id === owner)
@@ -11,19 +11,21 @@ export function voice_feed(auth, now = Date.now()) {
   const ranked = []
   for (const person of auth.users) {
     const id = person.user_id
-    if (id === owner || !visible(auth, id) || !person.discoverable || privacy_for(auth, id).discover_visible === false) continue
+    if (mine && id !== owner) continue
+    if (!mine && (id === owner || !visible(auth, id) || !person.discoverable || privacy_for(auth, id).discover_visible === false)) continue
     const media = person.bio_audio_id && auth.media_files.find(row => row.media_id === person.bio_audio_id && row.owner_user_id === id && row.kind === 'audio')
-    const intro = person.voice_intro
+    const intro = person.bio_voice_removed ? null : person.voice_intro
     if (person.bio_audio_id && !media) continue
     const audio_url = media?.media_url || intro?.audio_url
     const duration_ms = media?.duration_ms || intro?.duration_ms
     if (!audio_url || !Number.isFinite(duration_ms) || duration_ms <= 0) continue
-    const question_id = (!media && intro?.question_id) || person.icebreaker_ids[0]
+    const question_id = media?.question_id || (!media && intro?.question_id) || person.icebreaker_ids[0]
+    if (!person.icebreaker_ids.includes(question_id)) continue
     const question = auth.icebreakers.find(row => row.user_id === id && row.question_id === question_id && row.text.trim())
     if (!question) continue
     const event_ids = privacy_for(auth, id).event_visible === false ? [] : auth.memberships.filter(row => row.user_id === id && row.status === 'joined').map(row => row.event_id)
     const row = { user_id: id, question_id, question_text: question.text, audio_id: media?.media_id || intro.audio_id || audio_url, audio_url, duration_ms,
-      song: auth.songs.find(song => song.song_id === person.song_id) || null, university: person.university, event_ids }
+      published_at: media?.published_at || 0, song: auth.songs.find(song => song.song_id === person.song_id) || null, university: person.university, event_ids }
     ranked.push({ row, campus: !!me.university && me.university === person.university, event: event_ids.some(id => shared_events.has(id)),
       interests: me.interest_ids.filter(interest => person.interest_ids.includes(interest)).length })
   }

@@ -83,7 +83,6 @@ export const fr_extra = Object.freeze({
   "Apple may need more time to complete a purchase or approve it. You can leave the page and return later. Cimoa checks unfinished purchases and adds verified coins once, to the account that started the purchase.": "Apple peut avoir besoin de plus de temps pour terminer ou approuver un achat. Vous pouvez revenir plus tard. Cimoa vérifie les achats inachevés et attribue une seule fois les pièces confirmées au compte à l’origine de l’achat.",
   "How do I contact support?": "Comment contacter l’assistance ?",
   "Open Help and Support, choose Purchase question and describe your concern. If your message cannot be sent, it remains available for you to edit and try again.": "Ouvrez Aide et assistance, choisissez Question sur un achat et décrivez votre problème. Si l’envoi échoue, vous pourrez modifier votre message et réessayer.",
-  "Send shot": "Dire bonjour",
   "Say Hi": "Dites bonjour",
   "Text": "Texte",
   "Voice": "Voix",

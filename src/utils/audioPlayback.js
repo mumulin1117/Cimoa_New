@@ -12,6 +12,12 @@ export async function create_audio_playback(source, handlers = {}, { acquire = a
   for (const [name, handler] of Object.entries(listeners)) if (handler) audio.addEventListener(name, handler)
   audio.preload = 'metadata'; audio.src = lease.url
   return {
+    get listened_seconds() {
+      // 浏览器只把真正播放过的区间放入 played，拖动跳过的区间不算。
+      let seconds = 0
+      for (let i = 0; i < audio.played.length; i++) seconds += audio.played.end(i) - audio.played.start(i)
+      return seconds
+    },
     async waveform(count = 30) {
       const Decoder = globalThis.OfflineAudioContext || globalThis.webkitOfflineAudioContext
       if (!Decoder || disposed) return []

@@ -65,7 +65,7 @@ try {
   check('Document visibility lifecycle cancels photo timer and destroys audio; resume starts a fresh cadence (synthetic lifecycle event, not OS background measurement)')
   await click('expanded.sayHi.click.1'); await page.locator('.ice-select-page').waitFor(); assert.equal(await page.evaluate(() => window.testAudio.every(a => a.paused && !a.getAttribute('src'))), true); await page.goBack(); await page.locator('.expanded-profile-page:visible').waitFor(); assert.equal(await saved(), before)
   await page.reload(); await page.locator('.expanded-profile-page').waitFor(); assert.equal(await index(), 0); assert.equal(await saved(), before)
-  check('Send shot/Back and refresh preserve canonical identity/requests/storage; hidden detail releases audio and refresh resets only transient photo position')
+  check('Reply with your voice/Back and refresh preserve canonical identity/requests/storage; hidden detail releases audio and refresh resets only transient photo position')
   for (const width of [320, 375, 393, 402, 430]) { await page.setViewportSize({ width, height: width === 320 ? 568 : 852 }); await set_safe_area(page, 62, 34); assert.equal(await page.evaluate(() => { const p = document.querySelector('.profile-voice-play').getBoundingClientRect(), v = document.querySelector('.profile-voice-intro').getBoundingClientRect(); return document.documentElement.scrollWidth <= innerWidth && p.right <= v.right && p.left >= v.left }), true) }
   check('Narrow and large iPhone layouts keep voice controls within the photo with real safe-area budgets')
   await page.setViewportSize({ width: 393, height: 852 })

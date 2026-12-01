@@ -5,10 +5,6 @@ import { voice_feed } from '@/stores/voiceFeed.js'
 import { event_feed } from '@/stores/eventSelectors.js'
 import RequestAudioPlayer from './RequestAudioPlayer.vue'
 import UserAvatar from './UserAvatar.vue'
-import { remember_voice } from '@/utils/voiceListening.js'
-function heard(row, ratio) {
-  if (ratio >= 0.8) remember_voice(JSON.stringify([store.auth_context, row.user_id, row.question_id, row.audio_id]))
-}
 const store = use_app_store()
 const emit = defineEmits(['open'])
 const events = computed(() => {
@@ -33,7 +29,7 @@ const voices = computed(() => {
         <view class="avatar"><UserAvatar :src="store.user_by_id(row.user_id)?.avatar_url" :name="store.user_by_id(row.user_id)?.user_name" /></view>
         <view><text class="name">{{ store.user_by_id(row.user_id)?.user_name }}</text><text class="meta">{{ row.question_text }}</text></view>
       </view>
-      <RequestAudioPlayer feed :src="row.audio_url" :duration="row.duration_ms" @progress="ratio => heard(row, ratio)" />
+      <RequestAudioPlayer feed :src="row.audio_url" :duration="row.duration_ms" :entry="row" />
     </view>
   </view>
 </template>

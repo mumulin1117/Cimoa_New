@@ -1,18 +1,22 @@
-// 试听回执及页面来源属于本次会话的界面状态，以账号和音频或草稿区分。
-const heard = new Set()
+import { use_app_store } from '../stores/store.js'
+import { voice_feed } from '../stores/voiceFeed.js'
+
+// 回执按账号存放。重新登录时会话标识会变化，仍只读取此账号自己的同一条录音。
+export function has_listened(user_id, question_id, audio_id, store = use_app_store()) {
+  const receipts = store.current_settings?.heard_voices || []
+  const suffix = JSON.stringify([user_id, question_id, audio_id]).slice(1)
+  return receipts.some(key => key.endsWith(',' + suffix))
+}
+
+export function can_reply(user_id, question_id, audio_id, store = use_app_store(), played = null) {
+  if (played) return played.duration > 0 && played.seconds >= played.duration * 0.8
+  return !!voice_feed(store.data, store.clock_ms, { mine: true }).length && has_listened(user_id, question_id, audio_id, store)
+}
+
 const origins = new Map()
 function read(key) {
   try { return globalThis.sessionStorage?.getItem(key) || '' }
   catch { return '' }
-}
-export function heard_voice(key) {
-  return heard.has(key) || read('cimoa.heard.' + key) === '1'
-}
-export function remember_voice(key) {
-  if (heard.has(key)) return
-  heard.add(key)
-  try { globalThis.sessionStorage?.setItem('cimoa.heard.' + key, '1') }
-  catch { /* 当前页面仍可继续回复。 */ }
 }
 export function introduction_event(auth, draft_id) {
   if (!draft_id) return ''

@@ -445,9 +445,40 @@ export const use_app_store = defineStore('app', {
       }, { public: true })
     },
     submit_support() { return unavailable('Support delivery') },
+    async save_my_voice_intro({ audio_id, question_id }, { is_current = () => true } = {}) {
+      const previous = this.current_user?.bio_audio_id
+      const result = transact(this, null, (data, now) => {
+        const user = data.users.find(row => row.user_id === s.owner_id(data))
+        if (audio_id !== null) {
+          const media = data.media_files.find(row => row.media_id === audio_id && row.owner_user_id === user.user_id && row.kind === 'audio')
+          s.ensure(media && media.duration_ms > 0 && media.duration_ms <= 30000, 'Choose your own playable recording of up to 30 seconds.')
+          s.ensure(user.icebreaker_ids.includes(question_id) && data.icebreakers.some(row => row.question_id === question_id && row.user_id === user.user_id), 'Choose one of your three current questions.')
+          media.question_id = question_id
+          media.published_at = now
+        }
+        user.bio_audio_id = audio_id
+        user.bio_voice_removed = audio_id === null
+      }, { is_current })
+      if (result.success && previous && previous !== audio_id) {
+        const cleanup = await this.discard_media(previous)
+        if (!cleanup.success && cleanup.reason !== 'media_in_use') this.last_error = cleanup.message
+      }
+      return result
+    },
+    remember_voice_listen(key, expected_context) {
+      return transact(this, null, data => {
+        const settings = data.settings.find(row => row.owner_user_id === s.owner_id(data))
+        settings.heard_voices ||= []
+        if (!settings.heard_voices.includes(key)) settings.heard_voices.push(key)
+      }, { expected_context })
+    },
     update_profile(patch) {
+      if (patch && 'bio_audio_id' in patch) {
+        if (Object.keys(patch).some(key => !['bio_audio_id', 'question_id'].includes(key))) return failure('invalid_patch', 'Save your voice introduction separately.')
+        return this.save_my_voice_intro({ audio_id: patch.bio_audio_id, question_id: patch.question_id })
+      }
       return transact(this, null, (data) => {
-        const allowed = ['user_name', 'age', 'height_cm', 'major', 'university', 'mbti', 'country', 'year', 'degree', 'graduation_year', 'gender', 'pronouns', 'languages', 'clubs', 'religion', 'drinking', 'smoking', 'location', 'bio', 'bio_font', 'goal_ids', 'interest_ids', 'song_id']
+        const allowed = ['bio_audio_id', 'user_name', 'age', 'height_cm', 'major', 'university', 'mbti', 'country', 'year', 'degree', 'graduation_year', 'gender', 'pronouns', 'languages', 'clubs', 'religion', 'drinking', 'smoking', 'location', 'bio', 'bio_font', 'goal_ids', 'interest_ids', 'song_id']
         s.ensure(patch && Object.keys(patch).every((key) => allowed.includes(key)), 'This profile field cannot be changed here.')
         const user = data.users.find((row) => row.user_id === s.owner_id(data)); Object.assign(user, clone_data(patch))
         if (patch.user_name) user.user_name = patch.user_name.trim()
@@ -566,6 +597,7 @@ export const use_app_store = defineStore('app', {
         await rt.media.delete(id)
         if (!scope_current()) { await restore_blob(); return failure('cancelled', 'Media removal was cancelled.') }
         const result = transact(this, null, data => {
+          s.ensure(!data.users.some(user => user.bio_audio_id === id) && !data.messages.some(message => message.media_id === id) && !data.requests.some(request => request.audio_id === id), 'This recording is now in use.')
           data.media_files = data.media_files.filter(item => item.media_id !== id)
           for (const draft of own(data, data.drafts)) if (draft.kind === 'introduction' && draft.payload.audio_id === id) delete draft.payload.audio_id
           data.drafts = data.drafts.filter(draft => !(draft.owner_user_id === owner && draft.kind === 'coin_spend' && draft.payload.audio_id === id))

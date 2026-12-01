@@ -44,7 +44,7 @@ try {
     await go('/pages/messages/chat?conversation_id=conversation_chloe'); await page.getByRole('alert').waitFor(); assert.equal(await page.locator('.chat-composer').count(), 0)
     check('Connected profile block removes shared Home/private conversation; a refreshed private URL exposes no composer')
     await go('/pages/settings/blocked'); await page.getByRole('button', { name: 'Unblock Chloe Lin', exact: true }).click(); await click('unblockOpen.confirmUnblock.click.1'); await idle()
-    await go('/pages/discover/profile?user_id=user_chloe'); await page.locator('.expanded-heading').waitFor(); assert.equal(await page.locator('[data-interaction="expanded.sayHi.click.1"]').innerText(), 'Send shot')
+    await go('/pages/discover/profile?user_id=user_chloe'); await page.locator('.expanded-heading').waitFor(); assert.equal(await page.locator('[data-interaction="expanded.sayHi.click.1"]').innerText(), 'Reply with your voice')
     assert.equal((await state()).conversations.some(c => c.conversation_id === 'conversation_chloe'), false)
     check('Unblock survives refresh and restores allowed visibility only, never the old connection or Chat CTA')
   } else if (phase === 'chat') {

@@ -124,7 +124,7 @@ export const fr_feedback = Object.freeze({
   "Find a little common ground": "Trouvez ce qui vous rapproche",
   "Explore their photos, interests and connection goals. Head back to Discover when you’re ready to say hi.": "Explorez ses photos, ses passions et ses attentes. Revenez à Découvrir quand vous souhaitez lui dire bonjour.",
   "Start with more than “Hi”": "Commencez par plus qu’un « salut »",
-  "Send shot opens their icebreaker questions. Choose one to start a conversation that feels like you.": "Dire bonjour ouvre ses questions brise-glace. Choisissez-en une pour lancer une conversation qui vous ressemble.",
+  "Reply with your voice opens their icebreaker questions. Choose one to start a conversation that feels like you.": "Dire bonjour ouvre ses questions brise-glace. Choisissez-en une pour lancer une conversation qui vous ressemble.",
   "Try Say Hi": "Essayer de dire bonjour",
   "Pick something you’d love to answer": "Choisissez une question qui vous inspire",
   "Tap one of their questions below. Your choice gives your introduction a natural place to begin.": "Touchez une de ses questions ci-dessous pour donner un début naturel à votre présentation.",
