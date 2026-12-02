@@ -57,7 +57,8 @@ export function use_auto_match_page(page) {
     if(unloaded||!visible||busy.value)return
     if(action_labels[name])loading_label.value=action_labels[name]
     if(name==='closeSheet'||name==='stayInPool'||name==='standardMatch'){modal.value='';return}
-    if (page === 'found' && ['connectAsk','confirmConnect','openLimitedProfile'].includes(name) && !reply_ready.value) return
+    if (page === 'found' && ['connectAsk','confirmConnect'].includes(name) && !reply_ready.value) return
+    if(name==='editVoice') return go('/pages/profile/voice-intro')
     if(name==='goBack')return back()
     if(name==='returnHome'){await home();return}
     if(name==='openHistory'){await go('/pages/auto-match/history');return}
@@ -70,7 +71,7 @@ export function use_auto_match_page(page) {
     if(name==='onAgeTrack'||name==='onHeightTrack'||name==='onDistanceTrack'){await track(name==='onAgeTrack'?'age':name==='onHeightTrack'?'height':'distance',event);return}
     if(name==='savePrefs'){if(!draft.value)return;const patch=Object.fromEntries(Object.entries(draft.value).filter(([k])=>k!=='owner_user_id'));const result=await write(()=>store.update_match_preferences(patch));if(result?.success){const returned=await back();if(returned!==false&&!error.value)show_toast(FEEDBACK.preferences_updated,{tone:'success'})}return}
     if(name==='joinPool'){
-      if (!c.value.my_voice_ready) return
+      if (!c.value.my_voice_ready) return go('/pages/profile/voice-intro')
       if(c.value.active){await go(store.matching_context(c.value.active.match_id).route,'replace');return}
       if(c.value.access_error){error.value=c.value.access_error;return}
       if(store.free_matches_remaining===0&&store.coin_balance<10){modal.value='insufficient-standard';return}

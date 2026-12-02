@@ -118,7 +118,7 @@ const change_photo = delta => {
   carousel.restart()
   error.value = ''
 }
-const open_gallery = () => { if (photo.value && !is_loading.value) { sheet.value = 'gallery'; error.value = '' } }
+const open_gallery = () => { if (!is_self.value && reveal.value < 1) { voice_player.value?.play(); return }; if (photo.value && !is_loading.value) { sheet.value = 'gallery'; error.value = '' } }
 const say_hi = async () => {
   if (skeleton.value || is_loading.value || navigating.value || sheet.value || access_error.value || is_self.value || request_context.value.primary?.disabled) return
   if (locked.value) {

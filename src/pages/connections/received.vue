@@ -17,6 +17,7 @@ import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import EventActionLoading from '@/components/EventActionLoading.vue'
 
 const store = use_app_store(), frame = ref(null), request_id = ref(''), match_id = ref(''), error = ref(''), decision = ref(''), navigating = ref(false)
+const incoming_player = ref(null)
 const sheet = ref(''), pending_action = ref('')
 const gallery_index = ref(0)
 const { is_loading, run_with_loading, cancel_loading } = use_write_loading()
@@ -53,7 +54,7 @@ const resolve = async () => {
   } catch (cause) { error.value = cause.message } finally { navigating.value = false }
 }
 const return_home = async () => { if (is_loading.value || navigating.value || sheet.value) return; try { await frame.value.navigate_relaunch('/pages/home/index') } catch (cause) { error.value = cause.message } }
-const choose = value => { if (value === 'accept' && !accept_ready.value) return; if (!is_loading.value && !navigating.value && !access_error.value) { sheet.value = ''; decision.value = value } }
+const choose = value => { if (value === 'accept' && !accept_ready.value) { incoming_player.value?.play(); return }; if (!is_loading.value && !navigating.value && !access_error.value) { sheet.value = ''; decision.value = value } }
 const report = async () => { if (is_loading.value || !person.value) return; sheet.value = ''; try { await frame.value.navigate_forward(`/pages/safety/report-user?target_user_id=${encodeURIComponent(person.value.user_id)}&context_id=${encodeURIComponent(request_id.value || match_id.value)}`) } catch (cause) { error.value = cause.message } }
 const block = async () => {
   if (is_loading.value || !person.value) return
@@ -73,8 +74,8 @@ onHide(() => { decision.value = ''; sheet.value = ''; navigating.value = false; 
     <template #footer>
       <view v-if="!access_error" class="received-footer">
         <view class="received-fade" />
-        <view class="received-answer-card"><scroll-view scroll-y class="received-answer-scroll"><text class="received-question">{{ incoming_voice?.question_text || (request.kind === 'match' ? 'Meet someone new' : request.question) }}</text><text v-if="request.kind === 'text'" class="connection-answer">{{ request.text }}</text><RequestAudioPlayer v-else-if="incoming_voice" :feed="request.kind === 'match'" :entry="incoming_voice" :src="incoming_voice.audio_url" :duration="incoming_voice.duration_ms" /><text v-else class="connection-answer" role="alert">This voice recording is unavailable. Please try again.</text></scroll-view></view>
-        <view class="received-actions"><view class="connection-secondary" role="button" tabindex="0" :aria-disabled="is_loading || navigating" data-interaction="reqReceived.notNow.click.1" @click="choose('decline')" @keydown.enter="choose('decline')">Decline</view><view class="connection-primary" role="button" tabindex="0" :aria-disabled="!accept_ready || is_loading || navigating" data-interaction="reqReceived.accept.click.1" @click="choose('accept')" @keydown.enter="choose('accept')">{{ accept_ready ? 'Accept' : 'Listen first' }}</view></view>
+        <view class="received-answer-card"><scroll-view scroll-y class="received-answer-scroll"><text class="received-question">{{ incoming_voice?.question_text || (request.kind === 'match' ? 'Meet someone new' : request.question) }}</text><text v-if="request.kind === 'text'" class="connection-answer">{{ request.text }}</text><RequestAudioPlayer ref="incoming_player" v-else-if="incoming_voice" :feed="request.kind === 'match'" :entry="incoming_voice" :src="incoming_voice.audio_url" :duration="incoming_voice.duration_ms" /><text v-else class="connection-answer" role="alert">This voice recording is unavailable. Please try again.</text></scroll-view></view>
+        <view class="received-actions"><view class="connection-secondary" role="button" tabindex="0" :aria-disabled="is_loading || navigating" data-interaction="reqReceived.notNow.click.1" @click="choose('decline')" @keydown.enter="choose('decline')">Decline</view><view class="connection-primary" role="button" tabindex="0" :aria-disabled="is_loading || navigating" data-interaction="reqReceived.accept.click.1" @click="choose('accept')" @keydown.enter="choose('accept')">Accept</view></view>
       </view>
       <FeedbackToast v-if="error && !sheet" :message="error" @dismiss="error = String()" />
     </template>

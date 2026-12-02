@@ -8,7 +8,7 @@ import { apply_priority, match_route } from './matchState.js'
 import { get_runtime, transact, operation, make_id, failure, unavailable, require_student, require_target, add_transaction, connect_users } from './transactions.js'
 const own_match = (data,id) => { const row=data.match_sessions.find(m=>m.match_id===id&&m.owner_user_id===s.owner_id(data));s.ensure(row,'This match session is unavailable.');return row }
 const allowed = { searching:['paused','left'], paused:['searching','left'], found:['waiting','passed','left'], waiting:['left'] }
-const require_pool = data => { require_student(data);s.ensure(s.privacy_for(data,s.owner_id(data)).auto_match_visible!==false,'Enable Meet someone new visibility in Privacy before joining the pool.') }
+const require_pool = (data, now) => { require_student(data);s.ensure(voice_feed(data, now, { mine: true }).length, 'Introduce yourself to meet people on campus.');s.ensure(s.privacy_for(data,s.owner_id(data)).auto_match_visible!==false,'Enable Meet someone new visibility in Privacy before joining the pool.') }
 const require_distance = data => {const prefs=data.match_preferences.find(p=>p.owner_user_id===s.owner_id(data)),me=data.users.find(u=>u.user_id===s.owner_id(data));s.ensure(prefs&&(prefs.distance_max>=100||data.users.some(u=>u.user_id!==me.user_id&&matching_distance(data,me,u)!==null)),'Distance information is unavailable. Set Distance to 100+ km to continue.')}
 const admission = (data,row) => {
   const root=data.match_sessions.find(m=>m.match_id===(row.pool_id||row.match_id)&&m.owner_user_id===row.owner_user_id)
@@ -26,7 +26,7 @@ export const auto_match_actions = {
     const available=get_runtime(this).services.matching_available
     if(available===false)return unavailable('Meet someone new service')
     return transact(this,operation(operation_id,'match',[]),(data,now)=>{
-      require_pool(data);s.ensure(!s.active_match(data,now),'A match session is already active.')
+      require_pool(data,now);s.ensure(!s.active_match(data,now),'A match session is already active.')
       require_distance(data)
       const match_id=make_id('match'),date_key=s.utc_date_key(now),owner=s.owner_id(data)
       let quota=data.match_quota.find(q=>q.owner_user_id===owner&&q.date_key===date_key)
@@ -45,7 +45,7 @@ export const auto_match_actions = {
     const available=get_runtime(this).services.matching_available
     if(available===false)return unavailable('Meet someone new service')
     return transact(this,operation(operation_id,'match-retry',id),(data,now)=>{
-      require_pool(data);require_distance(data)
+      require_pool(data,now);require_distance(data)
       const previous=own_match(data,id),root=admission(data,previous),status=s.match_status(previous,now)
       s.ensure(root.pool_closed_at==null,'This pool admission has ended. Join the pool again to start a new search.')
       if(previous.next_match_id){const next=own_match(data,previous.next_match_id);s.ensure((next.pool_id||next.match_id)===root.match_id,'This retry is unavailable.');return next.match_id}
@@ -62,7 +62,7 @@ export const auto_match_actions = {
     return transact(this,null,(data,now)=>{
       const row=own_match(data,id),current=s.match_status(row,now)
       s.ensure(allowed[current]?.includes(status),'This match action is no longer available.')
-      if(status==='searching'){require_pool(data);require_distance(data)}
+      if(status==='searching'){require_pool(data,now);require_distance(data)}
       if(row.engine==='device'&&status==='paused'){row.search_remaining_ms=Math.max(0,row.search_ready_at-now);if(row.standard_search_ready_at!=null)row.standard_search_remaining_ms=Math.max(0,row.standard_search_ready_at-now)}
       if(row.engine==='device'&&current==='paused'&&status==='searching'){
         const remaining=(row.priority_until<=now?row.standard_search_remaining_ms:null)??row.search_remaining_ms??Math.max(0,row.search_ready_at-row.paused_at)
@@ -71,7 +71,7 @@ export const auto_match_actions = {
         if(row.standard_search_remaining_ms!=null)row.standard_search_ready_at=now+row.standard_search_remaining_ms
       }
       if(status==='waiting'){
-        require_pool(data);require_target(data,row.candidate_id)
+        require_pool(data,now);require_target(data,row.candidate_id)
         s.ensure(s.match_visible(data,row.candidate_id)&&s.social_eligible(data,row.candidate_id)&&!s.connected(data,row.candidate_id),'This person is no longer available for a new match.')
         s.ensure(!data.requests.some(r=>r.status==='pending'&&[r.sender_id,r.recipient_id].includes(s.owner_id(data))&&[r.sender_id,r.recipient_id].includes(row.candidate_id)),'An introduction is already pending.');row.self_accepted=true
       }
@@ -111,7 +111,7 @@ export const auto_match_actions = {
         row.candidate_id=event.user_id;row.status='found';row.expires_at=now+45000
       }else if(event.type==='accepted'){
         s.ensure(status==='waiting'&&row.self_accepted&&row.candidate_id===event.user_id,'This match invitation is no longer available.')
-        require_pool(data);require_target(data,event.user_id);s.ensure(s.social_eligible(data,event.user_id),'This person is unavailable for a new connection.')
+        require_pool(data,now);require_target(data,event.user_id);s.ensure(s.social_eligible(data,event.user_id),'This person is unavailable for a new connection.')
         row.peer_accepted=true;row.status='connected';row.resolved_at=now;close_pool(data,row,now);connect_users(data,event.user_id,now,{match_id:row.match_id})
       }else{s.ensure(event.type==='no_match'&&status==='searching','Invalid queue event.');row.status='no_match';row.resolved_at=now}
       return row.match_id
@@ -119,7 +119,7 @@ export const auto_match_actions = {
   },
   boost_match(id,operation_id) {
     return transact(this,operation(operation_id,'priority',id),(data,now)=>{
-      const row=own_match(data,id);require_pool(data)
+      const row=own_match(data,id);require_pool(data,now)
       s.ensure(['searching','paused'].includes(s.match_status(row,now))&&!(row.priority_until>now),'Priority Match is not available for this session.')
       add_transaction(data,-20,`priority:${operation_id}`,'spend',id,now);apply_priority(row,now);admission(data,row).priority_until=row.priority_until;return id
     })

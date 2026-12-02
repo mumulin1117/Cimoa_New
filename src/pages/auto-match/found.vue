@@ -7,8 +7,23 @@ import AutoMatchAcceptingConfirmDialog from '@/components/AutoMatchAcceptingConf
 import AutoMatchFoundLeaveConfirmDialog from '@/components/AutoMatchFoundLeaveConfirmDialog.vue'
 import RequestAudioPlayer from '@/components/RequestAudioPlayer.vue'
 import UserAvatar from '@/components/UserAvatar.vue'
-import ProfilePhoto from '@/components/ProfilePhoto.vue'
-const {frame,c,error,modal,query,busy,is_loading,loading_label,guard,action,reply_ready,motion_style}=use_auto_match_page('found')
+import { computed, ref } from 'vue'
+import CampusAlbum from '@/components/CampusAlbum.vue'
+import { has_listened, listened_seconds, reveal_progress } from '@/utils/voiceListening.js'
+const {store,frame,c,error,modal,query,busy,is_loading,loading_label,guard,action,reply_ready,motion_style}=use_auto_match_page('found')
+const player = ref(null), seconds = ref(0)
+const progress = computed(() => {
+  const voice = c.value.voice_entry
+  if (!voice) return 0
+  if (has_listened(voice.user_id, voice.question_id, voice.audio_id, store)) return 1
+  return reveal_progress(Math.max(seconds.value, listened_seconds(voice.user_id, voice.question_id, voice.audio_id, store)), voice.duration_ms)
+})
+function connect(event) {
+  if (busy.value) return
+  if (reply_ready.value) { action('connectAsk', event); return }
+  if (progress.value === 1 && !c.value.my_voice_ready) { action('editVoice'); return }
+  player.value?.play()
+}
 </script>
 <template>
 <SecondaryPageFrame ref="frame" class="auto-match-page auto-match-found" :scroll-locked="!!modal" :style="motion_style">
@@ -16,40 +31,33 @@ const {frame,c,error,modal,query,busy,is_loading,loading_label,guard,action,repl
 <view v-if="guard" class="am-error" role="alert">{{ guard }}<view role="button" tabindex="0" data-interaction="amFound.returnHome.error.click.1" @click="action('returnHome')" @keydown.enter="action('returnHome')">Return Home</view></view>
 <view v-else class="found-body">
   <view class="answer-card">
-    <view class="person-line"><UserAvatar :name="c.person_name" class="answer-avatar" /><view><text class="person-name">{{ c.am_name }}</text><text>{{ c.am_uni }}</text></view></view>
-    <template v-if="c.voice_entry">
-      <text class="answer-question">{{ c.voice_question_text }}</text>
-      <RequestAudioPlayer :key="c.voice_audio_id" feed :entry="c.voice_entry" :src="c.voice_audio_url" :duration="c.voice_duration_ms" />
-    </template>
-    <text v-else>This voice is no longer available.</text>
+    <view class="person-line"><UserAvatar :src="c.candidate_avatar" :name="c.person_name" class="answer-avatar" /><view><text class="person-name">{{ c.am_name }}</text><text class="person-meta">{{ c.am_uni }} · {{ c.am_major }}</text></view></view>
+    <template v-if="c.voice_entry"><text class="answer-question">{{ c.voice_question_text }}</text><RequestAudioPlayer ref="player" :key="c.voice_audio_id" feed :entry="c.voice_entry" :src="c.voice_audio_url" :duration="c.voice_duration_ms" @progress="seconds = $event.seconds" /></template>
+    <text v-else>Couldn't load this introduction</text>
   </view>
-  <view class="photo-slot">
-    <ProfilePhoto v-if="reply_ready" class="unlocked-photo" :src="c.am_img" :name="c.person_name" position="50% 26%" />
-    <text v-else>Take your time</text>
-  </view>
-  <button class="profile-link" :disabled="busy || !reply_ready" data-interaction="amFound.openLimitedProfile.click.2" @click="action('openLimitedProfile')">View profile</button>
-  <view v-if="c.shared_event_names.length || c.shared_chips.length" class="why-match">
-    <text class="person-name">Why this match</text>
-    <text v-for="name in c.shared_event_names" :key="name">Both going: {{ name }}</text>
-    <view class="am-shared"><view v-for="item in c.shared_chips" :key="item.item_id" class="am-interest" :style="{background:item.bg,color:item.ink}">{{ item.emoji }} {{ item.label }}</view></view>
-  </view>
+  <CampusAlbum :user-id="c.candidate?.user_id" :name="c.person_name" :progress="progress" tall />
+  <view class="why-match"><text class="why-title">Why you two</text><scroll-view scroll-x :show-scrollbar="false"><view class="shared-chips"><text v-for="name in c.shared_event_names" :key="name" class="shared-chip">Both going: {{ name }}</text><text v-for="item in c.shared_chips" :key="item.item_id" class="shared-chip">{{ item.emoji }} {{ item.label }}</text></view></scroll-view></view>
+  <view class="found-connect" role="button" tabindex="0" :aria-disabled="busy" :style="{ opacity: 0.55 + 0.45 * progress }" data-interaction="amFound.connectAsk.click.1" @click="connect" @keydown.enter="connect">Connect</view>
+  <view class="found-link" role="button" tabindex="0" :aria-disabled="busy" data-interaction="amFound.passMatch.click.1" @click="action('passMatch',$event)" @keydown.enter="action('passMatch',$event)">Pass</view>
+  <view class="found-link" role="button" tabindex="0" :aria-disabled="busy" data-interaction="amFound.openLimitedProfile.click.2" @click="action('openLimitedProfile')" @keydown.enter="action('openLimitedProfile')">View profile</view>
 </view>
-<template #footer><template v-if="!guard"><view data-source-line="1756" class="am-footer am-1756-47"><view data-source-line="1757" class="am-1757-48"><view data-source-line="1758" class="am-1758-49" data-interaction="amFound.connectAsk.click.1" @click="action('connectAsk',$event)" role="button" tabindex="0" :aria-disabled="busy || !reply_ready" @keydown.enter="action('connectAsk',$event)"><view data-source-line="1758" class="am-1758-50">{{ reply_ready ? 'Connect' : c.voice_entry ? 'Listen first · ' + c.voice_time : 'Voice unavailable' }}</view></view><view data-source-line="1759" class="am-1759-51" data-interaction="amFound.passMatch.click.1" @click="action('passMatch',$event)" role="button" tabindex="0" :aria-disabled="busy" @keydown.enter="action('passMatch',$event)" aria-label="Skip match"><svg data-source-line="1759" class="am-1759-52" viewBox="0 0 24 24" fill="none" stroke="var(--cimoa-icon-primary)" stroke-width="3" stroke-linecap="round"><path data-source-line="1759" d="M6 6l12 12M18 6 6 18"></path></svg></view></view></view></template></template>
 <template #overlays><AutoMatchConfirmDialog :modal="modal" :context="c" :busy="busy" @action="action" /><AutoMatchAcceptingConfirmDialog :open="modal === 'accepting'" :context="c" :busy="busy" @action="action" /><AutoMatchFoundLeaveConfirmDialog :open="modal === 'found-leave'" :context="c" :busy="busy" @action="action" /><EventActionLoading :visible="is_loading" :label="loading_label" /></template>
 </SecondaryPageFrame>
 </template>
 <style scoped>
-.found-body { padding: 22rpx 36rpx; color: var(--cimoa-text-primary); }
-.answer-card, .why-match { display: grid; gap: 22rpx; padding: 28rpx; border-radius: 32rpx; background: var(--cimoa-surface-card); }
-.person-line { display: flex; align-items: center; gap: 18rpx; }
-.person-line text, .why-match text { display: block; }
-.answer-avatar { width: 80rpx; height: 80rpx; }
-.person-name, .answer-question { font-weight: 700; font-size: 32rpx; }
-.photo-slot { position: relative; display: grid; place-items: center; overflow: hidden; height: 240rpx; margin-top: 20rpx; border-radius: 28rpx; background: var(--cimoa-surface-tinted); }
-.unlocked-photo { width: 100%; height: 100%; animation: reveal-photo .25s ease-out; }
-@keyframes reveal-photo { from { opacity: 0; } to { opacity: 1; } }
-.profile-link { margin: 12rpx 0; font-size: 26rpx; color: var(--cimoa-text-link); background: var(--cimoa-surface-transparent); }
-.am-1758-49[aria-disabled="true"] { opacity: .45; }
+.found-body { display: grid; gap: 24rpx; padding: 24rpx 32rpx 48rpx; color: var(--cimoa-text-primary); }
+.answer-card { padding: 32rpx; border-radius: 32rpx; background: var(--cimoa-surface-card); }
+.person-line { display: flex; align-items: center; gap: 24rpx; }
+.person-line text { display: block; }
+.answer-avatar { width: 112rpx; height: 112rpx; flex: none; border-radius: 50%; overflow: hidden; }
+.person-name { font-weight: 700; font-size: 40rpx; line-height: 1.2; }
+.person-meta { font-size: 28rpx; line-height: 1.4; }
+.answer-question { display: block; margin-top: 24rpx; font-weight: 700; font-size: 36rpx; line-height: 1.2; }
+.why-title { font-size: 28rpx; font-weight: 600; color: var(--cimoa-text-secondary); }
+.shared-chips { display: flex; gap: 16rpx; padding-top: 16rpx; }
+.shared-chip { display: flex; align-items: center; flex: none; height: 56rpx; padding: 0 24rpx; border-radius: 32rpx; font-size: 28rpx; font-weight: 500; background: var(--cimoa-surface-tinted); }
+.found-connect { display: grid; place-items: center; height: 100rpx; border-radius: 100rpx; font-size: 34rpx; font-weight: 600; background: var(--cimoa-gradient-primary); color: var(--cimoa-text-inverse); transition: opacity 600ms ease; }
+.found-link { display: grid; place-items: center; min-height: 88rpx; font-size: 28rpx; font-weight: 600; color: var(--cimoa-text-link); }
 .auto-match-page { -webkit-font-smoothing: antialiased; line-height: normal; }
 .am-error {
   display: block;

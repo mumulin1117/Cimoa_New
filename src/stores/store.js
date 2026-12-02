@@ -482,7 +482,7 @@ export const use_app_store = defineStore('app', {
         if (played) {
           s.ensure(Number.isFinite(played.seconds) && Number.isFinite(played.duration) && played.seconds >= 0 && played.duration > 0, 'This introduction could not be played.')
           settings.voice_listening ||= {}
-          settings.voice_listening[key] = Math.min(played.duration, played.seconds)
+          settings.voice_listening[key] = Math.max(settings.voice_listening[key] || 0, Math.min(played.duration, played.seconds))
         }
         if ((!played || can_reply(identity[1], identity[2], identity[3], this, played)) && !settings.heard_voices.includes(key)) settings.heard_voices.push(key)
       }, { expected_context })

@@ -26,7 +26,7 @@ export function match_presentation(data,id,now,hydration,draft=null,query='') {
     my_voice, my_voice_ready: !!my_voice, my_voice_audio_url: my_voice?.audio_url, my_voice_question_text: my_voice?.question_text,
     me,person_name,me_img:me.avatar_url,am_img:candidate?data.profile_photos.find(photo=>photo.photo_id===candidate.photo_ids[0])?.media_url||candidate.avatar_url:'',candidate_avatar:candidate?.avatar_url||'',
     am_name:candidate?`${person_name}, ${candidate.age}`:'',am_uni:candidate?.university||'',am_major:candidate?.major||'',am_mbti:candidate?.mbti||'',am_bio:candidate?.bio||'',candidate_verified:candidate?.verification_status==='verified',
-    join_pool_label:context.active?'Open Active Match':'Join Meet someone new',join_pool_tag:context.active?'Resume':free?`Free · ${free}/3 left`:'10 coins',
+    join_pool_label:context.active?'Open Active Match':'Join',join_pool_tag:context.active?'Resume':free?`Free · ${free}/3 left`:'10 coins',
     am_cost_note:free?`You get 3 free matches every day — ${free} left today. After that, each match costs 10 coins.`:'You’ve used today’s 3 free matches. Each match now costs 10 coins; free matches reset tomorrow.',
     entry_wait:'About 9 seconds',available_now:`${pool.length} ${pool.length===1?'student':'students'}`,balance_text:`${balance} coins`,balance,standard_cost:data.quota_policy.standard_cost,priority_cost:20,boost_cost:'20 coins',boost_after:`${Math.max(0,balance-20)} coins`,
     insufficient_feature:'Priority Match',insufficient_missing:`${Math.max(0,20-balance)} coins missing`,insufficient_required:'20 coins',free_alt_label:'Continue Standard Match',

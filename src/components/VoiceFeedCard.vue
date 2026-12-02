@@ -46,7 +46,7 @@ function profile() {
     <text v-if="!eventId" class="question">{{ entry.question_text }}</text>
     <RequestAudioPlayer ref="player" feed :src="entry.audio_url" :duration="entry.duration_ms" :entry="entry" :autoplay="autoplay" @progress="seconds = $event.seconds" @attempted="blocked => { cue = blocked; emit('attempted') }" @played="cue = false" />
     <template v-if="!eventId">
-      <CampusAlbum class="album" :user-id="entry.user_id" :name="user.user_name" :progress="progress" :photos="photosOnly" />
+      <CampusAlbum class="album" :user-id="entry.user_id" :name="user.user_name" :progress="progress" :photos-mode="photosOnly" />
       <text v-if="entry.song" class="song">♪ {{ entry.song.title }} · {{ entry.song.artist }}</text>
     </template>
     <view v-if="!eventId || event?.joined" class="reply" role="button" :tabindex="disabled ? -1 : 0" :aria-disabled="disabled" :style="{ opacity: primary?.kind === 'introduction' ? 0.55 + 0.45 * progress : 1 }" data-interaction="voice.card.primary" @click="act" @keydown.enter="act">{{ primary?.label || 'Say hi' }}</view>
