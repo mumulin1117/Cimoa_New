@@ -53,7 +53,17 @@ const next = async () => {
 .age-date-value { display: flex; align-items: center; }
 .age-date-placeholder { color: var(--cimoa-text-auth-placeholder); }
 .age-under { margin-top: 34.351rpx; padding: 38.168rpx; }
-.age-title { display: block; font-size: 38.168rpx; font-weight: 800; letter-spacing: -.025em; }
+.age-title { display: block; font-size: 56rpx; font-weight: 800; letter-spacing: -0.01em; line-height: 1.15; }
 .age-under-copy { display: block; margin-top: 15.267rpx; color: var(--cimoa-text-secondary); font-size: 30.534rpx; line-height: 1.45; }
-.age-close { display: flex; align-items: center; justify-content: center; height: 95.42rpx; border-radius: 47.71rpx; margin-top: 26.718rpx; background: var(--cimoa-surface-tinted); font-size: 32.443rpx; font-weight: 600; }
+.age-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 95.42rpx;
+  border-radius: 47.71rpx;
+  margin-top: 26.718rpx;
+  background: var(--cimoa-surface-tinted);
+  font-size: 34rpx;
+  font-weight: 600;
+}
 </style>

@@ -36,12 +36,14 @@ onUnmounted(() => { (arc.value?.$el || arc.value)?.pauseAnimations?.(); motion_q
 .arc-start { stop-color: var(--cimoa-brand-cyan); }
 .arc-mid { stop-color: var(--cimoa-brand-arc-mid); }
 .arc-end { stop-color: var(--cimoa-brand-pink); }
-.brand-name { font-size: 40.076rpx; font-weight: 500; letter-spacing: .30em; padding-left: .30em; }
-.brand-tagline { font-size: 26.718rpx; color: var(--cimoa-text-tagline); letter-spacing: -.01em; white-space: nowrap; }
+.brand-name { font-size: 40rpx; font-weight: 700; letter-spacing: .30em; padding-left: .30em; }
+.brand-tagline { font-size: 24rpx; color: var(--cimoa-text-tagline); letter-spacing: -.01em; white-space: nowrap; line-height: 1.3; }
 .brand--splash { gap: 5.725rpx; padding-top: 0; }
 .brand--splash .brand-arc { width: 154.58rpx; height: 43.511rpx; }
-.brand--splash .brand-name { font-size: 57.252rpx; }
+.brand--splash .brand-name { font-size: 40rpx; }
 .splash-arc-particle--cyan { fill: var(--cimoa-brand-cyan); filter: drop-shadow(0 0 3.817rpx var(--cimoa-brand-cyan)); }
 .splash-arc-particle--pink { fill: var(--cimoa-brand-pink); filter: drop-shadow(0 0 3.817rpx var(--cimoa-brand-pink)); }
-@media (prefers-reduced-motion: reduce) { .splash-arc-lights { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .splash-arc-lights { display: none; }
+}
 </style>

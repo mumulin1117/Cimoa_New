@@ -25,9 +25,10 @@
   justify-content: center;
   text-align: center;
   font-size: 40.076rpx;
-  font-weight: 700;
-  letter-spacing: -0.025em;
+  font-weight: 800;
+  letter-spacing: -0.01em;
   pointer-events: none;
+  line-height: 1.15;
 }
 .editor-body { padding: 0 38.168rpx 76.336rpx; overflow-wrap: anywhere; }
 .editor-footer { flex: none; padding: 19.084rpx 38.168rpx 19.084rpx; }
@@ -35,12 +36,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 114.504rpx;
+  min-height: 100rpx;
   border-radius: 57.252rpx;
   background: var(--cimoa-gradient-primary);
   color: var(--cimoa-text-inverse);
-  font-size: 36.26rpx;
-  font-weight: 700;
+  font-size: 34rpx;
+  font-weight: 600;
   box-shadow: var(--cimoa-shadow-auth-action);
   cursor: pointer;
 }
@@ -52,8 +53,8 @@
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
-.editor-card { padding: 34.351rpx; border-radius: 49.618rpx; background: var(--cimoa-surface-card); box-shadow: var(--cimoa-shadow-card); margin-top: 22.901rpx; }
-.editor-section { display: block; margin-top: 53.435rpx; font-size: 40.076rpx; font-weight: 800; letter-spacing: -0.02em; }
+.editor-card { padding: 34.351rpx; border-radius: 32rpx; background: var(--cimoa-surface-card); box-shadow: var(--cimoa-shadow-card); margin-top: 22.901rpx; }
+.editor-section { display: block; margin-top: 53.435rpx; font-size: 40.076rpx; font-weight: 600; letter-spacing: -0.02em; }
 .editor-copy { display: block; color: var(--cimoa-text-secondary); font-size: 29.58rpx; margin-top: 5.725rpx; line-height: 1.4; }
 .editor-outline {
   display: flex;
@@ -65,15 +66,15 @@
   border: 1px solid var(--cimoa-surface-border);
   padding: 15.267rpx 30.534rpx;
   margin-top: 26.718rpx;
-  font-size: 32.443rpx;
-  font-weight: 700;
+  font-size: 34rpx;
+  font-weight: 600;
   cursor: pointer;
 }
 .editor-row { display: flex; align-items: center; gap: 22.901rpx; min-height: 110.687rpx; cursor: pointer; }
 .editor-row > text { flex: 1; min-width: 0; font-size: 32.443rpx; font-weight: 600; }
 .editor-icon { width: 38.168rpx; height: 38.168rpx; flex: none; }
 .editor-tags { display: flex; flex-wrap: wrap; gap: 15.267rpx; }
-.editor-tag { padding: 15.267rpx 22.901rpx; border-radius: 32.443rpx; background: var(--cimoa-surface-tinted); font-size: 26.718rpx; line-height: 1.3; }
+.editor-tag { padding: 15.267rpx 22.901rpx; border-radius: 32.443rpx; background: var(--cimoa-surface-tinted); font-size: 24rpx; line-height: 1.3; }
 .editor-chips { display: flex; flex-wrap: wrap; gap: 19.084rpx; margin-top: 22.901rpx; }
 .editor-chip {
   min-height: 95.42rpx;
@@ -99,13 +100,20 @@
   font-size: 32.443rpx;
   box-shadow: var(--cimoa-shadow-auth-input);
 }
-.editor-label { display: block; color: var(--cimoa-text-secondary); font-size: 27.672rpx; font-weight: 600; margin: 38.168rpx 0 13.359rpx; }
+.editor-label {
+  display: block;
+  color: var(--cimoa-text-secondary);
+  font-size: 24rpx;
+  font-weight: 400;
+  margin: 38.168rpx 0 13.359rpx;
+  line-height: 1.3;
+}
 .editor-bio {
   display: block;
-  text-align: center;
-  font-size: 51.527rpx;
-  line-height: 1.25;
-  font-weight: 600;
+  text-align: left;
+  font-size: 34rpx;
+  line-height: 1.5;
+  font-weight: 400;
   color: var(--cimoa-text-profile-bio);
   overflow-wrap: anywhere;
 }

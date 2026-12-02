@@ -36,21 +36,63 @@ watch(() => props.src, () => { dispose(); prepare() }, { immediate: true }); onS
 </view></template>
 <style scoped>
 .ice-audio { display: flex; align-items: center; gap: 34.351rpx; width: 100%; }
-.ice-audio-play { display: flex; align-items: center; justify-content: center; flex: none; width: 122.137rpx; height: 122.137rpx; border-radius: 50%; color: var(--cimoa-text-inverse); background: var(--cimoa-gradient-primary); cursor: pointer; }
+.ice-audio-play {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 122.137rpx;
+  height: 122.137rpx;
+  border-radius: 50%;
+  color: var(--cimoa-text-inverse);
+  background: var(--cimoa-gradient-primary);
+  cursor: pointer;
+}
 .ice-audio-play > view { width: 57.252rpx; height: 57.252rpx; }
 .ice-audio-play > .ice-audio-progress { padding: 5.725rpx; border-radius: 50%; background: var(--cimoa-surface-card); }
 .ice-audio-details { flex: 1; min-width: 0; }
 .ice-audio-track { height: 15.267rpx; border-radius: 7.634rpx; background: var(--cimoa-surface-ice-track); overflow: hidden; }
 .ice-audio-track > view { height: 100%; border-radius: inherit; background: var(--cimoa-gradient-primary); transition: width 300ms ease; }
-.ice-audio-labels { display: flex; justify-content: space-between; gap: 7.634rpx; margin-top: 17.176rpx; color: var(--cimoa-text-auth-muted); font-size: 28.626rpx; }
+.ice-audio-labels {
+  display: flex;
+  justify-content: space-between;
+  gap: 7.634rpx;
+  margin-top: 17.176rpx;
+  color: var(--cimoa-text-auth-muted);
+  font-size: 28.626rpx;
+}
 .ice-audio-labels > text:first-child { font-weight: 600; }
 .ice-audio-labels > text:last-child { font-variant-numeric: tabular-nums; }
 .ice-audio--voice { flex-direction: column; gap: 30.534rpx; }
 .ice-wave-space { width: 100%; height: 83.969rpx; }
-.ice-audio-length { font-size: 38.168rpx; font-weight: 700; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
-.ice-audio--voice .ice-audio-play { position: relative; isolation: isolate; width: 160.305rpx; height: 160.305rpx; border: 3.5px solid var(--cimoa-surface-transparent); background: var(--cimoa-gradient-card-fill) padding-box, var(--cimoa-gradient-primary) border-box; color: var(--cimoa-text-link); }
-.ice-audio--voice .ice-audio-play::before { content: ''; position: absolute; inset: -15.267rpx; border-radius: 50%; background: var(--cimoa-gradient-ice-record-glow); filter: blur(7.634rpx); z-index: -1; pointer-events: none; }
-.ice-audio--voice .ice-audio-play::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--cimoa-surface-card); pointer-events: none; }
+.ice-audio-length { font-size: 24rpx; font-weight: 400; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; line-height: 1.3; }
+.ice-audio--voice .ice-audio-play {
+  position: relative;
+  isolation: isolate;
+  width: 160.305rpx;
+  height: 160.305rpx;
+  border: 3.5px solid var(--cimoa-surface-transparent);
+  background: var(--cimoa-gradient-card-fill) padding-box, var(--cimoa-gradient-primary) border-box;
+  color: var(--cimoa-text-link);
+}
+.ice-audio--voice .ice-audio-play::before {
+  content: '';
+  position: absolute;
+  inset: -15.267rpx;
+  border-radius: 50%;
+  background: var(--cimoa-gradient-ice-record-glow);
+  filter: blur(7.634rpx);
+  z-index: -1;
+  pointer-events: none;
+}
+.ice-audio--voice .ice-audio-play::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--cimoa-surface-card);
+  pointer-events: none;
+}
 .ice-audio--voice .ice-audio-play > view { position: relative; z-index: 1; width: 72.519rpx; height: 72.519rpx; }
 .ice-audio-error { color: var(--cimoa-status-danger); font-size: 26.718rpx; overflow-wrap: anywhere; }
 </style>

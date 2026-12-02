@@ -30,7 +30,7 @@ defineEmits(['confirm', 'decline', 'read'])
   height: calc(100% - var(--app-safe-top, 0px) - var(--app-safe-bottom, 0px) - 45.802rpx);
   max-height: calc(100% - var(--app-safe-top, 0px) - var(--app-safe-bottom, 0px) - 45.802rpx);
   padding: 38.168rpx;
-  border-radius: 49.618rpx;
+  border-radius: 32rpx;
   transform: translateY(-50%) scale(.96);
 }
 .eula-dialog.event-dialog--open :deep(.event-dialog-panel) { transform: translateY(-50%) scale(1); }
@@ -39,10 +39,17 @@ defineEmits(['confirm', 'decline', 'read'])
 .eula-dialog :deep(.event-dialog-scroll .uni-scroll-view) { height: 100%; max-height: 100%; }
 .eula-header, .eula-actions { flex: none; }
 .eula-header { padding-bottom: 15.267rpx; }
-.eula-eyebrow { display: block; margin-bottom: 11.45rpx; font-size: 26.718rpx; color: var(--cimoa-text-secondary); }
+.eula-eyebrow { display: block; margin-bottom: 11.45rpx; font-size: 24rpx; color: var(--cimoa-text-secondary); line-height: 1.3; }
 .eula-dialog :deep(.event-dialog-title) { font-size: 41.985rpx; line-height: 1.15; }
 .eula-links { display: flex; flex-wrap: wrap; gap: 7.634rpx 22.901rpx; margin-top: 19.084rpx; }
-.eula-links > view { min-height: 45.802rpx; font-size: 24.809rpx; line-height: 1.5; color: var(--cimoa-text-link); text-decoration: underline; cursor: pointer; }
-.eula-actions .event-dialog-primary { min-height: 99.237rpx; margin-top: 19.084rpx; font-size: 32.443rpx; }
-.eula-actions .event-dialog-secondary { min-height: 76.336rpx; margin-top: 7.634rpx; font-size: 30.534rpx; }
+.eula-links > view {
+  min-height: 45.802rpx;
+  font-size: 24.809rpx;
+  line-height: 1.5;
+  color: var(--cimoa-text-link);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.eula-actions .event-dialog-primary { min-height: 99.237rpx; margin-top: 19.084rpx; font-size: 34rpx; }
+.eula-actions .event-dialog-secondary { min-height: 76.336rpx; margin-top: 7.634rpx; font-size: 34rpx; }
 </style>

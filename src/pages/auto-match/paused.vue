@@ -39,8 +39,9 @@ const {frame,c,error,modal,query,busy,is_loading,loading_label,guard,action,moti
   height: 83.969rpx;
   padding: 0 30.534rpx;
   border-radius: 41.984rpx;
-  font-size: 30.534rpx;
-  font-weight: 700;
+  font-size: 24rpx;
+  font-weight: 400;
+  line-height: 1.3;
 }
 .am-emoji { font-size: 36.259rpx; line-height: 1; flex: none; }
 .am-1672-1 {
@@ -78,9 +79,9 @@ const {frame,c,error,modal,query,busy,is_loading,loading_label,guard,action,moti
   text-align: center;
   line-height: 1.15;
   pointer-events: none;
-  font-size: 40.076rpx;
-  font-weight: 700;
-  letter-spacing: -0.025em;
+  font-size: 56rpx;
+  font-weight: 800;
+  letter-spacing: -0.01em;
 }
 .am-1678-7 { padding: 0 38.168rpx 45.802rpx; box-sizing: border-box; }
 .am-1679-8 { display: flex; flex-direction: column; align-items: center; gap: 34.352rpx; margin-top: 49.619rpx; }
@@ -94,7 +95,7 @@ const {frame,c,error,modal,query,busy,is_loading,loading_label,guard,action,moti
   justify-content: center;
 }
 .am-1681-10 { width: 83.97rpx; flex: none; height: 83.97rpx; flex: none; }
-.am-1683-13 { font-size: 49.618rpx; font-weight: 800; letter-spacing: -0.03em; text-align: center; }
+.am-1683-13 { font-size: 56rpx; font-weight: 800; letter-spacing: -0.01em; text-align: center; line-height: 1.15; }
 .am-1684-14 { font-size: 32.442rpx; color: var(--cimoa-text-secondary); text-align: center; text-wrap: pretty; }
 .am-1686-15 { display: flex; flex-direction: column; gap: 22.901rpx; margin-top: 45.802rpx; }
 .am-1687-16 {
@@ -103,26 +104,26 @@ const {frame,c,error,modal,query,busy,is_loading,loading_label,guard,action,moti
   gap: 22.901rpx;
   padding: 26.718rpx 30.535rpx;
   background: var(--cimoa-surface-card);
-  border-radius: 45.802rpx;
+  border-radius: 32rpx;
   box-shadow: var(--cimoa-shadow-card);
 }
 .am-1688-17 { flex: none; width: 41.985rpx; flex: none; height: 41.985rpx; flex: none; }
 .am-1689-20 { flex: 1; min-width: 0; }
 .am-1689-21 { font-size: 27.671rpx; color: var(--cimoa-text-secondary); }
-.am-1689-22 { font-size: 34.351rpx; font-weight: 700; letter-spacing: -0.02em; margin-top: 1.909rpx; }
+.am-1689-22 { font-size: 34.351rpx; font-weight: 600; letter-spacing: -0.02em; margin-top: 1.909rpx; }
 .am-1691-23 {
   display: flex;
   align-items: center;
   gap: 22.901rpx;
   padding: 26.718rpx 30.535rpx;
   background: var(--cimoa-surface-card);
-  border-radius: 45.802rpx;
+  border-radius: 32rpx;
   box-shadow: var(--cimoa-shadow-card);
   cursor: pointer;
 }
 .am-1692-24 { flex: 1; min-width: 0; }
 .am-1692-25 { font-size: 27.671rpx; color: var(--cimoa-text-secondary); }
-.am-1692-26 { font-size: 34.351rpx; font-weight: 700; letter-spacing: -0.02em; margin-top: 1.909rpx; }
+.am-1692-26 { font-size: 34.351rpx; font-weight: 600; letter-spacing: -0.02em; margin-top: 1.909rpx; }
 .am-1693-27 { flex: none; width: 30.535rpx; flex: none; height: 30.535rpx; flex: none; }
 .am-1697-29 {
   display: flex;
@@ -133,7 +134,7 @@ const {frame,c,error,modal,query,busy,is_loading,loading_label,guard,action,moti
   flex: none;
 }
 .am-1698-30 {
-  height: 114.504rpx;
+  height: 100rpx;
   border-radius: 57.252rpx;
   background: var(--cimoa-gradient-primary);
   display: flex;
@@ -142,14 +143,14 @@ const {frame,c,error,modal,query,busy,is_loading,loading_label,guard,action,moti
   cursor: pointer;
   box-shadow: var(--cimoa-shadow-connection-action);
 }
-.am-1698-31 { font-size: 36.259rpx; font-weight: 700; color: var(--cimoa-text-inverse); }
+.am-1698-31 { font-size: 34rpx; font-weight: 600; color: var(--cimoa-text-inverse); }
 .am-1699-32 {
   height: 87.787rpx;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  font-size: 30.534rpx;
+  font-size: 34rpx;
   font-weight: 600;
   color: var(--cimoa-text-connection-audio);
 }

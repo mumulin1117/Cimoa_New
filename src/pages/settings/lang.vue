@@ -53,7 +53,7 @@ const select = async value => {
 </style>
 <style scoped>
 .language-stack { margin-top: 0; }
-.language-choice { gap: 22.901rpx; min-height: 0; padding: 34.351rpx; font-size: 34.351rpx; font-weight: 700; }
+.language-choice { gap: 22.901rpx; min-height: 0; padding: 34.351rpx; font-size: 34.351rpx; font-weight: 600; }
 .language-choice > text { flex: 1; }
 .language-check { width: 38.168rpx; height: 38.168rpx; color: var(--cimoa-button-primary); }
 .language-notice { display: block; margin-bottom: 22.901rpx; color: var(--cimoa-status-success); font-size: 28.626rpx; line-height: 1.4; }

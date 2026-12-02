@@ -34,8 +34,8 @@ const edit = () => go('/pages/profile/edit')
 .preview-header { display: flex; align-items: center; gap: 13.359rpx; margin: 11.45rpx 38.168rpx 22.901rpx; min-height: 103.053rpx; }
 .preview-tool {
   flex: none;
-  width: 103.053rpx;
-  height: 103.053rpx;
+  width: 88rpx;
+  height: 88rpx;
   padding: 28.626rpx;
   border-radius: 51.527rpx;
   background: var(--cimoa-surface-card);
@@ -48,9 +48,9 @@ const edit = () => go('/pages/profile/edit')
   align-items: center;
   justify-content: center;
   gap: 13.359rpx;
-  font-size: 43.893rpx;
+  font-size: 40rpx;
   font-weight: 700;
-  letter-spacing: -.02em;
+  letter-spacing: -0.01em;
 }
 .preview-name > text { min-width: 0; overflow-wrap: anywhere; text-align: center; line-height: 1.2; }
 .preview-verified { flex: none; width: 38.168rpx; height: 38.168rpx; }
@@ -59,7 +59,7 @@ const edit = () => go('/pages/profile/edit')
   position: relative;
   width: 100%;
   aspect-ratio: 3 / 4;
-  border-radius: 45.802rpx;
+  border-radius: 32rpx;
   overflow: hidden;
   box-shadow: var(--cimoa-shadow-profile-avatar);
 }
@@ -100,7 +100,7 @@ const edit = () => go('/pages/profile/edit')
   overflow: hidden;
   text-overflow: ellipsis;
   font-size: 29.58rpx;
-  font-weight: 700;
+  font-weight: 600;
 }
 .song-labels text + text { font-size: 24.809rpx; font-weight: 400; color: var(--cimoa-text-profile-song-artist); }
 .song-mark {
@@ -112,7 +112,7 @@ const edit = () => go('/pages/profile/edit')
   background: var(--cimoa-surface-card);
   color: var(--cimoa-brand-purple);
 }
-.preview-card { margin-top: 30.534rpx; padding: 34.351rpx; border-radius: 45.802rpx; background: var(--cimoa-surface-card); box-shadow: var(--cimoa-shadow-auth-input); }
+.preview-card { margin-top: 30.534rpx; padding: 34.351rpx; border-radius: 32rpx; background: var(--cimoa-surface-card); box-shadow: var(--cimoa-shadow-auth-input); }
 .preview-photo + .preview-card { margin-top: 38.168rpx; }
 .preview-tags { display: flex; flex-wrap: wrap; gap: 15.267rpx; }
 .preview-tag {
@@ -125,19 +125,20 @@ const edit = () => go('/pages/profile/edit')
   border-radius: 32.443rpx;
   background: var(--cimoa-surface-tinted);
   color: var(--cimoa-text-profile-bio);
-  font-size: 26.718rpx;
-  font-weight: 500;
+  font-size: 24rpx;
+  font-weight: 400;
+  line-height: 1.3;
 }
 .preview-tag > text { min-width: 0; }
 .tag-icon { flex: none; width: 34.351rpx; height: 34.351rpx; color: var(--cimoa-icon-primary); }
-.tag-emoji { font-size: 32.443rpx; }
+.tag-emoji { font-size: 24rpx; line-height: 1.3; }
 .preview-heading {
   display: flex;
   align-items: center;
   gap: 19.084rpx;
   font-size: 41.985rpx;
-  font-weight: 800;
-  letter-spacing: -.02em;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 .heading-icon { width: 68.702rpx; height: 68.702rpx; padding: 17.176rpx; border-radius: 34.351rpx; }
 .goals-icon { color: var(--cimoa-text-profile-goal-icon); background: var(--cimoa-surface-profile-goal-icon); }

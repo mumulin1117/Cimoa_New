@@ -213,15 +213,15 @@ const confirm_block = async () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 103.053rpx;
-  height: 103.053rpx;
+  width: 88rpx;
+  height: 88rpx;
   border-radius: 50%;
   background: var(--cimoa-surface-card);
   box-shadow: var(--cimoa-shadow-header);
   color: var(--cimoa-text-title);
   cursor: pointer;
 }
-.expanded-round-placeholder { width: 103.053rpx; }
+.expanded-round-placeholder { width: 88rpx; }
 .expanded-icon { width: 45.802rpx; height: 45.802rpx; }
 .expanded-heading {
   display: flex;
@@ -236,8 +236,8 @@ const confirm_block = async () => {
   overflow: hidden;
   color: var(--cimoa-text-title);
   font-size: 43.893rpx;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -248,7 +248,7 @@ const confirm_block = async () => {
   width: 100%;
   aspect-ratio: 3 / 4;
   overflow: hidden;
-  border-radius: 45.802rpx;
+  border-radius: 32rpx;
   box-shadow: var(--cimoa-shadow-discover-photo);
 }
 .expanded-photo { position: absolute; inset: 0; cursor: pointer; }
@@ -273,7 +273,7 @@ const confirm_block = async () => {
 }
 .expanded-dots view { flex: 1; height: 5.725rpx; border-radius: 3.817rpx; background: var(--cimoa-surface-profile-dot-inactive); }
 .expanded-dots .active { background: var(--cimoa-surface-card); }
-.expanded-card { margin-top: 30.534rpx; padding: 34.351rpx; border-radius: 45.802rpx; background: var(--cimoa-surface-card); box-shadow: var(--cimoa-shadow-card); }
+.expanded-card { margin-top: 30.534rpx; padding: 34.351rpx; border-radius: 32rpx; background: var(--cimoa-surface-card); box-shadow: var(--cimoa-shadow-card); }
 .expanded-tags { display: flex; flex-wrap: wrap; gap: 15.267rpx; margin-top: 38.168rpx; }
 .expanded-tag, .expanded-chip {
   display: flex;
@@ -284,18 +284,19 @@ const confirm_block = async () => {
   border-radius: 32.443rpx;
   color: var(--cimoa-text-profile-bio);
   background: var(--cimoa-surface-tinted);
-  font-size: 26.718rpx;
-  font-weight: 500;
+  font-size: 24rpx;
+  font-weight: 400;
+  line-height: 1.3;
 }
 .expanded-tag-icon { width: 34.351rpx; height: 34.351rpx; color: var(--cimoa-text-title); }
-.expanded-tag-emoji { font-size: 30.534rpx; }
+.expanded-tag-emoji { font-size: 24rpx; line-height: 1.3; }
 .expanded-bio {
   color: var(--cimoa-text-profile-bio);
-  font-family: Caveat, cursive;
-  font-size: 51.527rpx;
-  font-weight: 600;
-  line-height: 1.25;
-  text-align: center;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif !important;
+  font-size: 34rpx;
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: left;
 }
 .expanded-section-title {
   display: flex;
@@ -303,8 +304,8 @@ const confirm_block = async () => {
   gap: 19.084rpx;
   color: var(--cimoa-text-title);
   font-size: 41.985rpx;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 .expanded-section-title > view {
   width: 68.702rpx;
@@ -330,13 +331,13 @@ const confirm_block = async () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 114.504rpx;
+  height: 100rpx;
   border-radius: 57.252rpx;
   color: var(--cimoa-text-inverse);
   background: var(--cimoa-gradient-primary);
   box-shadow: var(--cimoa-shadow-primary);
-  font-size: 40.076rpx;
-  font-weight: 700;
+  font-size: 34rpx;
+  font-weight: 600;
   cursor: pointer;
 }
 .expanded-send[aria-disabled="true"] { opacity: 0.5; cursor: default; }
@@ -352,7 +353,7 @@ const confirm_block = async () => {
 .expanded-state {
   margin: 45.802rpx 38.168rpx;
   padding: 45.802rpx;
-  border-radius: 45.802rpx;
+  border-radius: 32rpx;
   color: var(--cimoa-text-secondary);
   background: var(--cimoa-surface-empty);
   font-size: 30.534rpx;

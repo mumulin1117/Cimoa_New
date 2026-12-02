@@ -21,7 +21,7 @@ const save = () => {
 <style scoped>
 .preferences-copy { display: block; font-size: 30.534rpx; color: var(--cimoa-text-secondary); text-wrap: pretty; }
 .preferences-groups { display: flex; flex-direction: column; gap: 38.168rpx; margin-top: 30.534rpx; }
-.preferences-title { font-size: 32.443rpx; font-weight: 700; letter-spacing: -.015em; }
+.preferences-title { font-size: 32.443rpx; font-weight: 600; letter-spacing: -0.01em; }
 .preferences-options { display: flex; flex-wrap: wrap; gap: 19.084rpx; margin-top: 19.084rpx; }
 .preferences-chip {
   min-height: 87.786rpx;

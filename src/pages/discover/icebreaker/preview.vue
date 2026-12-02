@@ -68,13 +68,33 @@ onHide(hide); onUnmounted(hide)
     <template #overlays><IntroductionConfirmDialog :open="!!sheet" :mode="sheet" :busy="is_loading" :balance="context.balance" :user-name="context.user?.user_name" @close="sheet = ''" @confirm="confirm_voice" @coins="coins" /><ConfirmDialog :visible="removing" title="Remove this recording?" message="This audio will be permanently removed." confirm-label="Remove" danger @cancel="removing = false" @confirm="remove" /><EventActionLoading :visible="is_loading" :label="loading_label" /></template>
   </SecondaryPageFrame>
 </template>
-<style scoped src="./icebreaker.css"></style>
+<style scoped src="./icebreaker.css">
+
+</style>
 <style scoped>
-.ice-preview-question { padding: 30.534rpx 34.351rpx; border-radius: 45.802rpx; background: var(--cimoa-surface-card); box-shadow: var(--cimoa-shadow-card); }
-.ice-preview-question > text:first-child { display: block; color: var(--cimoa-text-connection-muted); font-size: 24.809rpx; font-weight: 700; letter-spacing: 0.08em; }
-.ice-preview-question > text:last-child { display: block; margin-top: 11.45rpx; font-size: 34.351rpx; font-weight: 700; letter-spacing: -0.015em; text-wrap: pretty; }
-.ice-preview-audio { margin-top: 34.351rpx; padding: 41.985rpx; border-radius: 45.802rpx; background: var(--cimoa-surface-card); box-shadow: var(--cimoa-shadow-card); }
+.ice-preview-question { padding: 30.534rpx 34.351rpx; border-radius: 32rpx; background: var(--cimoa-surface-card); box-shadow: var(--cimoa-shadow-card); }
+.ice-preview-question > text:first-child { display: block; color: var(--cimoa-text-connection-muted); font-size: 24.809rpx; font-weight: 400; letter-spacing: 0.08em; }
+.ice-preview-question > text:last-child {
+  display: block;
+  margin-top: 11.45rpx;
+  font-size: 34.351rpx;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  text-wrap: pretty;
+}
+.ice-preview-audio { margin-top: 34.351rpx; padding: 41.985rpx; border-radius: 32rpx; background: var(--cimoa-surface-card); box-shadow: var(--cimoa-shadow-card); }
 .ice-preview-actions { display: flex; justify-content: center; gap: 91.603rpx; margin-top: 34.351rpx; }
-.ice-preview-actions > view { display: flex; align-items: center; justify-content: center; width: 114.504rpx; height: 114.504rpx; padding: 32.443rpx; border-radius: 50%; background: var(--cimoa-surface-card); box-shadow: var(--cimoa-shadow-connection-chat-input); cursor: pointer; }
+.ice-preview-actions > view {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 114.504rpx;
+  height: 114.504rpx;
+  padding: 32.443rpx;
+  border-radius: 50%;
+  background: var(--cimoa-surface-card);
+  box-shadow: var(--cimoa-shadow-connection-chat-input);
+  cursor: pointer;
+}
 .ice-preview-actions > view:first-child { color: var(--cimoa-text-settings-danger); }
 </style>

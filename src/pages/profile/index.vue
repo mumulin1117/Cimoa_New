@@ -82,8 +82,28 @@ onHide(() => { navigation_error.value = '' })
 
 <style scoped>
 .profile-reminders { display: flex; flex-wrap: wrap; gap: 16rpx; margin-bottom: 24rpx; }
-.profile-reminder { display: flex; align-items: center; flex: 1 1 280rpx; min-height: 112rpx; padding: 16rpx 24rpx; border-radius: 28rpx; background: var(--cimoa-surface-tinted); font-size: 28rpx; font-weight: 500; }
-.intro-record { display: grid; place-items: center; height: 100rpx; margin-top: 24rpx; border-radius: 100rpx; background: var(--cimoa-gradient-primary); color: var(--cimoa-text-inverse); font-size: 34rpx; font-weight: 600; }
+.profile-reminder {
+  display: flex;
+  align-items: center;
+  flex: 1 1 280rpx;
+  min-height: 112rpx;
+  padding: 16rpx 24rpx;
+  border-radius: 28rpx;
+  background: var(--cimoa-surface-tinted);
+  font-size: 28rpx;
+  font-weight: 500;
+}
+.intro-record {
+  display: grid;
+  place-items: center;
+  height: 100rpx;
+  margin-top: 24rpx;
+  border-radius: 100rpx;
+  background: var(--cimoa-gradient-primary);
+  color: var(--cimoa-text-inverse);
+  font-size: 34rpx;
+  font-weight: 600;
+}
 .profile-header { padding: 7.634rpx 38.168rpx 22.901rpx; }
 .profile-toolbar { position: relative; height: 91.603rpx; display: flex; align-items: center; justify-content: space-between; }
 .profile-tool {
@@ -107,9 +127,9 @@ onHide(() => { navigation_error.value = '' })
   align-items: center;
   justify-content: center;
   text-align: center;
-  font-size: 40.076rpx;
-  font-weight: 700;
-  letter-spacing: -0.025em;
+  font-size: 56rpx;
+  font-weight: 800;
+  letter-spacing: -0.01em;
   line-height: 1.15;
   pointer-events: none;
 }
@@ -125,8 +145,8 @@ onHide(() => { navigation_error.value = '' })
 .profile-intro { display: flex; flex-direction: column; align-items: center; gap: 19.084rpx; }
 .profile-avatar {
   position: relative;
-  width: 229.008rpx;
-  height: 229.008rpx;
+  width: 180rpx;
+  height: 180rpx;
   border-radius: 114.504rpx;
   overflow: hidden;
   border: 3px solid var(--cimoa-surface-card);
@@ -142,12 +162,13 @@ onHide(() => { navigation_error.value = '' })
   max-width: 100%;
 }
 .profile-name {
-  font-size: 51.527rpx;
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  font-size: 40rpx;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   min-width: 0;
   overflow-wrap: anywhere;
   text-align: center;
+  line-height: 1.2;
 }
 .profile-verified { width: 38.168rpx; height: 38.168rpx; flex: none; }
 .profile-tags {
@@ -171,7 +192,7 @@ onHide(() => { navigation_error.value = '' })
   box-shadow: var(--cimoa-shadow-profile-tag);
 }
 .profile-tag-icon { width: 24.809rpx; height: 24.809rpx; flex: none; }
-.profile-tag text { font-size: 24.809rpx; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; min-width: 0; }
+.profile-tag text { font-size: 24rpx; font-weight: 400; line-height: 1.3; overflow-wrap: anywhere; min-width: 0; }
 .profile-edit {
   min-height: 91.603rpx;
   padding: 0 49.618rpx;
@@ -187,25 +208,26 @@ onHide(() => { navigation_error.value = '' })
 }
 .profile-edit-icon { width: 34.351rpx; height: 34.351rpx; color: var(--cimoa-text-link); }
 .profile-edit text {
-  font-size: 32.443rpx;
-  font-weight: 700;
+  font-size: 34rpx;
+  font-weight: 600;
   background: var(--cimoa-gradient-primary);
   background-clip: text;
   -webkit-background-clip: text;
   color: var(--cimoa-surface-transparent);
 }
-.profile-card { margin-top: 30.534rpx; padding: 34.351rpx; background: var(--cimoa-surface-card); border-radius: 45.802rpx; box-shadow: var(--cimoa-shadow-card); }
+.profile-card { margin-top: 30.534rpx; padding: 32rpx; background: var(--cimoa-surface-card); border-radius: 32rpx; box-shadow: var(--cimoa-shadow-card); }
 .profile-about { margin-top: 41.985rpx; }
-.profile-section-title { display: block; font-size: 41.985rpx; font-weight: 800; letter-spacing: -0.02em; }
+.profile-section-title { display: block; font-size: 40rpx; font-weight: 700; letter-spacing: -0.01em; line-height: 1.2; }
+/* 仅在个人页覆盖已保存的字体选择，保证简介使用系统字体。 */;
 .profile-bio {
   display: block;
-  font-family: 'Caveat', cursive;
-  font-size: 51.527rpx;
-  font-weight: 600;
-  line-height: 1.25;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif !important;
+  font-size: 34rpx;
+  font-weight: 400;
+  line-height: 1.5;
   color: var(--cimoa-text-profile-bio);
   margin-top: 15.267rpx;
-  text-align: center;
+  text-align: left;
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
@@ -221,14 +243,21 @@ onHide(() => { navigation_error.value = '' })
   justify-content: center;
   font-size: 45.802rpx;
 }
-.interest-label { font-size: 27.672rpx; font-weight: 600; text-align: center; overflow-wrap: normal; max-width: 100%; }
+.interest-label {
+  font-size: 24rpx;
+  font-weight: 400;
+  text-align: center;
+  overflow-wrap: normal;
+  max-width: 100%;
+  line-height: 1.3;
+}
 .profile-link { display: flex; align-items: center; gap: 26.718rpx; padding: 30.534rpx 34.351rpx; cursor: pointer; }
 .profile-coin { width: 76.336rpx; height: 76.336rpx; flex: none; }
 .profile-balance {
   flex: 1;
   min-width: 0;
   font-size: 36.26rpx;
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: -0.02em;
   overflow-wrap: anywhere;
 }
@@ -245,7 +274,7 @@ onHide(() => { navigation_error.value = '' })
   flex: none;
 }
 .profile-preview-icon > view { width: 36.26rpx; height: 36.26rpx; }
-.profile-preview-label { flex: 1; min-width: 0; font-size: 32.443rpx; font-weight: 700; overflow-wrap: anywhere; }
+.profile-preview-label { flex: 1; min-width: 0; font-size: 34rpx; font-weight: 600; overflow-wrap: anywhere; }
 .profile-bottom-space { flex: none; height: 76.336rpx; }
 .profile-state {
   display: flex;

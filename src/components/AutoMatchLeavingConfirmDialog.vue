@@ -10,10 +10,10 @@ const action=(name,event,row)=>{if(!busy.value)emit('action',({getCoins2:'getCoi
 <style scoped>
 .match-source-sheet { --event-dialog-bottom: 0px; line-height: normal; -webkit-font-smoothing: antialiased; }
 .match-source-sheet :deep(.event-dialog-panel) { padding-bottom: calc(64.885rpx + var(--app-safe-bottom)); }
-.am-4362-1 { font-size: 47.709rpx; font-weight: 800; letter-spacing: -0.03em; }
+.am-4362-1 { font-size: 47.709rpx; font-weight: 600; letter-spacing: -0.01em; }
 .am-4363-2 { font-size: 30.534rpx; color: var(--cimoa-text-secondary); margin-top: 15.268rpx; text-wrap: pretty; }
 .am-4364-3 {
-  height: 114.504rpx;
+  height: 100rpx;
   border-radius: 57.252rpx;
   background: var(--cimoa-gradient-primary);
   display: flex;
@@ -23,7 +23,7 @@ const action=(name,event,row)=>{if(!busy.value)emit('action',({getCoins2:'getCoi
   margin-top: 38.168rpx;
   box-shadow: var(--cimoa-shadow-connection-action);
 }
-.am-4364-4 { font-size: 36.259rpx; font-weight: 700; color: var(--cimoa-text-inverse); }
+.am-4364-4 { font-size: 34rpx; font-weight: 600; color: var(--cimoa-text-inverse); }
 .am-4365-5 {
   height: 106.871rpx;
   border-radius: 53.436rpx;
@@ -33,5 +33,5 @@ const action=(name,event,row)=>{if(!busy.value)emit('action',({getCoins2:'getCoi
   cursor: pointer;
   margin-top: 19.084rpx;
 }
-.am-4365-6 { font-size: 34.351rpx; font-weight: 600; color: var(--cimoa-text-connection-audio); }
+.am-4365-6 { font-size: 34rpx; font-weight: 600; color: var(--cimoa-text-connection-audio); }
 </style>

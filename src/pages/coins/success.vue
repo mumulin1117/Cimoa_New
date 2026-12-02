@@ -73,25 +73,102 @@ onHide(() => { navigating.value = false; error.value = '' })
 
 <style scoped>
 .success-header { position: relative; display: flex; align-items: center; height: 91.603rpx; margin: 7.634rpx 38.168rpx 22.901rpx; }
-.success-back { display: flex; align-items: center; justify-content: center; width: 87.786rpx; height: 87.786rpx; padding: 22.901rpx; border-radius: 43.893rpx; background: var(--cimoa-surface-card); box-shadow: var(--cimoa-shadow-header); cursor: pointer; }
-.success-header > text { position: absolute; inset: 0 110.687rpx; display: flex; align-items: center; justify-content: center; font-size: 40.076rpx; font-weight: 700; letter-spacing: -0.025em; pointer-events: none; }
-.success-error { display: block; margin: -7.634rpx 38.168rpx 19.084rpx; color: var(--cimoa-status-danger); font-size: 26.718rpx; line-height: 1.4; overflow-wrap: anywhere; }
-.success-content { display: flex; min-height: 100%; padding: 83.969rpx 49.618rpx 76.336rpx; flex-direction: column; align-items: center; text-align: center; }
-.success-access { display: flex; width: 100%; gap: 22.901rpx; padding: 34.351rpx; border-radius: 45.802rpx; color: var(--cimoa-text-title); background: var(--cimoa-surface-card); box-shadow: var(--cimoa-shadow-card); text-align: left; }
+.success-back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 87.786rpx;
+  height: 87.786rpx;
+  padding: 22.901rpx;
+  border-radius: 43.893rpx;
+  background: var(--cimoa-surface-card);
+  box-shadow: var(--cimoa-shadow-header);
+  cursor: pointer;
+}
+.success-header > text {
+  position: absolute;
+  inset: 0 110.687rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 56rpx;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  pointer-events: none;
+  line-height: 1.15;
+}
+.success-error {
+  display: block;
+  margin: -7.634rpx 38.168rpx 19.084rpx;
+  color: var(--cimoa-status-danger);
+  font-size: 26.718rpx;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.success-content {
+  display: flex;
+  min-height: 100%;
+  padding: 83.969rpx 49.618rpx 76.336rpx;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.success-access {
+  display: flex;
+  width: 100%;
+  gap: 22.901rpx;
+  padding: 34.351rpx;
+  border-radius: 32rpx;
+  color: var(--cimoa-text-title);
+  background: var(--cimoa-surface-card);
+  box-shadow: var(--cimoa-shadow-card);
+  text-align: left;
+}
 .success-access > .source-icon { width: 53.435rpx; height: 53.435rpx; flex: none; color: var(--cimoa-status-danger); }
 .success-access > view { display: flex; min-width: 0; flex: 1; flex-direction: column; }
-.success-access > view > text:first-child { font-size: 32.443rpx; font-weight: 800; }
+.success-access > view > text:first-child { font-size: 32.443rpx; font-weight: 600; }
 .success-access > view > text:nth-child(2) { margin-top: 11.45rpx; color: var(--cimoa-status-danger); font-size: 28.626rpx; line-height: 1.45; }
 .success-access > view > text:last-child { margin-top: 15.267rpx; color: var(--cimoa-text-secondary); font-size: 24.809rpx; line-height: 1.45; }
-.success-icon { display: flex; align-items: center; justify-content: center; width: 175.572rpx; height: 175.572rpx; padding: 49.618rpx; border-radius: 87.786rpx; color: var(--cimoa-text-inverse); background: var(--cimoa-gradient-primary); box-shadow: var(--cimoa-shadow-verification-success); }
-.success-title { margin-top: 45.802rpx; font-size: 49.618rpx; line-height: 1.15; font-weight: 900; letter-spacing: -0.025em; }
+.success-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 175.572rpx;
+  height: 175.572rpx;
+  padding: 49.618rpx;
+  border-radius: 87.786rpx;
+  color: var(--cimoa-text-inverse);
+  background: var(--cimoa-gradient-primary);
+  box-shadow: var(--cimoa-shadow-verification-success);
+}
+.success-title { margin-top: 45.802rpx; font-size: 56rpx; line-height: 1.15; font-weight: 800; letter-spacing: -0.01em; }
 .success-copy { margin-top: 22.901rpx; max-width: 572.519rpx; color: var(--cimoa-text-secondary); font-size: 30.534rpx; line-height: 1.5; }
-.success-balance { display: flex; width: 100%; margin-top: 45.802rpx; padding: 30.534rpx 38.168rpx; align-items: center; justify-content: space-between; border-radius: 38.168rpx; color: var(--cimoa-text-inverse); background: var(--cimoa-gradient-coin-hero); box-shadow: var(--cimoa-shadow-card); }
+.success-balance {
+  display: flex;
+  width: 100%;
+  margin-top: 45.802rpx;
+  padding: 30.534rpx 38.168rpx;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 38.168rpx;
+  color: var(--cimoa-text-inverse);
+  background: var(--cimoa-gradient-coin-hero);
+  box-shadow: var(--cimoa-shadow-card);
+}
 .success-balance > text:first-child { font-size: 28.626rpx; font-weight: 600; }
-.success-balance > text:last-child { font-size: 45.802rpx; font-weight: 900; }
+.success-balance > text:last-child { font-size: 45.802rpx; font-weight: 600; }
 .success-footer { display: flex; flex: none; padding: 19.084rpx 38.168rpx 30.534rpx; flex-direction: column; gap: 15.267rpx; }
-.success-primary, .success-secondary, .success-store { display: flex; align-items: center; justify-content: center; width: 100%; border-radius: 53.435rpx; font-size: 34.351rpx; font-weight: 700; cursor: pointer; }
-.success-primary { height: 106.87rpx; color: var(--cimoa-text-inverse); background: var(--cimoa-gradient-primary); box-shadow: var(--cimoa-shadow-auth-action); }
+.success-primary, .success-secondary, .success-store {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  border-radius: 53.435rpx;
+  font-size: 34rpx;
+  font-weight: 600;
+  cursor: pointer;
+}
+.success-primary { height: 100rpx; color: var(--cimoa-text-inverse); background: var(--cimoa-gradient-primary); box-shadow: var(--cimoa-shadow-auth-action); }
 .success-secondary { height: 106.87rpx; background: var(--cimoa-surface-card); box-shadow: var(--cimoa-shadow-card); }
 .success-store { height: 76.336rpx; color: var(--cimoa-text-secondary); font-weight: 600; }
 </style>

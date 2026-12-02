@@ -26,8 +26,8 @@ const store = use_app_store(), event = computed(() => store.event_by_id(props.ev
   gap: 15.267rpx;
   min-height: 99.237rpx;
   border-bottom: 1px solid var(--cimoa-surface-event-divider);
-  font-size: 32.443rpx;
+  font-size: 34rpx;
 }
 .event-confirm-row text:first-child { color: var(--cimoa-text-secondary); flex: none; }
-.event-confirm-row text:last-child { font-weight: 700; text-align: right; overflow-wrap: anywhere; min-width: 0; }
+.event-confirm-row text:last-child { font-weight: 600; text-align: right; overflow-wrap: anywhere; min-width: 0; }
 </style>

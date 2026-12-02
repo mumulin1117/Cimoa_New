@@ -141,6 +141,8 @@ onUnmounted(() => { page_visible = false; dispose(); unbind_seek?.(); if (props.
   </view>
 </template>
 <style scoped>
+.request-audio-error [role='button'] { min-width: var(--app-touch-target); min-height: var(--app-touch-target); display: inline-flex; align-items: center; }
+.request-audio-play svg { transition: opacity 200ms ease; }
 .audio-skeleton { display: flex; align-items: center; gap: 6rpx; height: 48rpx; }
 .audio-skeleton > view { width: 8rpx; height: 36rpx; border-radius: 4rpx; background: var(--cimoa-surface-skeleton); }
 .listen-saving { width: 24rpx; height: 24rpx; }

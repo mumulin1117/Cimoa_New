@@ -89,8 +89,24 @@ const confirm_unblock = async () => {
 <style scoped>
 .blocked-stack { margin-top: 0; gap: 22.901rpx; }
 .blocked-organizers-title { margin: 38.168rpx 0 19.084rpx; }
-.blocked-card { display: flex; align-items: center; gap: 22.901rpx; min-height: 152.672rpx; padding: 26.718rpx; border-radius: 45.802rpx; background: var(--cimoa-surface-card); box-shadow: var(--cimoa-shadow-card); }
-.blocked-avatar { position: relative; flex: none; width: 99.237rpx; height: 99.237rpx; border-radius: 49.618rpx; overflow: hidden; }
+.blocked-card {
+  display: flex;
+  align-items: center;
+  gap: 22.901rpx;
+  min-height: 152.672rpx;
+  padding: 26.718rpx;
+  border-radius: 32rpx;
+  background: var(--cimoa-surface-card);
+  box-shadow: var(--cimoa-shadow-card);
+}
+.blocked-avatar {
+  position: relative;
+  flex: none;
+  width: 99.237rpx;
+  height: 99.237rpx;
+  border-radius: 49.618rpx;
+  overflow: hidden;
+}
 .blocked-organizer-icon {
   display: flex;
   align-items: center;
@@ -101,7 +117,18 @@ const confirm_unblock = async () => {
 }
 .blocked-copy { flex: 1; min-width: 0; }
 .blocked-name, .blocked-university { display: block; overflow-wrap: anywhere; }
-.blocked-name { font-size: 34.351rpx; font-weight: 800; letter-spacing: -0.02em; }
+.blocked-name { font-size: 34.351rpx; font-weight: 600; letter-spacing: -0.01em; }
 .blocked-university { margin-top: 3.817rpx; color: var(--cimoa-text-secondary); font-size: 27.672rpx; }
-.blocked-action { flex: none; min-height: 76.336rpx; display: flex; align-items: center; padding: 0 30.534rpx; border-radius: 38.168rpx; background: var(--cimoa-surface-profile-icon); font-size: 28.626rpx; font-weight: 700; cursor: pointer; }
+.blocked-action {
+  flex: none;
+  min-height: 76.336rpx;
+  display: flex;
+  align-items: center;
+  padding: 0 30.534rpx;
+  border-radius: 38.168rpx;
+  background: var(--cimoa-surface-profile-icon);
+  font-size: 28.626rpx;
+  font-weight: 600;
+  cursor: pointer;
+}
 </style>

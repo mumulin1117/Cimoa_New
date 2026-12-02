@@ -130,7 +130,17 @@ const retry_photo = () => { photo_loaded.value = false; photo_failed.value = fal
 .welcome-page--hidden .welcome-energy-dot,
 .welcome-page--hidden .welcome-create { animation-play-state: paused; }
 .welcome-photo-region { position: relative; isolation: isolate; margin: 0 7.634rpx; height: 100%; }
-.welcome-photo-region::after { content: ''; position: absolute; z-index: 1; right: -38.168rpx; bottom: -11.45rpx; left: -38.168rpx; height: 244.275rpx; background: var(--cimoa-gradient-welcome-photo-aura); pointer-events: none; }
+.welcome-photo-region::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  right: -38.168rpx;
+  bottom: -11.45rpx;
+  left: -38.168rpx;
+  height: 244.275rpx;
+  background: var(--cimoa-gradient-welcome-photo-aura);
+  pointer-events: none;
+}
 .welcome-photo {
   position: relative;
   z-index: 0;
@@ -149,16 +159,46 @@ const retry_photo = () => { photo_loaded.value = false; photo_failed.value = fal
 .welcome-energy { position: absolute; z-index: 2; inset: 0; overflow: hidden; pointer-events: none; }
 .welcome-energy-dot { position: absolute; border-radius: 50%; animation: welcome-energy-float 4.8s ease-in-out infinite; }
 .welcome-energy-dot--cyan { top: 78%; left: 12%; width: 17.176rpx; height: 17.176rpx; background: var(--cimoa-brand-cyan); }
-.welcome-energy-dot--purple { top: 71%; right: 20%; width: 11.45rpx; height: 11.45rpx; background: var(--cimoa-brand-purple); animation-delay: -1.6s; }
-.welcome-energy-dot--pink { top: 82%; right: 9%; width: 7.634rpx; height: 7.634rpx; background: var(--cimoa-brand-pink); animation-delay: -3.1s; }
-.welcome-campus-halo { position: absolute; inset: 0; pointer-events: none; opacity: 0; transform-origin: 50% 72%; animation: campus-unfold var(--welcome-reveal-duration) ease-out both; }
+.welcome-energy-dot--purple {
+  top: 71%;
+  right: 20%;
+  width: 11.45rpx;
+  height: 11.45rpx;
+  background: var(--cimoa-brand-purple);
+  animation-delay: -1.6s;
+}
+.welcome-energy-dot--pink {
+  top: 82%;
+  right: 9%;
+  width: 7.634rpx;
+  height: 7.634rpx;
+  background: var(--cimoa-brand-pink);
+  animation-delay: -3.1s;
+}
+.welcome-campus-halo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transform-origin: 50% 72%;
+  animation: campus-unfold var(--welcome-reveal-duration) ease-out both;
+}
 .welcome-campus-halo svg { width: 100%; height: 100%; filter: blur(15.267rpx); }
 .campus-arc-cyan { stop-color: var(--cimoa-brand-cyan); }
 .campus-arc-purple { stop-color: var(--cimoa-brand-arc-mid); }
 .campus-arc-pink { stop-color: var(--cimoa-brand-pink); }
-@keyframes campus-unfold { from { opacity: .25; transform: scale(.78); } to { opacity: 0; transform: scale(1.24); } }
-@keyframes welcome-content-rise { from { opacity: 0; transform: translateY(26.718rpx); } to { opacity: 1; transform: none; } }
-@keyframes welcome-content-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes campus-unfold {
+  from { opacity: .25; transform: scale(.78); }
+  to { opacity: 0; transform: scale(1.24); }
+}
+@keyframes welcome-content-rise {
+  from { opacity: 0; transform: translateY(26.718rpx); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes welcome-content-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
 @media (prefers-reduced-motion: reduce) {
   .welcome-campus-halo { display: none; animation: none; }
   .welcome-page[data-startup-phase='waiting'] .welcome-copy,
@@ -177,7 +217,8 @@ const retry_photo = () => { photo_loaded.value = false; photo_failed.value = fal
   justify-content: center;
   gap: 22.901rpx;
   color: var(--cimoa-text-secondary);
-  font-size: 28.626rpx;
+  font-size: 24rpx;
+  line-height: 1.3;
 }
 .welcome-photo-status [role=button] { color: var(--cimoa-text-link); }
 .welcome-photo-loading-mark { flex: none; width: 61.069rpx; height: 61.069rpx; }
@@ -190,8 +231,8 @@ const retry_photo = () => { photo_loaded.value = false; photo_failed.value = fal
   text-align: center;
 }
 .welcome-brand {
-  font-size: 72.519rpx;
-  font-weight: 500;
+  font-size: 68rpx;
+  font-weight: 400;
   letter-spacing: .08em;
   padding-left: .08em;
   color: var(--cimoa-surface-transparent);
@@ -202,10 +243,10 @@ const retry_photo = () => { photo_loaded.value = false; photo_failed.value = fal
 }
 .welcome-title {
   margin-top: 41.985rpx;
-  font-size: 64.885rpx;
+  font-size: 56rpx;
   font-weight: 800;
-  letter-spacing: -.04em;
-  line-height: 1.05;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
   color: var(--cimoa-text-welcome-title);
 }
 .welcome-description {
@@ -224,19 +265,31 @@ const retry_photo = () => { photo_loaded.value = false; photo_failed.value = fal
   align-items: center;
   justify-content: center;
   gap: 15.267rpx;
-  height: 114.504rpx;
+  height: 100rpx;
   overflow: hidden;
   border-radius: 57.252rpx;
   background: var(--cimoa-gradient-primary);
   background-size: 180% 100%;
   color: var(--cimoa-text-inverse);
   box-shadow: var(--cimoa-shadow-auth-action);
-  font-size: 36.26rpx;
-  font-weight: 700;
+  font-size: 34rpx;
+  font-weight: 600;
   animation: welcome-gradient-drift 5.2s ease-in-out infinite alternate;
   transition: transform var(--auth-press-out, 180ms) ease,box-shadow var(--auth-press-out, 180ms) ease;
 }
-.welcome-create::after { content: ''; position: absolute; z-index: -1; top: -34.351rpx; bottom: -34.351rpx; left: -68.702rpx; width: 45%; background: var(--cimoa-gradient-auth-shine); transform: translateX(-180%) skewX(-12deg); animation: welcome-shine-pass 4.6s ease-in-out infinite; pointer-events: none; }
+.welcome-create::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: -34.351rpx;
+  bottom: -34.351rpx;
+  left: -68.702rpx;
+  width: 45%;
+  background: var(--cimoa-gradient-auth-shine);
+  transform: translateX(-180%) skewX(-12deg);
+  animation: welcome-shine-pass 4.6s ease-in-out infinite;
+  pointer-events: none;
+}
 .welcome-create .source-icon { width: 34.351rpx; height: 34.351rpx; }
 .welcome-create[data-touch-state='pressed'], .welcome-create[data-touch-state='held'] { transform: scale(.975); box-shadow: var(--cimoa-shadow-welcome-action-active); }
 .welcome-create[data-touch-state='pressed'] .source-icon, .welcome-create[data-touch-state='held'] .source-icon { transform: translateX(7.634rpx); }
@@ -250,7 +303,7 @@ const retry_photo = () => { photo_loaded.value = false; photo_failed.value = fal
   background: var(--cimoa-gradient-auth-field-fill) padding-box,var(--cimoa-gradient-welcome-login-border) border-box;
   box-shadow: var(--cimoa-shadow-auth-secondary);
   color: var(--cimoa-text-title);
-  font-size: 34.351rpx;
+  font-size: 34rpx;
   font-weight: 600;
   transition: transform var(--auth-press-out, 180ms) ease,box-shadow var(--auth-press-out, 180ms) ease;
 }
@@ -277,11 +330,26 @@ const retry_photo = () => { photo_loaded.value = false; photo_failed.value = fal
 .welcome-consent-link { color: var(--cimoa-text-title); cursor: pointer; }
 .welcome-link { text-decoration: underline; color: var(--cimoa-text-auth-legal); font-weight: 600; }
 .welcome-error { font-size: 27.672rpx; line-height: 1.4; color: var(--cimoa-status-danger); }
-@keyframes welcome-photo-breathe { from { transform: scale(1); } to { transform: scale(1.018); } }
-@keyframes welcome-energy-float { 0%,100% { opacity: .28; transform: translateY(11.45rpx) scale(.8); } 50% { opacity: .88; transform: translateY(-19.084rpx) scale(1.08); } }
-@keyframes welcome-gradient-drift { from { background-position: 0 50%; } to { background-position: 100% 50%; } }
-@keyframes welcome-shine-pass { 0%,58% { transform: translateX(-180%) skewX(-12deg); } 78%,100% { transform: translateX(420%) skewX(-12deg); } }
-@keyframes welcome-check-pop { from { opacity: 0; transform: scale(.5) rotate(-18deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
+@keyframes welcome-photo-breathe {
+  from { transform: scale(1); }
+  to { transform: scale(1.018); }
+}
+@keyframes welcome-energy-float {
+  0%,100% { opacity: .28; transform: translateY(11.45rpx) scale(.8); }
+  50% { opacity: .88; transform: translateY(-19.084rpx) scale(1.08); }
+}
+@keyframes welcome-gradient-drift {
+  from { background-position: 0 50%; }
+  to { background-position: 100% 50%; }
+}
+@keyframes welcome-shine-pass {
+  0%,58% { transform: translateX(-180%) skewX(-12deg); }
+  78%,100% { transform: translateX(420%) skewX(-12deg); }
+}
+@keyframes welcome-check-pop {
+  from { opacity: 0; transform: scale(.5) rotate(-18deg); }
+  to { opacity: 1; transform: scale(1) rotate(0); }
+}
 @media (prefers-reduced-motion: reduce) {
   .welcome-photo--ready, .welcome-energy-dot, .welcome-create, .welcome-create::after, .welcome-consent-toggle.is-checked .source-icon { animation: none; }
   .welcome-create[data-touch-state], .welcome-login[data-touch-state] { transform: none; }

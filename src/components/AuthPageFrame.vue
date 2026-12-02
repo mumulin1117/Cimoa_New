@@ -45,10 +45,29 @@ defineExpose({
 <style scoped>
 .auth-frame { position: relative; isolation: isolate; }
 .auth-atmosphere { position: absolute; z-index: 0; inset: 0; overflow: hidden; pointer-events: none; }
-.auth-orb { position: absolute; width: 412.214rpx; height: 412.214rpx; border-radius: 50%; opacity: .82; filter: blur(3.817rpx); animation: auth-orb-drift 8s ease-in-out infinite alternate; }
+.auth-orb {
+  position: absolute;
+  width: 412.214rpx;
+  height: 412.214rpx;
+  border-radius: 50%;
+  opacity: .82;
+  filter: blur(3.817rpx);
+  animation: auth-orb-drift 8s ease-in-out infinite alternate;
+}
 .auth-orb--cyan { top: 76.336rpx; right: -213.74rpx; background: var(--cimoa-gradient-auth-ambient-cyan); }
 .auth-orb--pink { top: 496.183rpx; left: -248.092rpx; background: var(--cimoa-gradient-auth-ambient-pink); animation-delay: -3s; animation-direction: alternate-reverse; }
-.auth-energy-line { position: absolute; top: 202.29rpx; right: 53.435rpx; width: 118.321rpx; height: 7.634rpx; border-radius: 7.634rpx; background: var(--cimoa-gradient-auth-heading-mark); opacity: .4; transform: rotate(-18deg); animation: auth-line-breathe 3.6s ease-in-out infinite; }
+.auth-energy-line {
+  position: absolute;
+  top: 202.29rpx;
+  right: 53.435rpx;
+  width: 118.321rpx;
+  height: 7.634rpx;
+  border-radius: 7.634rpx;
+  background: var(--cimoa-gradient-auth-heading-mark);
+  opacity: .4;
+  transform: rotate(-18deg);
+  animation: auth-line-breathe 3.6s ease-in-out infinite;
+}
 .auth-header { position: relative; display: flex; align-items: center; height: 91.603rpx; margin: 7.634rpx 38.168rpx 30.534rpx; }
 .auth-back {
   display: flex;
@@ -69,17 +88,23 @@ defineExpose({
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 40.076rpx;
-  font-weight: 700;
-  letter-spacing: -.025em;
+  font-size: 56rpx;
+  font-weight: 800;
+  letter-spacing: -0.01em;
   line-height: 1.15;
   pointer-events: none;
   text-align: center;
 }
 .auth-content { padding: 0 38.168rpx 38.168rpx; }
 .auth-footer { display: flex; flex-direction: column; gap: 11.45rpx; padding: 0 38.168rpx 57.252rpx; }
-@keyframes auth-orb-drift { from { transform: translate3d(0,0,0) scale(.94); } to { transform: translate3d(-26.718rpx,34.351rpx,0) scale(1.08); } }
-@keyframes auth-line-breathe { 0%,100% { opacity: .24; transform: rotate(-18deg) scaleX(.72); } 50% { opacity: .52; transform: rotate(-18deg) scaleX(1); } }
+@keyframes auth-orb-drift {
+  from { transform: translate3d(0,0,0) scale(.94); }
+  to { transform: translate3d(-26.718rpx,34.351rpx,0) scale(1.08); }
+}
+@keyframes auth-line-breathe {
+  0%,100% { opacity: .24; transform: rotate(-18deg) scaleX(.72); }
+  50% { opacity: .52; transform: rotate(-18deg) scaleX(1); }
+}
 @media (prefers-reduced-motion: reduce) {
   .auth-orb, .auth-energy-line { animation: none; }
 }

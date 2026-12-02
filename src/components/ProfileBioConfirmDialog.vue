@@ -27,13 +27,13 @@ const done = () => emit('done', { bio: text.value, bio_font: font.value })
   bottom: auto;
   top: calc(var(--app-safe-top, 0px) + 183.206rpx);
   max-height: calc(100% - var(--app-safe-top, 0px) - var(--app-safe-bottom, 0px) - 213.74rpx);
-  border-radius: 61.069rpx;
+  border-radius: 32rpx;
   padding: 41.985rpx 38.168rpx;
   transform: translateY(26.718rpx);
 }
 .profile-bio-dialog :deep(.event-dialog--open .event-dialog-panel) { transform: translateY(0); }
 .profile-bio-dialog :deep(.event-dialog-handle) { display: none; }
-.bio-heading { display: flex; align-items: center; justify-content: space-between; font-size: 43.893rpx; font-weight: 800; }
+.bio-heading { display: flex; align-items: center; justify-content: space-between; font-size: 43.893rpx; font-weight: 400; }
 .bio-heading > view {
   width: 76.336rpx;
   height: 76.336rpx;
@@ -59,7 +59,7 @@ const done = () => emit('done', { bio: text.value, bio_font: font.value })
   font-size: 30.534rpx;
   cursor: pointer;
 }
-.bio-text { height: 286.26rpx; width: 100%; text-align: center; font-size: 51.527rpx; line-height: 1.25; }
+.bio-text { height: 286.26rpx; width: 100%; text-align: left; font-size: 34rpx; line-height: 1.5; }
 .bio-font-row { display: flex; gap: 15.267rpx; }
 .bio-font-row > view {
   flex: none;
@@ -70,7 +70,7 @@ const done = () => emit('done', { bio: text.value, bio_font: font.value })
   cursor: pointer;
 }
 .active { background: var(--cimoa-gradient-primary); color: var(--cimoa-text-inverse); }
-.bio-done { margin: 34.351rpx auto 0; width: 362.595rpx; min-height: 103.053rpx; }
+.bio-done { margin: 34.351rpx auto 0; width: 362.595rpx; min-height: 100rpx; }
 .bio-error { display: block; color: var(--cimoa-status-danger); margin-top: 19.084rpx; font-size: 28.626rpx; }
 .bio-voice {
   min-height: 438.931rpx;
@@ -101,14 +101,14 @@ const done = () => emit('done', { bio: text.value, bio_font: font.value })
   cursor: pointer;
 }
 .bio-stop > view { width: 45.802rpx; height: 45.802rpx; border-radius: 11.45rpx; background: var(--cimoa-status-danger); }
-.bio-record-time { font-size: 41.985rpx; font-weight: 800; font-variant-numeric: tabular-nums; }
+.bio-record-time { font-size: 24rpx; font-weight: 400; font-variant-numeric: tabular-nums; line-height: 1.3; }
 .bio-audio-actions { display: flex; gap: 19.084rpx; }
 .bio-audio-actions > view {
   padding: 19.084rpx 30.534rpx;
   border: 1px solid var(--cimoa-surface-border);
   border-radius: 41.985rpx;
   font-size: 29.58rpx;
-  font-weight: 700;
+  font-weight: 400;
   cursor: pointer;
 }
 .bio-audio-actions > view:last-child { color: var(--cimoa-status-danger); }

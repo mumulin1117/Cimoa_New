@@ -55,12 +55,21 @@ function profile() {
   </view>
 </template>
 <style scoped>
+.reply[data-touch-state='pressed'], .reply[data-touch-state='held'], .profile[data-touch-state='pressed'], .next[data-touch-state='pressed'] { opacity: 0.8; transform: none; transition: opacity 100ms ease; }
+.compact :deep(.request-audio-play) { padding: 8rpx; background-clip: content-box; }
 .voice-card { padding: 32rpx; border-radius: 32rpx; background: var(--cimoa-surface-card); box-shadow: var(--cimoa-shadow-card); }
 .person { display: flex; align-items: center; gap: 24rpx; }
 .avatar { width: 112rpx; height: 112rpx; border-radius: 50%; overflow: hidden; flex: none; }
 .identity { min-width: 0; }
 .name { display: block; font-size: 40rpx; font-weight: 700; line-height: 1.2; }
-.meta { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 28rpx; color: var(--cimoa-text-secondary); }
+.meta {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 28rpx;
+  color: var(--cimoa-text-secondary);
+}
 .question { display: block; margin: 24rpx 0 16rpx; font-size: 36rpx; font-weight: 700; line-height: 1.2; }
 .album { margin: 24rpx -32rpx 0; }
 .song { display: block; margin-top: 16rpx; font-size: 28rpx; color: var(--cimoa-text-secondary); }
@@ -78,15 +87,35 @@ function profile() {
 .reply[aria-disabled='true'] { background: var(--cimoa-surface-tinted); color: var(--cimoa-text-secondary); }
 .profile { margin-top: 24rpx; text-align: center; color: var(--cimoa-text-link); }
 .next { margin-top: 16rpx; text-align: right; color: var(--cimoa-text-secondary); }
-.compact { display: flex; align-items: center; gap: 16rpx; height: 112rpx; padding: 0; border-radius: 0; border-bottom: 1px solid var(--cimoa-surface-border); box-shadow: none; }
+.compact {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  height: 112rpx;
+  padding: 0;
+  border-radius: 0;
+  border-bottom: 1px solid var(--cimoa-surface-border);
+  box-shadow: none;
+}
 .compact .person { flex: 1; min-width: 0; }
 .compact .avatar { width: 88rpx; height: 88rpx; }
 .compact .name { font-size: 34rpx; font-weight: 600; }
-.compact .reply { margin: 0; min-width: 88rpx; height: 88rpx; background: none; color: var(--cimoa-text-link); font-size: 28rpx; }
+.compact .reply {
+  margin: 0;
+  min-width: 88rpx;
+  height: 88rpx;
+  background: none;
+  color: var(--cimoa-text-link);
+  font-size: 28rpx;
+}
 .compact :deep(.request-audio-wave) { display: none; }
 .compact :deep(.request-audio-row) { margin: 0; }
 .cue { outline: 3rpx solid var(--cimoa-text-link); }
 .cue :deep(.request-audio-play) { animation: play-cue 1s ease-in-out 3; }
-@keyframes play-cue { 50% { opacity: 0.55; } }
-@media (prefers-reduced-motion: reduce) { .cue :deep(.request-audio-play) { animation: none; } }
+@keyframes play-cue {
+  50% { opacity: 0.55; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cue :deep(.request-audio-play) { animation: none; }
+}
 </style>

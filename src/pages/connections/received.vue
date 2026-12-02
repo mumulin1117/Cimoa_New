@@ -92,9 +92,9 @@ onHide(() => { decision.value = ''; sheet.value = ''; navigating.value = false; 
 @import './connections.css';
 .received-name {
   overflow: hidden;
-  font-size: 43.893rpx;
+  font-size: 40rpx;
   font-weight: 700;
-  letter-spacing: -.02em;
+  letter-spacing: -0.01em;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -135,20 +135,20 @@ onHide(() => { decision.value = ''; sheet.value = ''; navigating.value = false; 
   position: relative;
   z-index: 1;
   padding: 30.534rpx 34.351rpx;
-  border-radius: 45.802rpx;
+  border-radius: 32rpx;
   background: var(--cimoa-surface-card);
   box-shadow: var(--cimoa-shadow-connection-answer);
 }
 .received-answer-scroll { max-height: 30vh; }
-.received-question { display: block; font-size: 31.489rpx; font-weight: 700; letter-spacing: -.015em; overflow-wrap: anywhere; }
+.received-question { display: block; font-size: 31.489rpx; font-weight: 400; letter-spacing: -.015em; overflow-wrap: anywhere; }
 .received-actions { position: relative; z-index: 1; display: flex; gap: 22.901rpx; }
 .received-actions > view {
   flex: 1;
   min-width: 0;
   min-height: 110.687rpx;
   border-radius: 55.344rpx;
-  font-size: 34.351rpx;
-  font-weight: 700;
+  font-size: 34rpx;
+  font-weight: 600;
 }
 .received-error { position: relative; z-index: 1; color: var(--cimoa-status-danger); font-size: 27.672rpx; line-height: 1.4; }
 .received-decline {
@@ -157,7 +157,7 @@ onHide(() => { decision.value = ''; sheet.value = ''; navigating.value = false; 
   min-height: 106.87rpx;
   padding: 0 30.534rpx;
   color: var(--cimoa-text-settings-danger);
-  font-size: 32.443rpx;
+  font-size: 34rpx;
   font-weight: 600;
   cursor: pointer;
 }

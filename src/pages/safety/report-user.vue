@@ -91,14 +91,43 @@ const submit = async () => {
 <style scoped>
 .report-intro { display: block; color: var(--cimoa-text-secondary); font-size: 30.534rpx; line-height: 1.45; }
 .report-reasons { display: flex; flex-direction: column; gap: 19.084rpx; margin-top: 30.534rpx; }
-.report-reason { display: flex; align-items: center; gap: 26.718rpx; min-height: 118.321rpx; padding: 0 34.351rpx; border: 2px solid var(--cimoa-surface-onboarding-border); border-radius: 38.168rpx; background: var(--cimoa-surface-card); box-shadow: var(--cimoa-shadow-card); cursor: pointer; }
+.report-reason {
+  display: flex;
+  align-items: center;
+  gap: 26.718rpx;
+  min-height: 118.321rpx;
+  padding: 0 34.351rpx;
+  border: 2px solid var(--cimoa-surface-onboarding-border);
+  border-radius: 38.168rpx;
+  background: var(--cimoa-surface-card);
+  box-shadow: var(--cimoa-shadow-card);
+  cursor: pointer;
+}
 .report-reason.selected { border-color: var(--cimoa-button-primary); background: var(--cimoa-surface-verification-pill); }
-.report-dot { flex: none; width: 41.985rpx; height: 41.985rpx; border: 7.634rpx solid var(--cimoa-surface-onboarding-dashed); border-radius: 20.992rpx; background: var(--cimoa-surface-card); }
+.report-dot {
+  flex: none;
+  width: 41.985rpx;
+  height: 41.985rpx;
+  border: 7.634rpx solid var(--cimoa-surface-onboarding-dashed);
+  border-radius: 20.992rpx;
+  background: var(--cimoa-surface-card);
+}
 .report-reason.selected .report-dot { border-color: var(--cimoa-button-primary); background: var(--cimoa-button-primary); }
 .report-reason text { font-size: 32.443rpx; font-weight: 600; }
-.report-description { display: block; width: 100%; min-height: 213.74rpx; padding: 30.534rpx 34.351rpx; border-radius: 38.168rpx; background: var(--cimoa-surface-card); box-shadow: var(--cimoa-shadow-auth-input); color: var(--cimoa-text-title); font-size: 30.534rpx; line-height: 1.45; }
+.report-description {
+  display: block;
+  width: 100%;
+  min-height: 213.74rpx;
+  padding: 30.534rpx 34.351rpx;
+  border-radius: 38.168rpx;
+  background: var(--cimoa-surface-card);
+  box-shadow: var(--cimoa-shadow-auth-input);
+  color: var(--cimoa-text-title);
+  font-size: 30.534rpx;
+  line-height: 1.45;
+}
 .report-block-row { margin-top: 30.534rpx; }
 .report-block-copy { flex: 1; min-width: 0; }
-.report-block-copy text { display: block; font-size: 30.534rpx; font-weight: 700; }
+.report-block-copy text { display: block; font-size: 30.534rpx; font-weight: 400; }
 .report-block-copy text + text { margin-top: 7.634rpx; color: var(--cimoa-text-secondary); font-size: 25.763rpx; font-weight: 400; line-height: 1.4; }
 </style>

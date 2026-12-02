@@ -45,17 +45,11 @@ onUnmounted(() => { motion_query?.removeEventListener('change', motion_changed);
   </view>
 </template>
 <style scoped>
-.brand-refresh {
-  height: 122.137rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--cimoa-text-secondary);
-}
+.brand-refresh { height: 122.137rpx; display: flex; align-items: center; justify-content: center; color: var(--cimoa-text-secondary); }
 .refresh-composition { display: flex; align-items: center; justify-content: center; gap: 11.45rpx; max-width: 100%; }
 .refresh-orbit { flex: none; width: 137.405rpx; height: 83.969rpx; }
 .refresh-orbit svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.refresh-copy { font-size: 24.809rpx; font-weight: 500; line-height: 1.4; letter-spacing: -.01em; }
+.refresh-copy { font-size: 24.809rpx; font-weight: 400; line-height: 1.4; letter-spacing: -.01em; }
 .orbit-cyan { stop-color: var(--cimoa-brand-cyan); }
 .orbit-blue { stop-color: var(--cimoa-brand-blue); }
 .orbit-purple { stop-color: var(--cimoa-brand-purple); }
@@ -68,8 +62,19 @@ onUnmounted(() => { motion_query?.removeEventListener('change', motion_changed);
 .refresh-orbit-trail { animation: refresh-flow var(--refresh-orbit-motion) linear infinite; }
 .refresh-orbit-flow { animation: refresh-reveal var(--refresh-fade-motion) ease both; }
 .brand-refresh--ready .refresh-orbit-rest { transform-box: fill-box; transform-origin: center; animation: refresh-meet var(--refresh-settle-motion) cubic-bezier(.2,.8,.25,1) both; }
-@keyframes refresh-flow { to { stroke-dashoffset: -100; } }
-@keyframes refresh-reveal { from { opacity: 0; } to { opacity: 1; } }
-@keyframes refresh-meet { 0% { transform: scale(1); } 45% { transform: scale(1.12); } 100% { transform: scale(1); } }
-@media (prefers-reduced-motion: reduce) { .brand-refresh--ready .refresh-orbit-rest, .refresh-orbit-flow, .refresh-orbit-trail { animation: none; } }
+@keyframes refresh-flow {
+  to { stroke-dashoffset: -100; }
+}
+@keyframes refresh-reveal {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes refresh-meet {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand-refresh--ready .refresh-orbit-rest, .refresh-orbit-flow, .refresh-orbit-trail { animation: none; }
+}
 </style>

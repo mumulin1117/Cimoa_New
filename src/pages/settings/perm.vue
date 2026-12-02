@@ -74,7 +74,7 @@ const open_settings = async () => {
 .permission-row > text { font-size: 32.443rpx; }
 .settings-page-note { font-size: 28.626rpx; margin-top: 26.718rpx; color: var(--cimoa-text-auth-placeholder); }
 .permission-pill { flex: none; padding: 11.45rpx 22.901rpx; border-radius: 26.718rpx; background: var(--cimoa-surface-profile-icon); }
-.permission-pill text { font-size: 25.763rpx; font-weight: 700; color: var(--cimoa-text-secondary); }
+.permission-pill text { font-size: 24rpx; font-weight: 400; color: var(--cimoa-text-secondary); line-height: 1.3; }
 .permission-pill--granted { background: var(--cimoa-status-connected-bg); }
 .permission-pill--granted text { color: var(--cimoa-status-connected-ink); }
 .permission-pill--denied { background: var(--cimoa-surface-auth-error); }

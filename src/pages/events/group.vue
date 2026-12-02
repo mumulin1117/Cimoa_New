@@ -110,7 +110,7 @@ const report_group = () => { if (!group_error.value && !locked.value && !busy.va
 .event-group-tail { height: 1.908rpx; }
 .event-group-header { padding: 0 30.534rpx; }
 .event-group-header .event-page-round .event-page-icon { width: 38.168rpx; height: 38.168rpx; }
-.event-group-heading { font-weight: 800; letter-spacing: -0.02em; }
+.event-group-heading { font-weight: 800; letter-spacing: -0.01em; line-height: 1.15; }
 .event-group-heading > text:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .event-group-heading > text + text { margin-top: 0; letter-spacing: normal; }
 .event-group-header .event-page-round { box-shadow: var(--cimoa-shadow-event-group-menu); }
@@ -127,14 +127,14 @@ const report_group = () => { if (!group_error.value && !locked.value && !busy.va
 }
 .event-group-organizer-icon { width: 45.802rpx; height: 45.802rpx; }
 .event-group-notice-copy { flex: 1; min-width: 0; }
-.event-group-notice .event-person-name { font-size: 32.443rpx; font-weight: 800; letter-spacing: -0.02em; }
+.event-group-notice .event-person-name { font-size: 32.443rpx; font-weight: 400; letter-spacing: -0.01em; }
 .event-group-notice-copy > text + text { display: block; margin-top: 3.817rpx; font-size: 29.58rpx; color: var(--cimoa-text-secondary); }
 .event-message-main { display: flex; flex-direction: column; align-items: flex-start; gap: 9.542rpx; }
 .event-message-bubble { max-width: 100%; white-space: normal; text-wrap: pretty; }
 .event-message--mine .event-message-main { align-items: flex-end; }
 .event-message-meta { padding: 0; align-items: center; color: var(--cimoa-text-secondary); }
-.event-message-meta .event-message-name { color: var(--cimoa-text-secondary); font-size: 24.809rpx; font-weight: 700; }
-.event-message-meta .event-message-time { color: var(--cimoa-text-auth-placeholder); font-size: 23.855rpx; font-weight: 400; }
+.event-message-meta .event-message-name { color: var(--cimoa-text-secondary); font-size: 24.809rpx; font-weight: 600; }
+.event-message-meta .event-message-time { color: var(--cimoa-text-auth-placeholder); font-size: 24rpx; font-weight: 400; line-height: 1.3; }
 .event-group-composer { min-height: 225.191rpx; padding: 22.901rpx 30.534rpx 53.435rpx; gap: 19.084rpx; }
 .event-group-composer .event-group-control { width: 83.969rpx; }
 .event-group-composer svg { width: 100%; height: 100%; display: block; }

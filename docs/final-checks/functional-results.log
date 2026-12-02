@@ -1,0 +1,6 @@
+PASS seek does not produce a listening receipt
+PASS genuine listening reveals and survives reload
+PASS Say hi enters the same person and question recording flow
+PASS Home selects Chloe in Discover
+PASS Photos keeps the same person and the 860rpx album
+PAGE_ERRORS []

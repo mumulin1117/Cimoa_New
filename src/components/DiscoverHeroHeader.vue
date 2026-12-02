@@ -17,7 +17,15 @@ defineEmits(['profile', 'preferences', 'photos'])
 
 <style scoped>
 .discover-title-row { display: flex; align-items: center; justify-content: space-between; margin: 16rpx 32rpx 8rpx; }
-.photos-link { display: grid; place-items: center; min-width: 88rpx; min-height: 88rpx; font-size: 28rpx; font-weight: 500; color: var(--cimoa-text-secondary); }
+.photos-link {
+  display: grid;
+  place-items: center;
+  min-width: 88rpx;
+  min-height: 88rpx;
+  font-size: 28rpx;
+  font-weight: 500;
+  color: var(--cimoa-text-secondary);
+}
 .discover-title {
   display: block;
   margin: 0;
@@ -34,8 +42,8 @@ defineEmits(['profile', 'preferences', 'photos'])
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 103.053rpx;
-  height: 103.053rpx;
+  width: 88rpx;
+  height: 88rpx;
   border-radius: 51.527rpx;
   background: var(--cimoa-surface-card);
   color: var(--cimoa-icon-primary);

@@ -1,0 +1,23 @@
+{
+  ".voice-card": null,
+  ".voice-card .avatar": null,
+  ".campus-album": null,
+  ".reply": null,
+  ".answer-avatar": null,
+  ".found-connect": null,
+  ".tabbar-area": {
+    "width": 375,
+    "height": 83,
+    "font": "16px",
+    "weight": "400",
+    "lineHeight": "normal"
+  },
+  ".tabbar": {
+    "width": 336.84375,
+    "height": 49,
+    "font": "16px",
+    "weight": "400",
+    "lineHeight": "normal"
+  },
+  ".profile-bio": null
+}

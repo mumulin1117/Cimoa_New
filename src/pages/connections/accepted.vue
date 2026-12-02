@@ -62,9 +62,9 @@ const close = async () => { try { await frame.value.navigate_relaunch('/pages/ho
   height: 49.618rpx;
   border-radius: 50%;
 }
-.accepted-title { font-size: 61.069rpx; font-weight: 800; letter-spacing: -.035em; }
+.accepted-title { font-size: 56rpx; font-weight: 800; letter-spacing: -0.01em; line-height: 1.15; }
 .accepted-copy { max-width: 553.435rpx; font-size: 32.443rpx; color: var(--cimoa-text-secondary); text-align: center; text-wrap: pretty; }
-.accepted-interests { width: 100%; padding: 38.168rpx; border-radius: 45.802rpx; background: var(--cimoa-surface-card); box-shadow: var(--cimoa-shadow-card); }
+.accepted-interests { width: 100%; padding: 38.168rpx; border-radius: 32rpx; background: var(--cimoa-surface-card); box-shadow: var(--cimoa-shadow-card); }
 .accepted-interests-row { display: flex; justify-content: space-around; margin-top: 26.718rpx; }
 .accepted-interest {
   display: flex;

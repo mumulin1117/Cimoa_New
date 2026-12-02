@@ -38,7 +38,7 @@ const toggle = async () => {
   align-items: center;
   gap: 15.267rpx;
   padding: 7.634rpx 0;
-  font-size: 28.626rpx;
+  font-size: 34rpx;
   cursor: pointer;
 }
 .event-page-icon { flex: none; display: flex; width: 41.985rpx; height: 41.985rpx; }

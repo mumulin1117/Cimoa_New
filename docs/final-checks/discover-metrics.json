@@ -1,0 +1,47 @@
+{
+  ".voice-card": {
+    "width": 343,
+    "height": 644.625,
+    "font": "16px",
+    "weight": "400",
+    "lineHeight": "normal"
+  },
+  ".voice-card .avatar": {
+    "width": 56,
+    "height": 56,
+    "font": "16px",
+    "weight": "400",
+    "lineHeight": "normal"
+  },
+  ".campus-album": {
+    "width": 343,
+    "height": 260,
+    "font": "16px",
+    "weight": "400",
+    "lineHeight": "normal"
+  },
+  ".reply": {
+    "width": 311,
+    "height": 50,
+    "font": "17px",
+    "weight": "600",
+    "lineHeight": "normal"
+  },
+  ".answer-avatar": null,
+  ".found-connect": null,
+  ".tabbar-area": {
+    "width": 375,
+    "height": 83,
+    "font": "16px",
+    "weight": "400",
+    "lineHeight": "normal"
+  },
+  ".tabbar": {
+    "width": 336.84375,
+    "height": 49,
+    "font": "16px",
+    "weight": "400",
+    "lineHeight": "normal"
+  },
+  ".profile-bio": null
+}

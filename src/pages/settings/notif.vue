@@ -118,8 +118,8 @@ const open_settings = async () => { error.value = ''; try { await open_app_setti
 <style scoped>
 .notification-system { padding: 30.534rpx 34.351rpx; border-radius: 38.168rpx; margin-bottom: 26.718rpx; background: var(--cimoa-surface-verification-pill); color: var(--cimoa-text-verification-pill); }
 .notification-system--denied { background: var(--cimoa-surface-auth-error); color: var(--cimoa-text-auth-error); }
-.notification-system text { display: block; font-size: 30.534rpx; font-weight: 700; line-height: 1.4; }
-.notification-system > view { margin-top: 11.45rpx; font-size: 29.58rpx; font-weight: 700; text-decoration: underline; cursor: pointer; }
+.notification-system text { display: block; font-size: 30.534rpx; font-weight: 400; line-height: 1.4; }
+.notification-system > view { margin-top: 11.45rpx; font-size: 29.58rpx; font-weight: 400; text-decoration: underline; cursor: pointer; }
 .notification-master { min-height: 114.504rpx; }
 .notification-refresh { margin-top: 30.534rpx; color: var(--cimoa-text-onboarding-muted); font-size: 27.672rpx; font-weight: 600; cursor: pointer; }
 </style>

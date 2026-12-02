@@ -84,11 +84,11 @@ const verify = async () => {
   background: var(--cimoa-surface-card);
   box-shadow: var(--cimoa-shadow-verification-cell);
   font-size: 49.618rpx;
-  font-weight: 800;
+  font-weight: 600;
 }
 .verification-input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
 .verification-change { text-align: center; margin-top: 11.45rpx; text-decoration: underline; }
 .verification-submit { gap: 15.267rpx; }
 .verification-submit .source-icon { width: 34.351rpx; height: 34.351rpx; }
-.verification-saved { display: block; margin-top: 41.985rpx; color: var(--cimoa-status-success); font-size: 32.443rpx; text-align: center; }
+.verification-saved { display: block; margin-top: 41.985rpx; color: var(--cimoa-status-success); font-size: 34rpx; text-align: center; }
 </style>

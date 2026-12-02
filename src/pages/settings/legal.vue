@@ -69,7 +69,17 @@ const open_row = async row => {
 <style scoped>
 .legal-local-note { display: block; color: var(--cimoa-text-secondary); font-size: 28.626rpx; line-height: 1.5; }
 .legal-list { display: flex; flex-direction: column; gap: 19.084rpx; margin-top: 30.534rpx; }
-.legal-row { display: flex; align-items: center; gap: 22.901rpx; min-height: 114.504rpx; padding: 22.901rpx 34.351rpx; border-radius: 45.802rpx; background: var(--cimoa-surface-card); box-shadow: var(--cimoa-shadow-card); cursor: pointer; }
+.legal-row {
+  display: flex;
+  align-items: center;
+  gap: 22.901rpx;
+  min-height: 114.504rpx;
+  padding: 22.901rpx 34.351rpx;
+  border-radius: 32rpx;
+  background: var(--cimoa-surface-card);
+  box-shadow: var(--cimoa-shadow-card);
+  cursor: pointer;
+}
 .legal-row > text { flex: 1; min-width: 0; font-size: 32.443rpx; font-weight: 600; }
 .legal-chevron { flex: none; width: 30.534rpx; height: 30.534rpx; color: var(--cimoa-text-profile-chevron); }
 </style>

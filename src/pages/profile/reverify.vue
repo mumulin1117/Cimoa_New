@@ -23,8 +23,15 @@ const start = async () => {
 <style scoped>
 .reverify-introduction { display: block; font-size: 30.534rpx; color: var(--cimoa-text-secondary); text-wrap: pretty; }
 .reverify-pending { margin-top: 30.534rpx; padding: 34.351rpx; border-radius: 41.985rpx; background: var(--cimoa-surface-profile-pending); }
-.reverify-pending > text:first-child { display: block; font-size: 30.534rpx; font-weight: 700; }
-.reverify-pending > text:last-child { display: block; margin-top: 11.45rpx; font-size: 29.58rpx; color: var(--cimoa-text-profile-icon); line-height: 1.5; text-wrap: pretty; }
+.reverify-pending > text:first-child { display: block; font-size: 30.534rpx; font-weight: 600; }
+.reverify-pending > text:last-child {
+  display: block;
+  margin-top: 11.45rpx;
+  font-size: 29.58rpx;
+  color: var(--cimoa-text-profile-icon);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
 .reverify-note { display: block; margin-top: 26.718rpx; font-size: 26.718rpx; color: var(--cimoa-text-auth-placeholder); line-height: 1.4; }
 .reverify-footer { padding: 19.084rpx 38.168rpx 64.885rpx; flex: none; }
 </style>

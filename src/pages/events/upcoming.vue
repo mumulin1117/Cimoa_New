@@ -31,12 +31,12 @@ const manage = id => { event_id.value = id; open('cancel') }
 
 <style scoped>
 .event-upcoming-featured { margin-top: 7.634rpx; }
-.event-upcoming-title { font-weight: 800; letter-spacing: -0.025em; }
+.event-upcoming-title { font-weight: 600; letter-spacing: -0.01em; }
 .event-upcoming-copy > text { margin-top: 5.725rpx; }
 .event-upcoming-copy > text + text + text { margin-top: 0; }
 .event-upcoming-row .event-upcoming-cover { border-radius: 30.534rpx; }
-.event-upcoming-row .event-upcoming-title { letter-spacing: -0.02em; }
+.event-upcoming-row .event-upcoming-title { letter-spacing: -0.01em; }
 .event-upcoming-row .event-upcoming-copy > text + text + text { margin-top: 1.908rpx; }
-.event-page-section { margin-top: 45.802rpx; font-size: 36.26rpx; font-weight: 800; }
-.event-upcoming-actions .event-page-secondary { border-width: 1.5px; border-color: var(--cimoa-surface-verification-shield-border); font-weight: 700; }
+.event-page-section { margin-top: 45.802rpx; font-size: 36.26rpx; font-weight: 600; }
+.event-upcoming-actions .event-page-secondary { border-width: 1.5px; border-color: var(--cimoa-surface-verification-shield-border); font-weight: 600; }
 </style>

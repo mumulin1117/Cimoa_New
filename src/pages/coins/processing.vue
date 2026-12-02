@@ -60,9 +60,27 @@ onUnmounted(leave)
 </template>
 
 <style scoped>
-.spend-processing-content { display: flex; align-items: center; flex-direction: column; gap: 30.534rpx; padding: 469.466rpx 38.168rpx 76.336rpx; text-align: center; }
-.spend-processing-pulse { width: 141.221rpx; height: 141.221rpx; flex: none; border-radius: 70.611rpx; background: var(--cimoa-gradient-primary); opacity: .9; animation: spend-pulse var(--spend-pulse-duration) ease-in-out infinite; }
-.spend-processing-title { font-size: 38.168rpx; font-weight: 700; }
+.spend-processing-content {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 30.534rpx;
+  padding: 469.466rpx 38.168rpx 76.336rpx;
+  text-align: center;
+}
+.spend-processing-pulse {
+  width: 141.221rpx;
+  height: 141.221rpx;
+  flex: none;
+  border-radius: 70.611rpx;
+  background: var(--cimoa-gradient-primary);
+  opacity: .9;
+  animation: spend-pulse var(--spend-pulse-duration) ease-in-out infinite;
+}
+.spend-processing-title { font-size: 38.168rpx; font-weight: 600; }
 .spend-processing-copy { max-width: 515.267rpx; color: var(--cimoa-text-secondary); font-size: 30.534rpx; text-wrap: pretty; }
-@keyframes spend-pulse { 0%, 100% { transform: scale(.94); opacity: .16; } 50% { transform: scale(1.04); opacity: .3; } }
+@keyframes spend-pulse {
+  0%, 100% { transform: scale(.94); opacity: .16; }
+  50% { transform: scale(1.04); opacity: .3; }
+}
 </style>

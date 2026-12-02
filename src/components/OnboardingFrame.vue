@@ -75,19 +75,43 @@ defineExpose({
 </style>
 <style scoped>
 .onboarding-header { display: flex; align-items: center; gap: 26.718rpx; height: 91.603rpx; margin: 7.634rpx 38.168rpx 34.351rpx; }
-.onboarding-back { flex: none; width: 87.786rpx; height: 87.786rpx; border-radius: 43.893rpx; display: flex; align-items: center; justify-content: center; background: var(--cimoa-surface-card); box-shadow: var(--cimoa-shadow-header); }
+.onboarding-back {
+  flex: none;
+  width: 87.786rpx;
+  height: 87.786rpx;
+  border-radius: 43.893rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--cimoa-surface-card);
+  box-shadow: var(--cimoa-shadow-header);
+}
 .onboarding-back .source-icon { width: 41.985rpx; height: 41.985rpx; }
 .onboarding-track { flex: 1; height: 11.45rpx; border-radius: 5.725rpx; background: var(--cimoa-surface-splash-track); overflow: hidden; }
 .onboarding-track view { height: 100%; border-radius: inherit; background: var(--cimoa-gradient-primary); }
 .onboarding-fill--moving { animation: auth-step-progress var(--auth-step-duration) linear both; }
-@keyframes auth-step-progress { from { width: var(--auth-step-from); } to { width: var(--auth-step-to); } }
-@media (prefers-reduced-motion: reduce) { .onboarding-fill--moving { animation: none; } }
-.onboarding-step { font-size: 25.763rpx; font-weight: 700; color: var(--cimoa-text-auth-placeholder); }
+@keyframes auth-step-progress {
+  from { width: var(--auth-step-from); }
+  to { width: var(--auth-step-to); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .onboarding-fill--moving { animation: none; }
+}
+.onboarding-step { font-size: 25.763rpx; font-weight: 600; color: var(--cimoa-text-auth-placeholder); }
 .onboarding-header--ice { position: relative; height: 133.588rpx; }
 .onboarding-header--ice .onboarding-back { position: absolute; top: 0; left: 0; z-index: 1; }
-.ice-progress { position: absolute; top: 0; width: 100%; text-align: center; font-size: 30.534rpx; font-weight: 500; color: var(--cimoa-text-secondary); }
+.ice-progress {
+  position: absolute;
+  top: 0;
+  width: 100%;
+  text-align: center;
+  font-size: 24rpx;
+  font-weight: 400;
+  color: var(--cimoa-text-secondary);
+  line-height: 1.3;
+}
 .onboarding-header--ice .onboarding-track { position: absolute; top: 55.344rpx; left: 0; width: 100%; }
-.onboarding-content { padding: 0 38.168rpx 45.802rpx; }
-.onboarding-footer { display: flex; flex-direction: column; gap: 22.901rpx; padding: 0 38.168rpx 64.885rpx; }
+.onboarding-content { padding: 0 32rpx 48rpx; }
+.onboarding-footer { display: flex; flex-direction: column; gap: 22.901rpx; padding: 0 32rpx 64.885rpx; }
 .onboarding-page.onboarding-page--keyboard .onboarding-footer { padding-bottom: 15.267rpx; }
 </style>

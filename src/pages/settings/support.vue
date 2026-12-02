@@ -115,22 +115,71 @@ const save_draft = async () => {
 
 <style scoped>
 .support-faqs { display: flex; flex-direction: column; gap: 19.084rpx; }
-.support-faq { padding: 30.534rpx 34.351rpx; border-radius: 45.802rpx; background: var(--cimoa-surface-card); box-shadow: var(--cimoa-shadow-card); }
+.support-faq { padding: 30.534rpx 34.351rpx; border-radius: 32rpx; background: var(--cimoa-surface-card); box-shadow: var(--cimoa-shadow-card); }
 .support-faq-header { display: flex; align-items: center; gap: 22.901rpx; cursor: pointer; }
-.support-faq-header > text { flex: 1; min-width: 0; font-size: 32.443rpx; font-weight: 700; line-height: 1.35; }
-.support-chevron { flex: none; width: 30.534rpx; height: 30.534rpx; color: var(--cimoa-text-profile-chevron); transform: rotate(90deg); transition: transform 180ms ease; }
+.support-faq-header > text { flex: 1; min-width: 0; font-size: 32.443rpx; font-weight: 600; line-height: 1.35; }
+.support-chevron {
+  flex: none;
+  width: 30.534rpx;
+  height: 30.534rpx;
+  color: var(--cimoa-text-profile-chevron);
+  transform: rotate(90deg);
+  transition: transform 180ms ease;
+}
 .support-chevron.open { transform: rotate(-90deg); }
 .support-answer { display: block; margin-top: 19.084rpx; color: var(--cimoa-text-profile-bio); font-size: 30.534rpx; line-height: 1.5; }
-.support-primary, .support-secondary { display: flex; align-items: center; justify-content: center; min-height: 110.687rpx; margin-top: 30.534rpx; padding: 19.084rpx; border-radius: 55.344rpx; font-size: 34.351rpx; font-weight: 700; text-align: center; cursor: pointer; }
+.support-primary, .support-secondary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100rpx;
+  margin-top: 30.534rpx;
+  padding: 19.084rpx;
+  border-radius: 55.344rpx;
+  font-size: 34rpx;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+}
 .support-primary { background: var(--cimoa-gradient-primary); color: var(--cimoa-text-inverse); box-shadow: var(--cimoa-shadow-event-confirm); }
 .support-secondary { margin-top: 19.084rpx; background: var(--cimoa-surface-card); box-shadow: var(--cimoa-shadow-auth-secondary); }
 .support-form-note { display: block; color: var(--cimoa-text-secondary); font-size: 28.626rpx; line-height: 1.5; }
 .support-topics { display: flex; flex-wrap: wrap; gap: 15.267rpx; }
-.support-topic { min-height: 76.336rpx; padding: 17.176rpx 26.718rpx; border: 2px solid var(--cimoa-surface-onboarding-border); border-radius: 38.168rpx; background: var(--cimoa-surface-card); color: var(--cimoa-text-secondary); font-size: 28.626rpx; font-weight: 600; cursor: pointer; }
-.support-topic.selected { border-color: var(--cimoa-button-primary); color: var(--cimoa-text-title); font-weight: 700; }
-.support-description { display: block; width: 100%; min-height: 267.176rpx; padding: 30.534rpx 34.351rpx; border-radius: 38.168rpx; background: var(--cimoa-surface-card); box-shadow: var(--cimoa-shadow-auth-input); color: var(--cimoa-text-title); font-size: 30.534rpx; line-height: 1.45; }
+.support-topic {
+  min-height: 76.336rpx;
+  padding: 17.176rpx 26.718rpx;
+  border: 2px solid var(--cimoa-surface-onboarding-border);
+  border-radius: 38.168rpx;
+  background: var(--cimoa-surface-card);
+  color: var(--cimoa-text-secondary);
+  font-size: 28.626rpx;
+  font-weight: 600;
+  cursor: pointer;
+}
+.support-topic.selected { border-color: var(--cimoa-button-primary); color: var(--cimoa-text-title); font-weight: 600; }
+.support-description {
+  display: block;
+  width: 100%;
+  min-height: 267.176rpx;
+  padding: 30.534rpx 34.351rpx;
+  border-radius: 38.168rpx;
+  background: var(--cimoa-surface-card);
+  box-shadow: var(--cimoa-shadow-auth-input);
+  color: var(--cimoa-text-title);
+  font-size: 30.534rpx;
+  line-height: 1.45;
+}
 .support-attachment-note { display: block; margin-top: 19.084rpx; color: var(--cimoa-text-auth-placeholder); font-size: 26.718rpx; line-height: 1.4; }
-.support-delivery { display: block; margin-top: 22.901rpx; padding: 26.718rpx; border-radius: 30.534rpx; background: var(--cimoa-surface-verification-pill); color: var(--cimoa-text-verification-pill); font-size: 28.626rpx; line-height: 1.45; }
+.support-delivery {
+  display: block;
+  margin-top: 22.901rpx;
+  padding: 26.718rpx;
+  border-radius: 30.534rpx;
+  background: var(--cimoa-surface-verification-pill);
+  color: var(--cimoa-text-verification-pill);
+  font-size: 28.626rpx;
+  line-height: 1.45;
+}
 .support-draft-id { display: block; margin-top: 9.542rpx; font-size: 22.901rpx; overflow-wrap: anywhere; }
 .settings-support-page [aria-disabled='true'] { opacity: 0.55; cursor: default; }
 </style>

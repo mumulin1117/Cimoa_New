@@ -15,6 +15,17 @@ const store = use_app_store()
   </SecondaryPageFrame>
 </template>
 <style scoped>
-.voice-heading { display: flex; align-items: center; gap: 24rpx; padding: 20rpx; font-weight: 700; }
-.back { display: grid; place-items: center; width: 88rpx; height: 88rpx; padding: 24rpx; color: var(--cimoa-text-primary); background: var(--cimoa-surface-card); border-radius: 50%; }
+:deep(.voice-editor) { margin: 0 32rpx; }
+.voice-heading > text { font-size: 56rpx; font-weight: 800; line-height: 1.15; }
+.voice-heading { display: flex; align-items: center; gap: 24rpx; padding: 20rpx; font-weight: 600; }
+.back {
+  display: grid;
+  place-items: center;
+  width: 88rpx;
+  height: 88rpx;
+  padding: 24rpx;
+  color: var(--cimoa-text-primary);
+  background: var(--cimoa-surface-card);
+  border-radius: 50%;
+}
 </style>

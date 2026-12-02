@@ -44,7 +44,15 @@ const reveal_delay = index => ({ '--skeleton-delay': `${index * MOTION.skeleton_
 
 <style scoped>
 .content-skeleton { padding: 41.985rpx 38.168rpx 38.168rpx; overflow: hidden; pointer-events: none; }
-.skeleton-card { position: relative; overflow: hidden; border-radius: 49.618rpx; background: var(--cimoa-surface-card); box-shadow: var(--cimoa-shadow-loading-shell); animation: skeleton-shell-arrive var(--skeleton-reveal) cubic-bezier(.2,.8,.25,1) both; animation-delay: var(--skeleton-delay, 0ms); }
+.skeleton-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 32rpx;
+  background: var(--cimoa-surface-card);
+  box-shadow: var(--cimoa-shadow-loading-shell);
+  animation: skeleton-shell-arrive var(--skeleton-reveal) cubic-bezier(.2,.8,.25,1) both;
+  animation-delay: var(--skeleton-delay, 0ms);
+}
 .skeleton-block { position: relative; overflow: hidden; background: var(--cimoa-gradient-loading-block); }
 .skeleton-card::after, .skeleton-deck-photo::after, .skeleton-entity-photo::after {
   content: '';
@@ -59,15 +67,48 @@ const reveal_delay = index => ({ '--skeleton-delay': `${index * MOTION.skeleton_
   animation-delay: var(--skeleton-delay, 0ms);
 }
 .skeleton-contact { display: flex; align-items: center; gap: 26.718rpx; padding: 30.534rpx; margin-bottom: 26.718rpx; }
-.skeleton-avatar-stage { position: relative; flex: none; width: 148.855rpx; height: 148.855rpx; }
+.skeleton-avatar-stage { position: relative; flex: none; width: 120rpx; height: 120rpx; }
 .skeleton-avatar { position: absolute; inset: 0; border-radius: 50%; }
-.skeleton-meet-track { position: absolute; inset: -9.542rpx; border-radius: 50%; opacity: 0; animation: skeleton-track-arrive var(--skeleton-reveal) ease-out both; animation-delay: var(--skeleton-delay, 0ms); }
-.skeleton-meet-track::before { content: ''; position: absolute; inset: 0; padding: 2.863rpx; border-radius: inherit; background: var(--cimoa-gradient-loading-home-orbit); -webkit-mask: var(--cimoa-gradient-card-fill) content-box, var(--cimoa-gradient-card-fill); -webkit-mask-composite: xor; mask: var(--cimoa-gradient-card-fill) content-box, var(--cimoa-gradient-card-fill); mask-composite: exclude; }
-.skeleton-meet-dot { position: absolute; top: 50%; left: 50%; width: 13.359rpx; height: 13.359rpx; margin: -6.679rpx 0 0 -6.679rpx; border-radius: 50%; }
+.skeleton-meet-track {
+  position: absolute;
+  inset: -9.542rpx;
+  border-radius: 50%;
+  opacity: 0;
+  animation: skeleton-track-arrive var(--skeleton-reveal) ease-out both;
+  animation-delay: var(--skeleton-delay, 0ms);
+}
+.skeleton-meet-track::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 2.863rpx;
+  border-radius: inherit;
+  background: var(--cimoa-gradient-loading-home-orbit);
+  -webkit-mask: var(--cimoa-gradient-card-fill) content-box, var(--cimoa-gradient-card-fill);
+  -webkit-mask-composite: xor;
+  mask: var(--cimoa-gradient-card-fill) content-box, var(--cimoa-gradient-card-fill);
+  mask-composite: exclude;
+}
+.skeleton-meet-dot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 13.359rpx;
+  height: 13.359rpx;
+  margin: -6.679rpx 0 0 -6.679rpx;
+  border-radius: 50%;
+}
 .skeleton-meet-dot--cyan { background: var(--cimoa-brand-cyan); box-shadow: var(--cimoa-shadow-connection-cyan); animation: skeleton-meet-cyan var(--skeleton-reveal) cubic-bezier(.2,.8,.25,1) both; animation-delay: var(--skeleton-delay, 0ms); }
 .skeleton-meet-dot--pink { background: var(--cimoa-brand-pink); box-shadow: var(--cimoa-shadow-connection-pink); animation: skeleton-meet-pink var(--skeleton-reveal) cubic-bezier(.2,.8,.25,1) both; animation-delay: var(--skeleton-delay, 0ms); }
 .skeleton-lines { flex: 1; min-width: 0; }
-.skeleton-line { height: 26.718rpx; margin-top: 19.084rpx; border-radius: 13.359rpx; transform-origin: left center; animation: skeleton-line-reveal var(--skeleton-reveal) cubic-bezier(.2,.8,.25,1) both; animation-delay: calc(var(--skeleton-delay, 0ms) + var(--skeleton-stagger)); }
+.skeleton-line {
+  height: 26.718rpx;
+  margin-top: 19.084rpx;
+  border-radius: 13.359rpx;
+  transform-origin: left center;
+  animation: skeleton-line-reveal var(--skeleton-reveal) cubic-bezier(.2,.8,.25,1) both;
+  animation-delay: calc(var(--skeleton-delay, 0ms) + var(--skeleton-stagger));
+}
 .skeleton-line--name { width: 72%; height: 38.168rpx; margin-top: 0; }
 .skeleton-line--short { width: 52%; }
 .skeleton-chip-row { display: flex; gap: 15.267rpx; }
@@ -75,8 +116,15 @@ const reveal_delay = index => ({ '--skeleton-delay': `${index * MOTION.skeleton_
 .content-skeleton--discover { height: 100%; padding-top: 22.901rpx; padding-bottom: 15.267rpx; }
 .content-skeleton--discover .skeleton-layout { height: 100%; }
 .skeleton-deck { position: relative; height: 100%; max-height: 1034.351rpx; padding: 13.359rpx 7.634rpx 0; }
-.skeleton-deck-back { position: absolute; inset: 0 15.267rpx 19.084rpx; border-radius: 49.618rpx; background: var(--cimoa-gradient-loading-block); transform: rotate(2deg); animation: skeleton-deck-fan var(--skeleton-reveal) cubic-bezier(.2,.8,.25,1) both; }
-.skeleton-deck-photo { height: 100%; border-radius: 49.618rpx; background: var(--cimoa-gradient-loading-discover-mist); animation: skeleton-mist-arrive var(--skeleton-reveal) ease-out both; }
+.skeleton-deck-back {
+  position: absolute;
+  inset: 0 15.267rpx 19.084rpx;
+  border-radius: 32rpx;
+  background: var(--cimoa-gradient-loading-block);
+  transform: rotate(2deg);
+  animation: skeleton-deck-fan var(--skeleton-reveal) cubic-bezier(.2,.8,.25,1) both;
+}
+.skeleton-deck-photo { height: 100%; border-radius: 32rpx; background: var(--cimoa-gradient-loading-discover-mist); animation: skeleton-mist-arrive var(--skeleton-reveal) ease-out both; }
 .skeleton-photo-copy {
   position: absolute;
   left: 30.534rpx;
@@ -93,24 +141,66 @@ const reveal_delay = index => ({ '--skeleton-delay': `${index * MOTION.skeleton_
 .skeleton-event-node { display: flex; align-items: center; gap: 17.176rpx; margin-top: 19.084rpx; }
 .skeleton-event-node .skeleton-line { flex: 1; width: auto; margin-top: 0; }
 .skeleton-event-node .skeleton-line--short { flex: 0 0 52%; }
-.skeleton-event-dot { flex: none; width: 19.084rpx; height: 19.084rpx; border-radius: 50%; background: var(--cimoa-gradient-event-timeline); animation: skeleton-node-reveal var(--skeleton-reveal) cubic-bezier(.2,.8,.25,1) both; animation-delay: calc(var(--skeleton-delay, 0ms) + var(--skeleton-stagger)); }
+.skeleton-event-dot {
+  flex: none;
+  width: 19.084rpx;
+  height: 19.084rpx;
+  border-radius: 50%;
+  background: var(--cimoa-gradient-event-timeline);
+  animation: skeleton-node-reveal var(--skeleton-reveal) cubic-bezier(.2,.8,.25,1) both;
+  animation-delay: calc(var(--skeleton-delay, 0ms) + var(--skeleton-stagger));
+}
 .content-skeleton--profile { padding-top: 22.901rpx; }
-.skeleton-entity-photo { aspect-ratio: 3 / 4; border-radius: 45.802rpx; background: var(--cimoa-gradient-loading-discover-mist); animation: skeleton-mist-arrive var(--skeleton-reveal) ease-out both; }
+.skeleton-entity-photo { aspect-ratio: 3 / 4; border-radius: 32rpx; background: var(--cimoa-gradient-loading-discover-mist); animation: skeleton-mist-arrive var(--skeleton-reveal) ease-out both; }
 .skeleton-entity-copy { padding: 34.351rpx; margin-top: 38.168rpx; }
 .skeleton-entity-copy .skeleton-chip-row { margin-bottom: 34.351rpx; }
 .content-skeleton--event { padding: 0; }
 .content-skeleton--event .skeleton-entity-photo { height: var(--event-detail-cover-height); aspect-ratio: auto; border-radius: 0; background: var(--cimoa-gradient-loading-event-mist); }
 .content-skeleton--event .skeleton-entity-copy { margin: 30.534rpx 38.168rpx; }
-@keyframes skeleton-shell-arrive { from { opacity: .5; transform: translateY(11.45rpx); } to { opacity: 1; transform: translateY(0); } }
-@keyframes skeleton-line-reveal { from { opacity: .35; transform: scaleX(.62); } to { opacity: 1; transform: scaleX(1); } }
-@keyframes skeleton-chip-reveal { from { opacity: .35; transform: scale(.92); } to { opacity: 1; transform: scale(1); } }
-@keyframes skeleton-node-reveal { from { opacity: 0; transform: scale(.45); } 58% { opacity: 1; transform: scale(1.16); } to { opacity: 1; transform: scale(1); } }
-@keyframes skeleton-track-arrive { from { opacity: 0; transform: scale(.78) rotate(-12deg); } to { opacity: .72; transform: scale(1) rotate(0); } }
-@keyframes skeleton-meet-cyan { from { opacity: .25; transform: translateX(-49.618rpx) scale(.7); } 62% { opacity: 1; transform: translateX(-5.725rpx) scale(1.15); } to { opacity: .8; transform: translateX(-5.725rpx) scale(1); } }
-@keyframes skeleton-meet-pink { from { opacity: .25; transform: translateX(49.618rpx) scale(.7); } 62% { opacity: 1; transform: translateX(5.725rpx) scale(1.15); } to { opacity: .8; transform: translateX(5.725rpx) scale(1); } }
-@keyframes skeleton-reveal-pass { from { opacity: 0; transform: translateX(0) skewX(-14deg); } 24% { opacity: 1; } to { opacity: 0; transform: translateX(315%) skewX(-14deg); } }
-@keyframes skeleton-deck-fan { from { opacity: .45; transform: rotate(0) scale(.97); } to { opacity: 1; transform: rotate(2deg) scale(1); } }
-@keyframes skeleton-mist-arrive { from { opacity: .55; background-position: 18% 12%; transform: scale(1.035); } to { opacity: 1; background-position: 50% 50%; transform: scale(1); } }
+@keyframes skeleton-shell-arrive {
+  from { opacity: .5; transform: translateY(11.45rpx); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes skeleton-line-reveal {
+  from { opacity: .35; transform: scaleX(.62); }
+  to { opacity: 1; transform: scaleX(1); }
+}
+@keyframes skeleton-chip-reveal {
+  from { opacity: .35; transform: scale(.92); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes skeleton-node-reveal {
+  from { opacity: 0; transform: scale(.45); }
+  58% { opacity: 1; transform: scale(1.16); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes skeleton-track-arrive {
+  from { opacity: 0; transform: scale(.78) rotate(-12deg); }
+  to { opacity: .72; transform: scale(1) rotate(0); }
+}
+@keyframes skeleton-meet-cyan {
+  from { opacity: .25; transform: translateX(-49.618rpx) scale(.7); }
+  62% { opacity: 1; transform: translateX(-5.725rpx) scale(1.15); }
+  to { opacity: .8; transform: translateX(-5.725rpx) scale(1); }
+}
+@keyframes skeleton-meet-pink {
+  from { opacity: .25; transform: translateX(49.618rpx) scale(.7); }
+  62% { opacity: 1; transform: translateX(5.725rpx) scale(1.15); }
+  to { opacity: .8; transform: translateX(5.725rpx) scale(1); }
+}
+@keyframes skeleton-reveal-pass {
+  from { opacity: 0; transform: translateX(0) skewX(-14deg); }
+  24% { opacity: 1; }
+  to { opacity: 0; transform: translateX(315%) skewX(-14deg); }
+}
+@keyframes skeleton-deck-fan {
+  from { opacity: .45; transform: rotate(0) scale(.97); }
+  to { opacity: 1; transform: rotate(2deg) scale(1); }
+}
+@keyframes skeleton-mist-arrive {
+  from { opacity: .55; background-position: 18% 12%; transform: scale(1.035); }
+  to { opacity: 1; background-position: 50% 50%; transform: scale(1); }
+}
 @media (prefers-reduced-motion: reduce) {
   .skeleton-card, .skeleton-card::after, .skeleton-deck-photo, .skeleton-deck-photo::after, .skeleton-deck-back, .skeleton-entity-photo, .skeleton-entity-photo::after, .skeleton-line, .skeleton-chip, .skeleton-event-dot, .skeleton-meet-track, .skeleton-meet-dot { animation: none; transform: none; }
   .skeleton-card::after, .skeleton-deck-photo::after, .skeleton-entity-photo::after { display: none; }

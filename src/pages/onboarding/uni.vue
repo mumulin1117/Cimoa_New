@@ -29,12 +29,38 @@ watch(form, () => { error.value = '' })
 @import './onboarding.css';
 </style>
 <style scoped>
-.university-card { display: flex; align-items: center; gap: 22.901rpx; margin-top: 34.351rpx; padding: 30.534rpx 34.351rpx; border-radius: 45.802rpx; background: var(--cimoa-surface-card); box-shadow: var(--cimoa-shadow-card); }
+.university-card {
+  display: flex;
+  align-items: center;
+  gap: 22.901rpx;
+  margin-top: 34.351rpx;
+  padding: 30.534rpx 34.351rpx;
+  border-radius: 32rpx;
+  background: var(--cimoa-surface-card);
+  box-shadow: var(--cimoa-shadow-card);
+}
 .university-mark { flex: none; width: 38.168rpx; height: 38.168rpx; color: var(--cimoa-status-verified); }
 .university-copy { flex: 1; min-width: 0; }
-.university-input { display: block; width: 100%; height: 41.221rpx; color: var(--cimoa-text-title); font-size: 34.351rpx; font-weight: 700; line-height: 41.221rpx; }
+.university-input {
+  display: block;
+  width: 100%;
+  height: 41.221rpx;
+  color: var(--cimoa-text-title);
+  font-size: 34.351rpx;
+  font-weight: 400;
+  line-height: 41.221rpx;
+}
 .university-input :deep(.uni-input-wrapper), .university-input :deep(.uni-input-input) { height: 100%; line-height: 41.221rpx; }
-.university-status { display: block; margin-top: 1.908rpx; overflow: hidden; color: var(--cimoa-text-secondary); font-size: 27.672rpx; line-height: 33.206rpx; text-overflow: ellipsis; white-space: nowrap; }
+.university-status {
+  display: block;
+  margin-top: 1.908rpx;
+  overflow: hidden;
+  color: var(--cimoa-text-secondary);
+  font-size: 24rpx;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .university-year { margin-top: 41.985rpx; }
 .university-major { margin-top: 30.534rpx; }
 .university-graduation { display: block; margin-top: 30.534rpx; color: var(--cimoa-text-auth-placeholder); font-size: 28.626rpx; }

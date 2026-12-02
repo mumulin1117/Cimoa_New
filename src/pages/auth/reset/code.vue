@@ -53,6 +53,6 @@ const next = async () => {
 <style>
 @import '../auth.css';
 .reset-code-box { height: 137.405rpx; margin-top: 38.168rpx; padding: 0 38.168rpx; border-radius: 38.168rpx; }
-.reset-code-input { font-size: 38.168rpx; font-weight: 800; letter-spacing: .2em; text-align: center; }
+.reset-code-input { font-size: 38.168rpx; font-weight: 600; letter-spacing: .2em; text-align: center; }
 .reset-code-page :deep(.auth-footer) { padding-bottom: 64.885rpx; }
 </style>

@@ -37,6 +37,6 @@ const discover = async () => { try { await frame.value.navigate_relaunch('/pages
   color: var(--cimoa-text-connection-audio);
 }
 .declined-icon > view { width: 68.702rpx; height: 68.702rpx; }
-.declined-title { font-size: 57.252rpx; font-weight: 800; letter-spacing: -.035em; text-align: center; }
+.declined-title { font-size: 56rpx; font-weight: 800; letter-spacing: -0.01em; text-align: center; line-height: 1.15; }
 .declined-copy { max-width: 572.519rpx; color: var(--cimoa-text-secondary); font-size: 32.443rpx; text-align: center; text-wrap: pretty; }
 </style>

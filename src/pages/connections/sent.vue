@@ -53,7 +53,7 @@ const back = async () => { try { await frame.value.navigate_back(destination.val
   box-shadow: var(--cimoa-shadow-connection-success);
 }
 .sent-check > view { width: 80.153rpx; height: 80.153rpx; }
-.sent-title { font-size: 51.527rpx; font-weight: 800; letter-spacing: -.03em; text-align: center; }
+.sent-title { font-size: 56rpx; font-weight: 800; letter-spacing: -0.01em; text-align: center; line-height: 1.15; }
 .sent-recipient { display: flex; align-items: center; gap: 19.084rpx; margin-top: 3.817rpx; }
 .sent-recipient > view { flex: none; width: 83.969rpx; height: 83.969rpx; border-radius: 50%; }
 .sent-recipient > text { color: var(--cimoa-text-secondary); font-size: 32.443rpx; overflow-wrap: anywhere; }
@@ -72,7 +72,7 @@ const back = async () => { try { await frame.value.navigate_back(destination.val
   color: var(--cimoa-text-connection-status);
 }
 .sent-status > view { flex: none; width: 34.351rpx; height: 34.351rpx; }
-.sent-status > text { font-size: 30.534rpx; font-weight: 600; }
+.sent-status > text { font-size: 24rpx; font-weight: 400; line-height: 1.3; }
 .sent-note {
   display: block;
   margin-top: 22.901rpx;

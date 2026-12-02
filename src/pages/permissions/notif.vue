@@ -23,7 +23,17 @@ const frame = ref(null), { error, access_error, is_loading, recover, status, req
 .notice-icon { background: var(--cimoa-surface-deep); }
 .notice-title { font-size: 51.527rpx; }
 .permission-error { width: 100%; }
-.permission-error-title { display: block; font-size: 32.443rpx; font-weight: 700; margin-bottom: 11.45rpx; }
+.permission-error-title { display: block; font-size: 32.443rpx; font-weight: 400; margin-bottom: 11.45rpx; }
 .permission-error-copy { display: block; font-size: 29.58rpx; color: var(--cimoa-text-secondary); line-height: 1.45; }
-.permission-settings { display: flex; align-items: center; justify-content: center; min-height: 91.603rpx; margin-top: 22.901rpx; border-radius: 45.802rpx; background: var(--cimoa-surface-tinted); font-size: 31.489rpx; font-weight: 600; }
+.permission-settings {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 91.603rpx;
+  margin-top: 22.901rpx;
+  border-radius: 45.802rpx;
+  background: var(--cimoa-surface-tinted);
+  font-size: 34rpx;
+  font-weight: 600;
+}
 </style>

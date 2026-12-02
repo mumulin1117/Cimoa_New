@@ -125,24 +125,115 @@ watch(() => request.value?.status, status => { if (ready && active && status && 
 
 <style scoped>
 .purchase-header { position: relative; display: flex; align-items: center; height: 91.603rpx; margin: 7.634rpx 38.168rpx 22.901rpx; }
-.purchase-back { display: flex; align-items: center; justify-content: center; width: 87.786rpx; height: 87.786rpx; padding: 22.901rpx; border-radius: 43.893rpx; background: var(--cimoa-surface-card); box-shadow: var(--cimoa-shadow-header); cursor: pointer; }
-.purchase-header > text { position: absolute; inset: 0 110.687rpx; display: flex; align-items: center; justify-content: center; font-size: 40.076rpx; font-weight: 700; letter-spacing: -0.025em; pointer-events: none; }
-.purchase-error { display: block; margin: -7.634rpx 38.168rpx 19.084rpx; color: var(--cimoa-status-danger); font-size: 26.718rpx; line-height: 1.4; overflow-wrap: anywhere; }
+.purchase-back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 87.786rpx;
+  height: 87.786rpx;
+  padding: 22.901rpx;
+  border-radius: 43.893rpx;
+  background: var(--cimoa-surface-card);
+  box-shadow: var(--cimoa-shadow-header);
+  cursor: pointer;
+}
+.purchase-header > text {
+  position: absolute;
+  inset: 0 110.687rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 56rpx;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  pointer-events: none;
+  line-height: 1.15;
+}
+.purchase-error {
+  display: block;
+  margin: -7.634rpx 38.168rpx 19.084rpx;
+  color: var(--cimoa-status-danger);
+  font-size: 26.718rpx;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
 .purchase-content { padding: 61.069rpx 38.168rpx 76.336rpx; }
-.purchase-package { display: flex; align-items: center; gap: 26.718rpx; padding: 34.351rpx; border-radius: 45.802rpx; background: var(--cimoa-surface-card); box-shadow: var(--cimoa-shadow-card); }
+.purchase-package {
+  display: flex;
+  align-items: center;
+  gap: 26.718rpx;
+  padding: 34.351rpx;
+  border-radius: 45.802rpx;
+  background: var(--cimoa-surface-card);
+  box-shadow: var(--cimoa-shadow-card);
+}
 .purchase-package > image { width: 80.153rpx; height: 80.153rpx; flex: none; }
 .purchase-package > view { display: flex; flex: 1; min-width: 0; flex-direction: column; }
-.purchase-package > view > text:first-child { font-size: 38.168rpx; font-weight: 800; letter-spacing: -0.025em; }
+.purchase-package > view > text:first-child { font-size: 38.168rpx; font-weight: 600; letter-spacing: -0.025em; }
 .purchase-package > view > text:last-child { margin-top: 3.817rpx; color: var(--cimoa-text-secondary); font-size: 28.626rpx; }
-.purchase-package > text { font-size: 34.351rpx; font-weight: 700; }
-.purchase-status { display: flex; flex-direction: column; align-items: center; gap: 30.534rpx; margin-top: 76.336rpx; text-align: center; }
-.purchase-pulse { width: 141.221rpx; height: 141.221rpx; border-radius: 70.611rpx; background: var(--cimoa-gradient-primary); opacity: .9; animation: coin-pulse var(--coin-pulse-duration) ease-in-out infinite; }
-.purchase-status-icon { display: flex; align-items: center; justify-content: center; width: 141.221rpx; height: 141.221rpx; padding: 38.168rpx; border-radius: 70.611rpx; color: var(--cimoa-text-secondary); background: var(--cimoa-surface-skeleton); }
-.purchase-status > text:nth-of-type(1) { font-size: 36.26rpx; font-weight: 700; }
-.purchase-status > text:nth-of-type(2) { max-width: 534.351rpx; color: var(--cimoa-text-secondary); font-size: 30.534rpx; line-height: 1.45; }
-.purchase-status > .purchase-note { max-width: 572.519rpx; padding: 22.901rpx; border-radius: 30.534rpx; color: var(--cimoa-text-auth-placeholder); background: var(--cimoa-surface-card); font-size: 24.809rpx; line-height: 1.4; }
-.purchase-access { padding: 34.351rpx; border-radius: 45.802rpx; color: var(--cimoa-status-danger); background: var(--cimoa-surface-card); box-shadow: var(--cimoa-shadow-card); font-size: 28.626rpx; line-height: 1.45; }
+.purchase-package > text { font-size: 34.351rpx; font-weight: 600; }
+.purchase-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 30.534rpx;
+  margin-top: 76.336rpx;
+  text-align: center;
+}
+.purchase-pulse {
+  width: 141.221rpx;
+  height: 141.221rpx;
+  border-radius: 70.611rpx;
+  background: var(--cimoa-gradient-primary);
+  opacity: .9;
+  animation: coin-pulse var(--coin-pulse-duration) ease-in-out infinite;
+}
+.purchase-status-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 141.221rpx;
+  height: 141.221rpx;
+  padding: 38.168rpx;
+  border-radius: 70.611rpx;
+  color: var(--cimoa-text-secondary);
+  background: var(--cimoa-surface-skeleton);
+}
+.purchase-status > text:nth-of-type(1) { font-size: 24rpx; font-weight: 400; line-height: 1.3; }
+.purchase-status > text:nth-of-type(2) { max-width: 534.351rpx; color: var(--cimoa-text-secondary); font-size: 24rpx; line-height: 1.3; }
+.purchase-status > .purchase-note {
+  max-width: 572.519rpx;
+  padding: 22.901rpx;
+  border-radius: 30.534rpx;
+  color: var(--cimoa-text-auth-placeholder);
+  background: var(--cimoa-surface-card);
+  font-size: 24rpx;
+  line-height: 1.3;
+}
+.purchase-access {
+  padding: 34.351rpx;
+  border-radius: 32rpx;
+  color: var(--cimoa-status-danger);
+  background: var(--cimoa-surface-card);
+  box-shadow: var(--cimoa-shadow-card);
+  font-size: 28.626rpx;
+  line-height: 1.45;
+}
 .purchase-footer { flex: none; padding: 19.084rpx 38.168rpx 64.885rpx; }
-.purchase-cancel { display: flex; align-items: center; justify-content: center; height: 106.87rpx; border-radius: 53.435rpx; background: var(--cimoa-surface-card); box-shadow: var(--cimoa-shadow-card); font-size: 34.351rpx; font-weight: 600; cursor: pointer; }
-@keyframes coin-pulse { 0%, 100% { transform: scale(.94); opacity: .16; } 50% { transform: scale(1.04); opacity: .3; } }
+.purchase-cancel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 106.87rpx;
+  border-radius: 53.435rpx;
+  background: var(--cimoa-surface-card);
+  box-shadow: var(--cimoa-shadow-card);
+  font-size: 34rpx;
+  font-weight: 600;
+  cursor: pointer;
+}
+@keyframes coin-pulse {
+  0%, 100% { transform: scale(.94); opacity: .16; }
+  50% { transform: scale(1.04); opacity: .3; }
+}
 </style>

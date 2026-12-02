@@ -53,10 +53,33 @@ const open_report = async row => {
 <style scoped>
 .reports-local-note { display: block; color: var(--cimoa-text-secondary); font-size: 28.626rpx; line-height: 1.45; }
 .reports-list { display: flex; flex-direction: column; gap: 22.901rpx; margin-top: 30.534rpx; }
-.report-row { padding: 30.534rpx; border-radius: 45.802rpx; background: var(--cimoa-surface-card); box-shadow: var(--cimoa-shadow-card); cursor: pointer; overflow-wrap: anywhere; }
+.report-row {
+  padding: 30.534rpx;
+  border-radius: 32rpx;
+  background: var(--cimoa-surface-card);
+  box-shadow: var(--cimoa-shadow-card);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
 .report-row-top, .report-row-bottom { display: flex; align-items: center; justify-content: space-between; gap: 19.084rpx; }
-.report-target { flex: 1; min-width: 0; color: var(--cimoa-text-title); font-size: 34.351rpx; font-weight: 800; letter-spacing: -0.02em; }
-.report-status { flex: none; padding: 9.542rpx 19.084rpx; border-radius: 26.718rpx; background: var(--cimoa-surface-verification-pill); color: var(--cimoa-text-verification-pill); font-size: 23.855rpx; font-weight: 700; }
+.report-target {
+  flex: 1;
+  min-width: 0;
+  color: var(--cimoa-text-title);
+  font-size: 34.351rpx;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.report-status {
+  flex: none;
+  padding: 9.542rpx 19.084rpx;
+  border-radius: 26.718rpx;
+  background: var(--cimoa-surface-verification-pill);
+  color: var(--cimoa-text-verification-pill);
+  font-size: 24rpx;
+  font-weight: 400;
+  line-height: 1.3;
+}
 .report-row-bottom { margin-top: 11.45rpx; color: var(--cimoa-text-secondary); font-size: 28.626rpx; }
 .report-row-bottom > text { flex: 1; min-width: 0; }
 .report-chevron { flex: none; width: 30.534rpx; height: 30.534rpx; color: var(--cimoa-text-profile-chevron); }

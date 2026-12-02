@@ -78,12 +78,55 @@ const confirm_logout = async () => {
 .verification-unsupported-page :deep(.auth-content) { min-height: 100%; }
 .verification-unsupported-page :deep(.auth-footer) { gap: 19.084rpx; padding-bottom: 57.252rpx; }
 .unsupported-hero { display: flex; flex-direction: column; align-items: center; gap: 30.534rpx; padding-top: 106.87rpx; }
-.unsupported-emblem { display: flex; align-items: center; justify-content: center; width: 175.573rpx; height: 175.573rpx; border-radius: 87.786rpx; background: var(--cimoa-surface-skeleton); color: var(--cimoa-text-auth-muted); }
+.unsupported-emblem {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 175.573rpx;
+  height: 175.573rpx;
+  border-radius: 87.786rpx;
+  background: var(--cimoa-surface-skeleton);
+  color: var(--cimoa-text-auth-muted);
+}
 .unsupported-emblem svg { width: 76.336rpx; height: 76.336rpx; }
-.unsupported-title { max-width: 100%; font-size: 51.527rpx; font-weight: 800; letter-spacing: -.035em; line-height: 1.15; text-align: center; text-wrap: pretty; }
-.unsupported-description { max-width: 572.519rpx; color: var(--cimoa-text-secondary); font-size: 32.443rpx; line-height: 1.4; text-align: center; text-wrap: pretty; }
+.unsupported-title {
+  max-width: 100%;
+  font-size: 56rpx;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  text-align: center;
+  text-wrap: pretty;
+}
+.unsupported-description {
+  max-width: 572.519rpx;
+  color: var(--cimoa-text-secondary);
+  font-size: 32.443rpx;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: pretty;
+}
 .unsupported-error { width: 100%; margin-top: 0; }
 .unsupported-invalid { padding-top: 106.87rpx; }
-.unsupported-support { display: flex; align-items: center; justify-content: center; height: 106.87rpx; border-radius: 53.435rpx; background: var(--cimoa-surface-card); box-shadow: var(--cimoa-shadow-auth-secondary); color: var(--cimoa-text-title); font-size: 34.351rpx; font-weight: 600; }
-.unsupported-logout { display: flex; align-items: center; justify-content: center; height: 87.786rpx; color: var(--cimoa-text-auth-muted); font-size: 30.534rpx; font-weight: 600; }
+.unsupported-support {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 106.87rpx;
+  border-radius: 53.435rpx;
+  background: var(--cimoa-surface-card);
+  box-shadow: var(--cimoa-shadow-auth-secondary);
+  color: var(--cimoa-text-title);
+  font-size: 34rpx;
+  font-weight: 600;
+}
+.unsupported-logout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 87.786rpx;
+  color: var(--cimoa-text-auth-muted);
+  font-size: 34rpx;
+  font-weight: 600;
+}
 </style>

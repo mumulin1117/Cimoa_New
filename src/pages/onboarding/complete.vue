@@ -37,7 +37,7 @@ const enter = async () => {
 .notice-content { padding-top: 290.076rpx; }
 .notice-icon { width: 183.206rpx; height: 183.206rpx; border-radius: 91.603rpx; box-shadow: var(--cimoa-shadow-verification-success); }
 .notice-icon svg { width: 83.969rpx; height: 83.969rpx; }
-.notice-title { font-size: 59.16rpx; }
+.notice-title { font-size: 56rpx; }
 .notice-copy { max-width: 553.435rpx; }
 .notice-footer { padding-bottom: 64.885rpx; }
 </style>

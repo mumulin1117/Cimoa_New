@@ -118,19 +118,104 @@ onUnmounted(leave)
 
 <style scoped>
 .failed-header { position: relative; display: flex; align-items: center; height: 91.603rpx; margin: 7.634rpx 38.168rpx 22.901rpx; }
-.failed-back { display: flex; align-items: center; justify-content: center; width: 87.786rpx; height: 87.786rpx; padding: 22.901rpx; border-radius: 43.893rpx; background: var(--cimoa-surface-card); box-shadow: var(--cimoa-shadow-header); cursor: pointer; }
-.failed-header > text { position: absolute; inset: 0 110.687rpx; display: flex; align-items: center; justify-content: center; font-size: 40.076rpx; font-weight: 700; letter-spacing: -0.025em; pointer-events: none; }
-.failed-error { display: block; margin: -7.634rpx 38.168rpx 19.084rpx; color: var(--cimoa-status-danger); font-size: 26.718rpx; line-height: 1.4; overflow-wrap: anywhere; }
-.failed-content { display: flex; min-height: 100%; padding: 83.969rpx 49.618rpx 76.336rpx; flex-direction: column; align-items: center; text-align: center; }
-.failed-icon { display: flex; align-items: center; justify-content: center; width: 175.572rpx; height: 175.572rpx; padding: 43.893rpx; border-radius: 87.786rpx; color: var(--cimoa-status-danger); background: var(--cimoa-surface-card); box-shadow: var(--cimoa-shadow-card); }
-.failed-title { margin-top: 45.802rpx; max-width: 610.687rpx; font-size: 45.802rpx; line-height: 1.15; font-weight: 800; letter-spacing: -0.025em; }
+.failed-back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 87.786rpx;
+  height: 87.786rpx;
+  padding: 22.901rpx;
+  border-radius: 43.893rpx;
+  background: var(--cimoa-surface-card);
+  box-shadow: var(--cimoa-shadow-header);
+  cursor: pointer;
+}
+.failed-header > text {
+  position: absolute;
+  inset: 0 110.687rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 56rpx;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  pointer-events: none;
+  line-height: 1.15;
+}
+.failed-error {
+  display: block;
+  margin: -7.634rpx 38.168rpx 19.084rpx;
+  color: var(--cimoa-status-danger);
+  font-size: 26.718rpx;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.failed-content {
+  display: flex;
+  min-height: 100%;
+  padding: 83.969rpx 49.618rpx 76.336rpx;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.failed-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 175.572rpx;
+  height: 175.572rpx;
+  padding: 43.893rpx;
+  border-radius: 87.786rpx;
+  color: var(--cimoa-status-danger);
+  background: var(--cimoa-surface-card);
+  box-shadow: var(--cimoa-shadow-card);
+}
+.failed-title {
+  margin-top: 45.802rpx;
+  max-width: 610.687rpx;
+  font-size: 56rpx;
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
 .failed-copy { margin-top: 22.901rpx; max-width: 595.42rpx; color: var(--cimoa-text-secondary); font-size: 30.534rpx; line-height: 1.5; }
-.failed-reference { display: flex; width: 100%; margin-top: 45.802rpx; padding: 30.534rpx; flex-direction: column; gap: 9.542rpx; border-radius: 38.168rpx; background: var(--cimoa-surface-card); box-shadow: var(--cimoa-shadow-card); text-align: left; }
-.failed-reference > text:first-child { font-size: 30.534rpx; font-weight: 700; }
+.failed-reference {
+  display: flex;
+  width: 100%;
+  margin-top: 45.802rpx;
+  padding: 30.534rpx;
+  flex-direction: column;
+  gap: 9.542rpx;
+  border-radius: 38.168rpx;
+  background: var(--cimoa-surface-card);
+  box-shadow: var(--cimoa-shadow-card);
+  text-align: left;
+}
+.failed-reference > text:first-child { font-size: 30.534rpx; font-weight: 600; }
 .failed-reference > text:last-child { color: var(--cimoa-text-auth-placeholder); font-size: 22.901rpx; line-height: 1.4; overflow-wrap: anywhere; }
-.failed-access { width: 100%; padding: 34.351rpx; border-radius: 45.802rpx; color: var(--cimoa-status-danger); background: var(--cimoa-surface-card); box-shadow: var(--cimoa-shadow-card); font-size: 28.626rpx; line-height: 1.45; text-align: left; }
+.failed-access {
+  width: 100%;
+  padding: 34.351rpx;
+  border-radius: 32rpx;
+  color: var(--cimoa-status-danger);
+  background: var(--cimoa-surface-card);
+  box-shadow: var(--cimoa-shadow-card);
+  font-size: 28.626rpx;
+  line-height: 1.45;
+  text-align: left;
+}
 .failed-footer { display: flex; flex: none; padding: 19.084rpx 38.168rpx 30.534rpx; flex-direction: column; gap: 15.267rpx; }
-.failed-primary, .failed-secondary, .failed-cancel { display: flex; align-items: center; justify-content: center; width: 100%; height: 106.87rpx; border-radius: 53.435rpx; font-size: 34.351rpx; font-weight: 700; cursor: pointer; }
+.failed-primary, .failed-secondary, .failed-cancel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100rpx;
+  border-radius: 53.435rpx;
+  font-size: 34rpx;
+  font-weight: 600;
+  cursor: pointer;
+}
 .failed-primary { background: var(--cimoa-gradient-primary); box-shadow: var(--cimoa-shadow-auth-action); color: var(--cimoa-text-inverse); }
 .failed-secondary { background: var(--cimoa-surface-card); box-shadow: var(--cimoa-shadow-card); }
 .failed-cancel { height: 68.702rpx; color: var(--cimoa-text-secondary); font-weight: 600; }

@@ -1,0 +1,72 @@
+2026-12-02  Chromium / H5，旧版种子存档，校园时钟 19:10（Asia/Hong_Kong）
+Home: two events; three attendees from migrated seed: Alex, Chloe Lin, Zoe.
+Sunset Picnic: three playable attendee rows before joining.
+Alex: profile, question, complete playback 12.936 s, clear album.
+Zoe: profile, question, complete playback 11.760 s, clear album.
+Jordan Ellis: profile, question, complete playback 10.416 s, clear album.
+Browser page errors: 0.
+
+Node 用例：voice-loop、final-voice-state、auto-match-state、data、event-pages、settings-safety、test-account-migration、social-entities、registration
+ℹ tests 94
+ℹ suites 0
+ℹ pass 94
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2307.574709
+
+阶段 5
+corepack pnpm check:conventions
+$ node scripts/check-conventions.mjs
+Convention checks passed.
+git diff --check
+corepack pnpm build:h5
+$ uni build -p h5
+Compiler version: 5.31（vue3）
+Compiling...
+
+​已开启 uni统计 2.0​
+
+
+欢迎将web站点部署到uniCloud前端网页托管平台，高速、免费、安全、省心，详见：https://uniapp.dcloud.io/uniCloud/hosting
+DONE  Build complete.
+$ node scripts/copy-h5-assets.mjs && node scripts/package-ios.mjs
+Copied static assets to dist/build/h5/static.
+Packaged 480 H5 files and 4 native JSON resources into ios/cimoaNeapo/CimomusicOrientationPathfinder/campusHeritagePathway.cimoa and ios/cimoaNeapo/Cimoa/CimomusicOrientationPathfinder/campusHeritagePathway.cimoa.
+阶段 6
+corepack pnpm check:conventions
+$ node scripts/check-conventions.mjs
+Convention checks passed.
+git diff --check
+corepack pnpm build:h5
+$ uni build -p h5
+Compiler version: 5.31（vue3）
+Compiling...
+
+​已开启 uni统计 2.0​
+
+
+欢迎将web站点部署到uniCloud前端网页托管平台，高速、免费、安全、省心，详见：https://uniapp.dcloud.io/uniCloud/hosting
+DONE  Build complete.
+$ node scripts/copy-h5-assets.mjs && node scripts/package-ios.mjs
+Copied static assets to dist/build/h5/static.
+Packaged 482 H5 files and 4 native JSON resources into ios/cimoaNeapo/CimomusicOrientationPathfinder/campusHeritagePathway.cimoa and ios/cimoaNeapo/Cimoa/CimomusicOrientationPathfinder/campusHeritagePathway.cimoa.
+阶段 7
+corepack pnpm check:conventions
+$ node scripts/check-conventions.mjs
+Convention checks passed.
+git diff --check
+corepack pnpm build:h5
+$ uni build -p h5
+Compiler version: 5.31（vue3）
+Compiling...
+
+​已开启 uni统计 2.0​
+
+
+欢迎将web站点部署到uniCloud前端网页托管平台，高速、免费、安全、省心，详见：https://uniapp.dcloud.io/uniCloud/hosting
+DONE  Build complete.
+$ node scripts/copy-h5-assets.mjs && node scripts/package-ios.mjs
+Copied static assets to dist/build/h5/static.
+Packaged 482 H5 files and 4 native JSON resources into CimomusicOrientationPathfinder/campusHeritagePathway.cimoa and Cimoa/CimomusicOrientationPathfinder/campusHeritagePathway.cimoa.

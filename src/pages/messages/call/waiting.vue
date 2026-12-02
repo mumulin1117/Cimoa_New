@@ -138,7 +138,7 @@ const block = async () => {
 .waiting-call-round > view { width: 41.985rpx; height: 41.985rpx; }
 .waiting-call-round > svg { width: 40.076rpx; height: 40.076rpx; }
 .waiting-call-identity { position: absolute; top: calc(var(--app-safe-top) + 22.901rpx); left: 145.038rpx; right: 145.038rpx; text-align: center; }
-.waiting-call-name { display: block; font-size: 36.26rpx; font-weight: 700; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.waiting-call-name { display: block; font-size: 40rpx; font-weight: 700; letter-spacing: -0.01em; overflow-wrap: anywhere; }
 .waiting-call-own {
   position: absolute;
   top: calc(var(--app-safe-top) + 118.321rpx);

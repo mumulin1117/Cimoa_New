@@ -1,0 +1,28 @@
+✔ canonical state, exact search/found expiry and recovery routes are read-only across hydration (67.923ms)
+✔ pause/preferences/reload/resume preserves the same ID and remaining search without quota/debit replay (23.374333ms)
+✔ priority has one atomic cost, caps search remaining at five seconds and never extends on pause/reload (22.358084ms)
+✔ waiting is not fake acceptance and does not reuse the old found deadline (19.162333ms)
+✔ priority expiry during a long pause resumes the saved standard time, not a renewed boost (32.86725ms)
+✔ late/out-of-order events and account changes cannot revive a paused or ended session (35.3895ms)
+✔ failed persistence rolls back ID/quota/coins/deadline together, and start retries are idempotent (14.617708ms)
+✔ invalid preference shape fails without publishing; unknown campus distance fails explicitly (38.881583ms)
+✔ authorized campus-area distances are persisted, symmetric and genuinely filter candidates (14.356291ms)
+✔ a connected Boolean without current consent provenance and a Conversation cannot claim a valid result (7.185375ms)
+✔ skip, expiry and no-result retries share admission, exclude prior candidates and never charge again (86.438416ms)
+✔ paid admission is debited once; retry failure rolls back links and never renews expired priority (42.897792ms)
+✔ deleting an earlier candidate cannot corrupt another account admission/retry links (25.161084ms)
+✔ 部分实听秒数可恢复，完整回执与账号、音频绑定，失败不公布状态 (70.895416ms)
+✔ 九位种子用户的头像与三张相册分离 (6.434792ms)
+✔ 两个 Discover 模式使用同一账号的校园、活动和持久化排序 (81.725958ms)
+✔ Liam 符合默认偏好，严格兴趣、性别、语言、目标均影响候选 (31.644166ms)
+✔ 听过回执在重载后保留，本人删除录音后无法回复 (22.676916ms)
+✔ 重新发布的真实媒体在另一账号的同组内排在最前，匹配排除无声用户 (37.107792ms)
+✔ 待处理匹配只把邀请者的语音提供给收件人 (1.666417ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 576.205792

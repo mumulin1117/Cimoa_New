@@ -256,7 +256,7 @@ defineExpose({ remeasure })
 .spotlight-guide--interactive .guide-card-footer { padding-top: 15.267rpx; }
 .spotlight-guide--interactive .guide-title { font-size: 34.351rpx; line-height: 1.25; }
 .spotlight-guide--interactive .guide-description { margin-top: 11.45rpx; }
-.spotlight-guide--interactive .guide-skip--inline { flex: none; margin-right: 0; font-size: 24.809rpx; }
+.spotlight-guide--interactive .guide-skip--inline { flex: none; margin-right: 0; font-size: 34rpx; }
 .guide-safe-top, .guide-safe-bottom { position: absolute; width: 1rpx; visibility: hidden; pointer-events: none; }
 .guide-safe-top { height: var(--app-safe-top, 0px); }
 .guide-safe-bottom { height: var(--app-safe-bottom, 0px); }
@@ -298,7 +298,7 @@ defineExpose({ remeasure })
   box-sizing: border-box;
   padding: 19.084rpx 38.168rpx 34.351rpx;
   border: 1px solid var(--cimoa-surface-guide-line);
-  border-radius: 53.435rpx;
+  border-radius: 32rpx;
   background: var(--cimoa-surface-guide-glass);
   box-shadow: var(--cimoa-shadow-guide-card);
   backdrop-filter: blur(30.534rpx);
@@ -321,9 +321,9 @@ defineExpose({ remeasure })
   gap: 19.084rpx;
 }
 .guide-heading { display: flex; align-items: center; gap: 19.084rpx; }
-.guide-kicker { color: var(--cimoa-text-settings-purple); font-size: 19.084rpx; font-weight: 700; letter-spacing: 2.29rpx; }
-.guide-counter { font-size: 24.809rpx; font-weight: 700; }
-.guide-counter-separator { color: var(--cimoa-text-secondary); font-weight: 500; }
+.guide-kicker { color: var(--cimoa-text-settings-purple); font-size: 24rpx; font-weight: 400; letter-spacing: 2.29rpx; line-height: 1.3; }
+.guide-counter { font-size: 24rpx; font-weight: 400; line-height: 1.3; }
+.guide-counter-separator { color: var(--cimoa-text-secondary); font-weight: 400; }
 .guide-skip {
   display: flex;
   align-items: center;
@@ -332,7 +332,7 @@ defineExpose({ remeasure })
   min-height: calc(84rpx * var(--app-touch-scale, 1));
   margin-right: -15.267rpx;
   color: var(--cimoa-text-secondary);
-  font-size: 26.718rpx;
+  font-size: 34rpx;
   font-weight: 600;
   border-radius: 22.901rpx;
 }
@@ -396,8 +396,8 @@ defineExpose({ remeasure })
   display: block;
   font-size: 43.893rpx;
   line-height: 1.22;
-  font-weight: 700;
-  letter-spacing: -0.954rpx;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   overflow-wrap: anywhere;
   text-wrap: pretty;
 }
@@ -445,8 +445,8 @@ defineExpose({ remeasure })
   border-radius: 49.618rpx;
   background: var(--cimoa-gradient-primary);
   color: var(--cimoa-text-inverse);
-  font-size: 30.534rpx;
-  font-weight: 700;
+  font-size: 34rpx;
+  font-weight: 600;
   line-height: 1.25;
   box-sizing: border-box;
 }
@@ -460,7 +460,7 @@ defineExpose({ remeasure })
   min-height: max(91.603rpx, calc(84rpx * var(--app-touch-scale, 1)));
   padding-right: 15.267rpx;
   color: var(--cimoa-text-secondary);
-  font-size: 28.626rpx;
+  font-size: 34rpx;
   font-weight: 600;
   border-radius: 26.718rpx;
 }

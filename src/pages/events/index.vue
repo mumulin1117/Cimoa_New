@@ -107,7 +107,9 @@ watch(() => store.session.current_user_id, reset_transient)
   </MainTabFrame>
 </template>
 
-<style scoped src="../../components/campusEventCard.css"></style>
+<style scoped src="../../components/campusEventCard.css">
+
+</style>
 <style scoped>
 .events-header { padding: 11.45rpx 38.168rpx 26.718rpx; }
 .events-toolbar { display: flex; align-items: center; justify-content: space-between; }
@@ -116,8 +118,8 @@ watch(() => store.session.current_user_id, reset_transient)
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 103.053rpx;
-  height: 103.053rpx;
+  width: 88rpx;
+  height: 88rpx;
   border-radius: 50%;
   background: var(--cimoa-surface-card);
   box-shadow: var(--cimoa-shadow-header);
@@ -156,7 +158,7 @@ watch(() => store.session.current_user_id, reset_transient)
   background: var(--cimoa-surface-card);
   box-shadow: var(--cimoa-shadow-header);
   font-size: 30.534rpx;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
   isolation: isolate;
   transition: transform var(--events-press-out) ease-out, box-shadow var(--events-press-out) ease-out;
@@ -164,19 +166,13 @@ watch(() => store.session.current_user_id, reset_transient)
 .events-title {
   display: block;
   margin-top: 26.718rpx;
-  font-size: 72.519rpx;
-  line-height: 1.04;
+  font-size: 56rpx;
+  line-height: 1.15;
   font-weight: 800;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.01em;
 }
 .events-subtitle { display: block; margin-top: 15.267rpx; font-size: 32.443rpx; color: var(--cimoa-text-secondary); }
-.events-tabs {
-  display: flex;
-  gap: 19.084rpx;
-  margin-top: 34.351rpx;
-  overflow-x: auto;
-  overflow-y: hidden;
-}
+.events-tabs { display: flex; gap: 19.084rpx; margin-top: 34.351rpx; overflow-x: auto; overflow-y: hidden; }
 .events-chip {
   position: relative;
   overflow: hidden;
@@ -224,7 +220,7 @@ watch(() => store.session.current_user_id, reset_transient)
   width: calc(100% - 83.969rpx);
   scroll-snap-align: start;
   scroll-margin-left: 38.168rpx;
-  border-radius: 49.618rpx;
+  border-radius: 32rpx;
   background: var(--cimoa-surface-card);
   box-shadow: var(--cimoa-shadow-event-card);
   overflow: hidden;
@@ -280,8 +276,8 @@ watch(() => store.session.current_user_id, reset_transient)
   color: var(--cimoa-text-inverse);
   background: var(--cimoa-gradient-primary);
   box-shadow: var(--cimoa-shadow-event-join);
-  font-size: 36.26rpx;
-  font-weight: 700;
+  font-size: 34rpx;
+  font-weight: 600;
   cursor: pointer;
   isolation: isolate;
   transition: transform var(--events-press-out) ease-out, box-shadow var(--events-press-out) ease-out;
@@ -308,7 +304,7 @@ watch(() => store.session.current_user_id, reset_transient)
   justify-content: center;
   gap: 22.901rpx;
   margin-top: 22.901rpx;
-  font-size: 30.534rpx;
+  font-size: 34rpx;
   font-weight: 600;
 }
 .event-manage-link { color: var(--cimoa-text-event-link); }
@@ -320,7 +316,7 @@ watch(() => store.session.current_user_id, reset_transient)
   gap: 22.901rpx;
   margin: 7.634rpx 38.168rpx 34.351rpx;
   padding: 45.802rpx;
-  border-radius: 45.802rpx;
+  border-radius: 32rpx;
   background: var(--cimoa-surface-empty);
   color: var(--cimoa-text-secondary);
   font-size: 30.534rpx;
@@ -328,9 +324,21 @@ watch(() => store.session.current_user_id, reset_transient)
 }
 .events-state [role="button"] { color: var(--cimoa-text-link); cursor: pointer; }
 .events-loading-mark { flex: none; width: 61.069rpx; height: 61.069rpx; }
-@keyframes events-action-sheen { from { opacity: 0; transform: translateX(0) skewX(-14deg); } 24% { opacity: 1; } to { opacity: 0; transform: translateX(310%) skewX(-14deg); } }
-@keyframes event-cover-shine { from { opacity: 0; transform: translateX(0) skewX(-14deg); } 22% { opacity: 1; } to { opacity: 0; transform: translateX(320%) skewX(-14deg); } }
-@keyframes event-card-edge { from { opacity: 0; background-position: 135% 50%; } 24% { opacity: 1; } to { opacity: 0; background-position: -35% 50%; } }
+@keyframes events-action-sheen {
+  from { opacity: 0; transform: translateX(0) skewX(-14deg); }
+  24% { opacity: 1; }
+  to { opacity: 0; transform: translateX(310%) skewX(-14deg); }
+}
+@keyframes event-cover-shine {
+  from { opacity: 0; transform: translateX(0) skewX(-14deg); }
+  22% { opacity: 1; }
+  to { opacity: 0; transform: translateX(320%) skewX(-14deg); }
+}
+@keyframes event-card-edge {
+  from { opacity: 0; background-position: 135% 50%; }
+  24% { opacity: 1; }
+  to { opacity: 0; background-position: -35% 50%; }
+}
 @media (prefers-reduced-motion: reduce) {
   .events-me, .events-upcoming, .events-person-icon, .events-icon, .events-chip, .event-card, .event-join { transition: none; }
   .events-me[data-touch-state], .events-upcoming[data-touch-state], .events-chip[data-touch-state], .event-card[data-touch-state], .event-join[data-touch-state] { transform: none; }

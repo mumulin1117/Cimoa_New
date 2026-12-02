@@ -50,7 +50,7 @@ const logout = async () => {
 <style scoped>
 .settings-label { display: block; font-size: 28.626rpx; color: var(--cimoa-text-auth-placeholder); margin: 41.985rpx 0 19.084rpx; }
 .settings-label:first-child { margin-top: 38.168rpx; }
-.settings-card { padding: 0 34.351rpx; background: var(--cimoa-surface-card); border-radius: 45.802rpx; box-shadow: var(--cimoa-shadow-card); }
+.settings-card { padding: 0 34.351rpx; background: var(--cimoa-surface-card); border-radius: 32rpx; box-shadow: var(--cimoa-shadow-card); }
 .settings-row { display: flex; align-items: center; gap: 22.901rpx; min-height: 114.504rpx; cursor: pointer; }
 .settings-card .settings-row + .settings-row { border-top: 1px solid var(--cimoa-surface-event-divider); }
 .settings-row > text { flex: 1; min-width: 0; font-size: 32.443rpx; font-weight: 600; }
@@ -84,6 +84,6 @@ const logout = async () => {
 .settings-action-icon { width: 43.893rpx; height: 43.893rpx; flex: none; }
 .logout-row, .delete-row { padding: 15.267rpx 34.351rpx; border-radius: 45.802rpx; margin-top: 41.985rpx; background: var(--cimoa-surface-deep); color: var(--cimoa-text-inverse); }
 .logout-row .settings-chevron, .delete-row .settings-chevron { color: inherit; }
-.logout-row > text, .delete-row > text { font-weight: 700; }
+.logout-row > text, .delete-row > text { font-weight: 600; }
 .delete-row { margin-top: 19.084rpx; background: var(--cimoa-surface-settings-danger); color: var(--cimoa-text-settings-danger); }
 </style>

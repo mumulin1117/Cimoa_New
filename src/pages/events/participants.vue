@@ -33,9 +33,9 @@ const person = async id => {
 </template>
 
 <style scoped>
-.event-person-name { font-weight: 800; letter-spacing: -0.02em; }
+.event-person-name { font-weight: 600; letter-spacing: -0.01em; }
 .event-person-meta { margin-top: 3.817rpx; }
-.event-person-badge { font-weight: 600; }
+.event-person-badge { font-weight: 400; }
 .event-people-search { gap: 19.084rpx; }
 .event-people-search .event-page-icon { width: 38.168rpx; height: 38.168rpx; }
 </style>

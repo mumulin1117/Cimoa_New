@@ -57,14 +57,29 @@ const support = async () => {
 </template>
 
 <style scoped>
-.report-detail-card { padding: 11.45rpx 34.351rpx 22.901rpx; border-radius: 45.802rpx; background: var(--cimoa-surface-card); box-shadow: var(--cimoa-shadow-card); overflow-wrap: anywhere; }
-.report-detail-row { display: flex; align-items: center; justify-content: space-between; gap: 22.901rpx; min-height: 99.237rpx; border-bottom: 1px solid var(--cimoa-surface-event-divider); }
+.report-detail-card { padding: 11.45rpx 34.351rpx 22.901rpx; border-radius: 32rpx; background: var(--cimoa-surface-card); box-shadow: var(--cimoa-shadow-card); overflow-wrap: anywhere; }
+.report-detail-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22.901rpx;
+  min-height: 99.237rpx;
+  border-bottom: 1px solid var(--cimoa-surface-event-divider);
+}
 .report-detail-row:last-child { border-bottom: 0; }
 .report-detail-row > text:first-child { flex: none; color: var(--cimoa-text-secondary); font-size: 30.534rpx; }
-.report-detail-row > text:last-child { min-width: 0; max-width: 62%; text-align: right; font-size: 30.534rpx; font-weight: 700; }
+.report-detail-row > text:last-child { min-width: 0; max-width: 62%; text-align: right; font-size: 30.534rpx; font-weight: 600; }
 .report-detail-status { color: var(--cimoa-text-verification-pill); }
 .report-detail-reference { font-size: 22.901rpx !important; overflow-wrap: anywhere; }
-.report-detail-heading { display: block; margin-top: 34.351rpx; font-size: 32.443rpx; font-weight: 700; }
-.report-detail-description { display: block; margin-top: 15.267rpx; color: var(--cimoa-text-profile-bio); font-size: 31.489rpx; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.report-detail-heading { display: block; margin-top: 34.351rpx; font-size: 32.443rpx; font-weight: 600; }
+.report-detail-description {
+  display: block;
+  margin-top: 15.267rpx;
+  color: var(--cimoa-text-profile-bio);
+  font-size: 31.489rpx;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 .report-detail-note { display: block; margin-top: 30.534rpx; color: var(--cimoa-text-auth-placeholder); font-size: 28.626rpx; line-height: 1.5; }
 </style>

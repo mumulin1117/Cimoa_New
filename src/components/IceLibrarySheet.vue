@@ -13,6 +13,15 @@ const emit = defineEmits(['close', 'choose'])
 <style scoped>
 .ice-library :deep(.event-dialog-panel) { top: calc(var(--app-safe-top, 0px) + 125.954rpx); }
 .library-list { display: flex; flex-direction: column; gap: 19.084rpx; margin-top: 30.534rpx; }
-.library-question { padding: 30.534rpx 34.351rpx; border-radius: 38.168rpx; background: var(--cimoa-surface-card); border: 3.817rpx solid var(--cimoa-surface-onboarding-border); box-shadow: var(--cimoa-shadow-auth-input); font-size: 31.489rpx; font-weight: 600; line-height: 1.4; }
-.library-question.selected { background: var(--cimoa-gradient-card-fill) padding-box, var(--cimoa-gradient-primary) border-box; border-color: var(--cimoa-surface-transparent); font-weight: 700; }
+.library-question {
+  padding: 30.534rpx 34.351rpx;
+  border-radius: 38.168rpx;
+  background: var(--cimoa-surface-card);
+  border: 3.817rpx solid var(--cimoa-surface-onboarding-border);
+  box-shadow: var(--cimoa-shadow-auth-input);
+  font-size: 31.489rpx;
+  font-weight: 400;
+  line-height: 1.4;
+}
+.library-question.selected { background: var(--cimoa-gradient-card-fill) padding-box, var(--cimoa-gradient-primary) border-box; border-color: var(--cimoa-surface-transparent); font-weight: 400; }
 </style>

@@ -16,6 +16,6 @@ const emit = defineEmits(['close', 'confirm'])
 
 <style scoped>
 .delete-account-dialog :deep(.event-dialog-copy) { margin-top: 15.267rpx; font-size: 30.534rpx; }
-.delete-account-dialog :deep(.event-dialog-primary) { min-height: 110.687rpx; }
+.delete-account-dialog :deep(.event-dialog-primary) { min-height: 100rpx; }
 .delete-account-dialog :deep(.event-dialog-secondary) { min-height: 99.237rpx; margin-top: 0; color: var(--cimoa-text-settings-danger); }
 </style>

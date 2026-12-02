@@ -33,7 +33,7 @@ const rows = computed(() => verification.value ? [
   gap: 22.901rpx;
   padding: 49.618rpx 38.168rpx;
   background: var(--cimoa-surface-card);
-  border-radius: 45.802rpx;
+  border-radius: 32rpx;
   box-shadow: var(--cimoa-shadow-card);
 }
 .verification-badge {
@@ -48,8 +48,8 @@ const rows = computed(() => verification.value ? [
   color: var(--cimoa-text-inverse);
 }
 .verification-badge > view { width: 64.885rpx; height: 64.885rpx; }
-.verification-summary > text { font-size: 43.893rpx; font-weight: 800; letter-spacing: -.03em; text-align: center; }
-.verification-details { margin-top: 30.534rpx; padding: 11.45rpx 34.351rpx 22.901rpx; background: var(--cimoa-surface-card); border-radius: 45.802rpx; box-shadow: var(--cimoa-shadow-card); }
+.verification-summary > text { font-size: 43.893rpx; font-weight: 600; letter-spacing: -0.01em; text-align: center; }
+.verification-details { margin-top: 30.534rpx; padding: 11.45rpx 34.351rpx 22.901rpx; background: var(--cimoa-surface-card); border-radius: 32rpx; box-shadow: var(--cimoa-shadow-card); }
 .verification-row {
   display: flex;
   align-items: center;
@@ -61,7 +61,7 @@ const rows = computed(() => verification.value ? [
   font-size: 32.443rpx;
 }
 .verification-row > text:first-child { color: var(--cimoa-text-secondary); flex: none; }
-.verification-row > text:last-child { font-weight: 700; min-width: 0; text-align: right; overflow-wrap: anywhere; }
+.verification-row > text:last-child { font-weight: 600; min-width: 0; text-align: right; overflow-wrap: anywhere; }
 .verification-note {
   display: block;
   font-size: 28.626rpx;

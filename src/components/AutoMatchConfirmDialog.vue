@@ -22,7 +22,7 @@ const act=name=>{if(!props.busy)emit('action',name)}
 <style scoped>
 .match-confirm { -webkit-font-smoothing: antialiased; line-height: normal; --event-dialog-bottom: 0px; }
 .match-confirm :deep(.event-dialog-panel) { padding-bottom: calc(64.885rpx + var(--app-safe-bottom)); }
-.match-sheet-title { font-size: 47.709rpx; font-weight: 800; letter-spacing: -0.03em; }
+.match-sheet-title { font-size: 47.709rpx; font-weight: 600; letter-spacing: -0.01em; }
 .match-sheet-copy { margin-top: 11.45rpx; font-size: 30.534rpx; color: var(--cimoa-text-secondary); text-wrap: pretty; }
 .match-sheet-rows { margin-top: 30.534rpx; }
 .match-sheet-rows > view {
@@ -34,25 +34,25 @@ const act=name=>{if(!props.busy)emit('action',name)}
   font-size: 32.442rpx;
 }
 .match-sheet-rows > view > view:first-child { color: var(--cimoa-text-secondary); }
-.match-sheet-rows > view > view:last-child { font-weight: 700; }
+.match-sheet-rows > view > view:last-child { font-weight: 600; }
 .match-sheet-primary, .match-sheet-secondary, .match-sheet-cancel {
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   text-align: center;
-  font-size: 34.351rpx;
+  font-size: 34rpx;
   font-weight: 600;
 }
 .match-sheet-primary {
-  height: 114.503rpx;
+  height: 100rpx;
   margin-top: 38.167rpx;
   border-radius: 57.251rpx;
   background: var(--cimoa-gradient-primary);
   color: var(--cimoa-text-inverse);
   box-shadow: var(--cimoa-shadow-auth-action);
-  font-size: 36.259rpx;
-  font-weight: 700;
+  font-size: 34rpx;
+  font-weight: 600;
 }
 .match-sheet-secondary { height: 106.87rpx; margin-top: 19.083rpx; border-radius: 53.435rpx; }
 .match-sheet-tinted { background: var(--cimoa-surface-tinted); }

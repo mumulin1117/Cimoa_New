@@ -32,7 +32,7 @@ const change = delta => { if (photos.value.length > 1) index.value = (index.valu
   width: 100%;
   aspect-ratio: 3 / 4;
   overflow: hidden;
-  border-radius: 45.802rpx;
+  border-radius: 32rpx;
   box-shadow: var(--cimoa-shadow-connection-photo);
 }
 .received-photo { position: absolute; inset: 0; cursor: pointer; }
@@ -53,7 +53,7 @@ const change = delta => { if (photos.value.length > 1) index.value = (index.valu
 .received-song image { flex: none; width: 83.969rpx; height: 83.969rpx; border-radius: 22.901rpx; }
 .received-song > view:nth-child(2) { flex: 1; min-width: 0; }
 .received-song text { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.received-song text:first-child { color: var(--cimoa-text-inverse); font-size: 29.58rpx; font-weight: 700; }
+.received-song text:first-child { color: var(--cimoa-text-inverse); font-size: 29.58rpx; font-weight: 600; }
 .received-song text:last-child { color: var(--cimoa-text-profile-song-artist); font-size: 24.809rpx; }
 .received-song-mark {
   display: flex;
@@ -88,7 +88,7 @@ const change = delta => { if (photos.value.length > 1) index.value = (index.valu
 }
 .received-dots view { flex: 1; height: 5.725rpx; border-radius: 3.817rpx; background: var(--cimoa-surface-profile-dot-inactive); }
 .received-dots .active { background: var(--cimoa-surface-card); }
-.received-card { margin-top: 30.534rpx; padding: 34.351rpx; border-radius: 45.802rpx; background: var(--cimoa-surface-card); box-shadow: var(--cimoa-shadow-connection-profile); }
+.received-card { margin-top: 30.534rpx; padding: 34.351rpx; border-radius: 32rpx; background: var(--cimoa-surface-card); box-shadow: var(--cimoa-shadow-connection-profile); }
 .received-tags { display: flex; flex-wrap: wrap; gap: 15.267rpx; margin-top: 38.168rpx; }
 .received-chip {
   display: flex;
@@ -100,17 +100,17 @@ const change = delta => { if (photos.value.length > 1) index.value = (index.valu
   background: var(--cimoa-surface-tinted);
   color: var(--cimoa-text-profile-bio);
   font-size: 26.718rpx;
-  font-weight: 500;
+  font-weight: 400;
 }
 .received-tag-icon { width: 34.351rpx; height: 34.351rpx; color: var(--cimoa-text-title); }
 .received-emoji { font-size: 32.443rpx; line-height: 1; }
 .received-bio {
-  font-family: Caveat, cursive;
-  font-size: 51.527rpx;
-  font-weight: 600;
-  line-height: 1.25;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif !important;
+  font-size: 34rpx;
+  font-weight: 400;
+  line-height: 1.5;
   color: var(--cimoa-text-profile-bio);
-  text-align: center;
+  text-align: left;
   text-wrap: balance;
 }
 .received-section {
@@ -118,7 +118,7 @@ const change = delta => { if (photos.value.length > 1) index.value = (index.valu
   align-items: center;
   gap: 19.084rpx;
   font-size: 41.985rpx;
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: -.02em;
 }
 .received-section > view {

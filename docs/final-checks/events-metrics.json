@@ -1,0 +1,23 @@
+{
+  ".voice-card": {
+    "width": 336.84375,
+    "height": 56,
+    "font": "16px",
+    "weight": "400",
+    "lineHeight": "normal"
+  },
+  ".voice-card .avatar": {
+    "width": 44,
+    "height": 44,
+    "font": "16px",
+    "weight": "400",
+    "lineHeight": "normal"
+  },
+  ".campus-album": null,
+  ".reply": null,
+  ".answer-avatar": null,
+  ".found-connect": null,
+  ".tabbar-area": null,
+  ".tabbar": null,
+  ".profile-bio": null
+}

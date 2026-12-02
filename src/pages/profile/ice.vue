@@ -27,7 +27,7 @@ const save = () => { const patch = { questions: [...questions.value] }; error.va
   </ProfileEditorFrame>
 </template>
 <style scoped>
-.ice-count { color: var(--cimoa-text-auth-placeholder); font-size: 27.672rpx; font-weight: 700; }
+.ice-count { color: var(--cimoa-text-auth-placeholder); font-size: 24rpx; font-weight: 400; line-height: 1.3; }
 .chosen-list, .question-library { display: flex; flex-direction: column; gap: 19.084rpx; margin-top: 22.901rpx; }
 .chosen-question {
   display: flex;
@@ -35,7 +35,7 @@ const save = () => { const patch = { questions: [...questions.value] }; error.va
   gap: 22.901rpx;
   padding: 30.534rpx 34.351rpx;
   background: var(--cimoa-surface-card);
-  border-radius: 45.802rpx;
+  border-radius: 32rpx;
   box-shadow: var(--cimoa-shadow-card);
 }
 .question-number {
@@ -49,9 +49,9 @@ const save = () => { const patch = { questions: [...questions.value] }; error.va
   background: var(--cimoa-gradient-primary);
   color: var(--cimoa-text-inverse);
   font-size: 26.718rpx;
-  font-weight: 800;
+  font-weight: 400;
 }
-.chosen-question > text { flex: 1; min-width: 0; font-size: 31.489rpx; font-weight: 600; }
+.chosen-question > text { flex: 1; min-width: 0; font-size: 31.489rpx; font-weight: 400; }
 .question-remove {
   flex: none;
   display: flex;
@@ -62,7 +62,7 @@ const save = () => { const patch = { questions: [...questions.value] }; error.va
   color: var(--cimoa-text-profile-chevron);
 }
 .question-remove svg { width: 32.443rpx; height: 32.443rpx; }
-.ice-label { display: block; font-size: 32.443rpx; font-weight: 700; margin-top: 41.985rpx; }
+.ice-label { display: block; font-size: 24rpx; font-weight: 400; margin-top: 41.985rpx; line-height: 1.3; }
 .library-question {
   padding: 30.534rpx 34.351rpx;
   border-radius: 38.168rpx;
@@ -71,7 +71,7 @@ const save = () => { const patch = { questions: [...questions.value] }; error.va
   box-shadow: var(--cimoa-shadow-auth-input);
   font-size: 31.489rpx;
 }
-.library-question.selected { background: var(--cimoa-surface-accent-lavender); border-color: var(--cimoa-brand-purple); font-weight: 700; }
+.library-question.selected { background: var(--cimoa-surface-accent-lavender); border-color: var(--cimoa-brand-purple); font-weight: 400; }
 .custom-question {
   display: flex;
   align-items: center;
@@ -84,5 +84,5 @@ const save = () => { const patch = { questions: [...questions.value] }; error.va
   box-shadow: var(--cimoa-shadow-auth-input);
 }
 .custom-question input { flex: 1; min-width: 0; font-size: 32.443rpx; }
-.custom-question > view { flex: none; font-size: 30.534rpx; font-weight: 700; color: var(--cimoa-text-link); }
+.custom-question > view { flex: none; font-size: 30.534rpx; font-weight: 400; color: var(--cimoa-text-link); }
 </style>

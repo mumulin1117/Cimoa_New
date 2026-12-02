@@ -89,9 +89,15 @@ onUnmounted(()=>{cancel_range_drags();range_drags.forEach(({dispose})=>dispose()
 </Teleport>
 </template>
 <style scoped>
-.matching-options { display: grid; gap: 16rpx; margin: 24rpx 32rpx; font-size: 28rpx; line-height: 1.4; color: var(--cimoa-text-primary); }
+.matching-options {
+  display: grid;
+  gap: 16rpx;
+  margin: 24rpx 32rpx;
+  font-size: 28rpx;
+  line-height: 1.4;
+  color: var(--cimoa-text-primary);
+}
 .matching-options picker, .matching-options label { display: block; padding: 24rpx; background: var(--cimoa-surface-tinted); border-radius: 16rpx; margin-bottom: 8rpx; }
-
 .auto-match-page { -webkit-font-smoothing: antialiased; line-height: normal; }
 .am-error {
   display: block;
@@ -110,8 +116,9 @@ onUnmounted(()=>{cancel_range_drags();range_drags.forEach(({dispose})=>dispose()
   height: 83.969rpx;
   padding: 0 30.534rpx;
   border-radius: 41.984rpx;
-  font-size: 30.534rpx;
-  font-weight: 700;
+  font-size: 24rpx;
+  font-weight: 400;
+  line-height: 1.3;
 }
 .am-emoji { font-size: 36.259rpx; line-height: 1; flex: none; }
 .am-1513-1 {
@@ -141,16 +148,17 @@ onUnmounted(()=>{cancel_range_drags();range_drags.forEach(({dispose})=>dispose()
 .am-1517-5 {
   flex: 1;
   text-align: center;
-  font-size: 40.076rpx;
+  font-size: 56rpx;
   font-weight: 800;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.01em;
   margin-right: 87.787rpx;
+  line-height: 1.15;
 }
 .am-1519-6 { padding: 0 38.168rpx 45.802rpx; box-sizing: border-box; }
 .am-1521-7 { display: flex; align-items: center; justify-content: space-between; margin-top: 11.451rpx; }
 .am-1522-8 { display: flex; align-items: center; gap: 19.084rpx; }
 .am-1522-9 { width: 49.619rpx; flex: none; height: 49.619rpx; flex: none; }
-.am-1522-12 { font-size: 36.259rpx; font-weight: 700; }
+.am-1522-12 { font-size: 36.259rpx; font-weight: 600; }
 .am-1523-13 { font-size: 28.625rpx; color: var(--cimoa-text-connection-muted); }
 .am-1525-14 {
   position: relative;
@@ -192,7 +200,7 @@ onUnmounted(()=>{cancel_range_drags();range_drags.forEach(({dispose})=>dispose()
 }
 .am-1533-19 { display: flex; align-items: center; gap: 19.084rpx; margin-top: 49.619rpx; cursor: pointer; }
 .am-1534-20 { width: 49.619rpx; flex: none; height: 49.619rpx; flex: none; }
-.am-1534-24 { font-size: 36.259rpx; font-weight: 700; }
+.am-1534-24 { font-size: 36.259rpx; font-weight: 600; }
 .am-1536-25 {
   display: flex;
   align-items: center;
@@ -207,7 +215,7 @@ onUnmounted(()=>{cancel_range_drags();range_drags.forEach(({dispose})=>dispose()
 .am-1538-27 { width: 32.443rpx; flex: none; height: 32.443rpx; flex: none; }
 .am-1541-29 { display: flex; align-items: center; gap: 19.084rpx; margin-top: 49.619rpx; }
 .am-1541-30 { width: 49.619rpx; flex: none; height: 49.619rpx; flex: none; }
-.am-1541-34 { font-size: 36.259rpx; font-weight: 700; }
+.am-1541-34 { font-size: 36.259rpx; font-weight: 600; }
 .am-1542-35 { display: flex; flex-wrap: wrap; gap: 19.084rpx; margin-top: 22.901rpx; }
 .am-1544-37 {
   height: 87.787rpx;
@@ -223,7 +231,7 @@ onUnmounted(()=>{cancel_range_drags();range_drags.forEach(({dispose})=>dispose()
 .am-1548-38 { display: flex; align-items: center; justify-content: space-between; margin-top: 49.619rpx; }
 .am-1549-39 { display: flex; align-items: center; gap: 19.084rpx; }
 .am-1549-40 { width: 49.619rpx; flex: none; height: 49.619rpx; flex: none; }
-.am-1549-43 { font-size: 36.259rpx; font-weight: 700; }
+.am-1549-43 { font-size: 36.259rpx; font-weight: 600; }
 .am-1550-44 { font-size: 28.625rpx; color: var(--cimoa-text-connection-muted); }
 .am-1552-45 {
   position: relative;
@@ -266,7 +274,7 @@ onUnmounted(()=>{cancel_range_drags();range_drags.forEach(({dispose})=>dispose()
 .am-1560-50 { display: flex; align-items: center; justify-content: space-between; margin-top: 49.619rpx; }
 .am-1561-51 { display: flex; align-items: center; gap: 19.084rpx; }
 .am-1561-52 { width: 49.619rpx; flex: none; height: 49.619rpx; flex: none; }
-.am-1561-54 { font-size: 36.259rpx; font-weight: 700; }
+.am-1561-54 { font-size: 36.259rpx; font-weight: 600; }
 .am-1562-55 { display: flex; align-items: center; gap: 19.084rpx; }
 .am-1562-56 { font-size: 28.625rpx; color: var(--cimoa-text-connection-muted); }
 .am-1562-57 { font-size: 28.625rpx; font-weight: 600; color: var(--cimoa-text-link); cursor: pointer; }
@@ -280,7 +288,7 @@ onUnmounted(()=>{cancel_range_drags();range_drags.forEach(({dispose})=>dispose()
   background: var(--cimoa-surface-tinted);
   cursor: pointer;
 }
-.am-1565-59 { flex: 1; font-size: 32.442rpx; font-weight: 600; }
+.am-1565-59 { flex: 1; font-size: 32.442rpx; font-weight: 400; }
 .am-1566-60 { width: 32.443rpx; flex: none; height: 32.443rpx; flex: none; }
 .am-1568-62 { display: flex; flex-wrap: wrap; gap: 19.084rpx; margin-top: 19.084rpx; }
 .am-1570-64 {
@@ -297,7 +305,7 @@ onUnmounted(()=>{cancel_range_drags();range_drags.forEach(({dispose})=>dispose()
 }
 .am-1574-65 { display: flex; align-items: center; gap: 19.084rpx; margin-top: 49.619rpx; }
 .am-1574-66 { width: 49.619rpx; flex: none; height: 49.619rpx; flex: none; }
-.am-1574-69 { font-size: 36.259rpx; font-weight: 700; }
+.am-1574-69 { font-size: 36.259rpx; font-weight: 600; }
 .am-1575-70 { display: flex; flex-wrap: wrap; gap: 19.084rpx; margin-top: 22.901rpx; }
 .am-1577-72 {
   height: 87.787rpx;
@@ -312,7 +320,7 @@ onUnmounted(()=>{cancel_range_drags();range_drags.forEach(({dispose})=>dispose()
 }
 .am-1581-73 { display: flex; align-items: center; gap: 19.084rpx; margin-top: 49.619rpx; }
 .am-1581-74 { width: 49.619rpx; flex: none; height: 49.619rpx; flex: none; }
-.am-1581-76 { font-size: 36.259rpx; font-weight: 700; }
+.am-1581-76 { font-size: 36.259rpx; font-weight: 600; }
 .am-1582-77 { display: flex; flex-wrap: wrap; gap: 19.084rpx; margin-top: 22.901rpx; }
 .am-1584-79 {
   height: 87.787rpx;
@@ -327,7 +335,7 @@ onUnmounted(()=>{cancel_range_drags();range_drags.forEach(({dispose})=>dispose()
 }
 .am-1588-80 { display: flex; align-items: center; gap: 19.084rpx; margin-top: 49.619rpx; }
 .am-1588-81 { width: 49.619rpx; flex: none; height: 49.619rpx; flex: none; }
-.am-1588-84 { font-size: 36.259rpx; font-weight: 700; }
+.am-1588-84 { font-size: 36.259rpx; font-weight: 600; }
 .am-1589-85 { display: flex; flex-wrap: wrap; gap: 19.084rpx; margin-top: 22.901rpx; }
 .am-1591-87 {
   height: 87.787rpx;
@@ -343,7 +351,7 @@ onUnmounted(()=>{cancel_range_drags();range_drags.forEach(({dispose})=>dispose()
 .am-1595-88 { display: flex; align-items: center; justify-content: space-between; margin-top: 49.619rpx; }
 .am-1596-89 { display: flex; align-items: center; gap: 19.084rpx; }
 .am-1596-90 { width: 49.619rpx; flex: none; height: 49.619rpx; flex: none; }
-.am-1596-93 { font-size: 36.259rpx; font-weight: 700; }
+.am-1596-93 { font-size: 36.259rpx; font-weight: 600; }
 .am-1597-94 { font-size: 28.625rpx; color: var(--cimoa-text-connection-muted); }
 .am-1599-95 {
   position: relative;
@@ -374,7 +382,7 @@ onUnmounted(()=>{cancel_range_drags();range_drags.forEach(({dispose})=>dispose()
 }
 .am-1606-99 { z-index: 20; padding: 0 38.168rpx 64.886rpx; flex: none; }
 .am-1606-100 {
-  height: 114.504rpx;
+  height: 100rpx;
   border-radius: 57.252rpx;
   background: var(--cimoa-gradient-primary);
   display: flex;
@@ -383,7 +391,7 @@ onUnmounted(()=>{cancel_range_drags();range_drags.forEach(({dispose})=>dispose()
   cursor: pointer;
   box-shadow: var(--cimoa-shadow-connection-action);
 }
-.am-1606-101 { font-size: 36.259rpx; font-weight: 700; color: var(--cimoa-text-inverse); }
+.am-1606-101 { font-size: 34rpx; font-weight: 600; color: var(--cimoa-text-inverse); }
 @keyframes cPulse {
   0%,100% { transform: scale(0.94); opacity: 0.16; }
   50% { transform: scale(1.04); opacity: 0.3; }

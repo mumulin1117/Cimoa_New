@@ -58,19 +58,46 @@ const trigger_submit = () => {
 @import './auth.css';
 </style>
 <style scoped>
-.signup-hint { display: block; margin-top: 11.45rpx; font-size: 26.718rpx; font-weight: 600; color: var(--cimoa-text-auth-placeholder); }
+.signup-hint { display: block; margin-top: 11.45rpx; font-size: 26.718rpx; font-weight: 400; color: var(--cimoa-text-auth-placeholder); }
 .signup-valid { color: var(--cimoa-status-success); }
 .signup-mismatch { color: var(--cimoa-status-danger); }
 .signup-strength { display: flex; gap: 9.542rpx; margin-top: 15.267rpx; }
-.signup-strength-segment { flex: 1; height: 5.725rpx; overflow: hidden; border-radius: 5.725rpx; background: var(--cimoa-surface-auth-check-track); transition: transform var(--auth-press-out) ease,background var(--auth-press-out) ease; transform-origin: left center; }
+.signup-strength-segment {
+  flex: 1;
+  height: 5.725rpx;
+  overflow: hidden;
+  border-radius: 5.725rpx;
+  background: var(--cimoa-surface-auth-check-track);
+  transition: transform var(--auth-press-out) ease,background var(--auth-press-out) ease;
+  transform-origin: left center;
+}
 .signup-strength-segment.is-active { background: var(--cimoa-gradient-auth-heading-mark); animation: signup-strength-fill var(--auth-press-out) ease-out both; }
 .signup-strength-segment.is-complete { background: var(--cimoa-status-success); }
-.signup-confirmed { display: flex; align-items: center; justify-content: center; flex: none; width: 45.802rpx; height: 45.802rpx; border-radius: 22.901rpx; background: var(--cimoa-surface-auth-check-track); color: var(--cimoa-status-success); animation: signup-confirm-pop var(--auth-press-out) ease-out both; }
+.signup-confirmed {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 45.802rpx;
+  height: 45.802rpx;
+  border-radius: 22.901rpx;
+  background: var(--cimoa-surface-auth-check-track);
+  color: var(--cimoa-status-success);
+  animation: signup-confirm-pop var(--auth-press-out) ease-out both;
+}
 .signup-confirmed .source-icon { width: 30.534rpx; height: 30.534rpx; }
 .signup-note { display: block; margin-top: 30.534rpx; font-size: 28.626rpx; color: var(--cimoa-text-auth-muted); text-wrap: pretty; }
 .signup-page :deep(.auth-error-box) { line-height: normal; }
 .signup-page.signup-page--keyboard :deep(.auth-footer) { display: none; }
-@keyframes signup-strength-fill { from { opacity: .35; transform: scaleX(.35); } to { opacity: 1; transform: scaleX(1); } }
-@keyframes signup-confirm-pop { from { opacity: 0; transform: scale(.65) rotate(-10deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
-@media (prefers-reduced-motion: reduce) { .signup-strength-segment.is-active, .signup-confirmed { animation: none; } }
+@keyframes signup-strength-fill {
+  from { opacity: .35; transform: scaleX(.35); }
+  to { opacity: 1; transform: scaleX(1); }
+}
+@keyframes signup-confirm-pop {
+  from { opacity: 0; transform: scale(.65) rotate(-10deg); }
+  to { opacity: 1; transform: scale(1) rotate(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .signup-strength-segment.is-active, .signup-confirmed { animation: none; }
+}
 </style>

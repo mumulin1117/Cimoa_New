@@ -1,7 +1,7 @@
 .settings-page-section-title {
   display: block;
   font-size: 32.443rpx;
-  font-weight: 700;
+  font-weight: 600;
 }
 .settings-page-stack {
   display: flex;
@@ -25,7 +25,7 @@
 .settings-page-choice.selected {
   border: 2px solid transparent;
   background: var(--cimoa-gradient-card-fill) padding-box, var(--cimoa-gradient-primary) border-box;
-  font-weight: 700;
+  font-weight: 600;
 }
 .settings-page-note {
   display: block;
@@ -40,7 +40,7 @@
   gap: 22.901rpx;
   min-height: 110.687rpx;
   padding: 15.267rpx 34.351rpx;
-  border-radius: 45.802rpx;
+  border-radius: 32rpx;
   background: var(--cimoa-surface-card);
   box-shadow: var(--cimoa-shadow-card);
 }
@@ -60,6 +60,6 @@
   display: block;
   color: var(--cimoa-text-title);
   font-size: 38.168rpx;
-  font-weight: 700;
+  font-weight: 600;
 }
 .settings-page-empty-copy { display: block; margin-top: 15.267rpx; font-size: 28.626rpx; line-height: 1.45; }

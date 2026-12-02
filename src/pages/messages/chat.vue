@@ -263,11 +263,12 @@ const open_voice = () => { if (!locked.value && !access_error.value) { error.val
   display: block;
   overflow: hidden;
   color: var(--cimoa-text-title);
-  font-size: 45.802rpx;
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  font-size: 40rpx;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   text-overflow: ellipsis;
   white-space: nowrap;
+  line-height: 1.2;
 }
 .chat-connection-status {
   display: flex;
@@ -275,7 +276,8 @@ const open_voice = () => { if (!locked.value && !access_error.value) { error.val
   gap: 11.45rpx;
   margin-top: 1.908rpx;
   color: var(--cimoa-text-secondary);
-  font-size: 28.626rpx;
+  font-size: 24rpx;
+  line-height: 1.3;
 }
 .chat-status-dot { width: 17.176rpx; height: 17.176rpx; border-radius: 50%; background: var(--cimoa-status-connection-indicator); }
 .chat-call .chat-icon { width: 64.885rpx; height: 64.885rpx; }
@@ -298,12 +300,12 @@ const open_voice = () => { if (!locked.value && !access_error.value) { error.val
 .chat-bubble {
   max-width: 100%;
   padding: 26.718rpx 34.351rpx;
-  border-radius: 49.618rpx;
+  border-radius: 32rpx;
   background: var(--cimoa-surface-card);
   box-shadow: var(--cimoa-shadow-connection-chat-received);
   color: var(--cimoa-text-title);
   font-size: 34.351rpx;
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1.35;
   text-wrap: pretty;
   overflow-wrap: anywhere;
@@ -314,7 +316,7 @@ const open_voice = () => { if (!locked.value && !access_error.value) { error.val
 .chat-state {
   margin: 45.802rpx 38.168rpx;
   padding: 45.802rpx;
-  border-radius: 45.802rpx;
+  border-radius: 32rpx;
   color: var(--cimoa-text-secondary);
   background: var(--cimoa-surface-empty);
   font-size: 30.534rpx;

@@ -105,7 +105,7 @@ const send = () => { if (props.open && has_audio.value && !props.recording && !p
   left: 22.901rpx;
   padding: 19.084rpx 30.534rpx 11.45rpx;
   border: 1px solid var(--cimoa-surface-voice-border);
-  border-radius: 53.435rpx;
+  border-radius: 32rpx;
   background: var(--cimoa-gradient-voice-sheet);
   box-shadow: var(--cimoa-shadow-voice-sheet);
 }
@@ -116,8 +116,8 @@ const send = () => { if (props.open && has_audio.value && !props.recording && !p
   display: block;
   color: var(--cimoa-text-title);
   font-size: 41.985rpx;
-  font-weight: 750;
-  letter-spacing: -0.025em;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   line-height: 1.2;
 }
 .voice-subtitle { display: block; margin-top: 11.45rpx; color: var(--cimoa-text-secondary); font-size: 25.763rpx; line-height: 1.5; }
@@ -170,8 +170,9 @@ const send = () => { if (props.open && has_audio.value && !props.recording && !p
   align-items: center;
   gap: 11.45rpx;
   color: var(--cimoa-text-secondary);
-  font-size: 24.809rpx;
-  font-weight: 550;
+  font-size: 24rpx;
+  font-weight: 400;
+  line-height: 1.3;
 }
 .voice-live-dot { width: 11.45rpx; height: 11.45rpx; border-radius: 50%; background: var(--cimoa-brand-purple); }
 .voice-control-space {
@@ -208,13 +209,13 @@ const send = () => { if (props.open && has_audio.value && !props.recording && !p
 .voice-studio--live .voice-orbit--outer { animation: voice-breathe var(--voice-breathe) ease-in-out infinite; }
 .voice-timer {
   color: var(--cimoa-text-title);
-  font-size: 41.985rpx;
-  font-weight: 650;
-  line-height: 1.25;
+  font-size: 24rpx;
+  font-weight: 400;
+  line-height: 1.3;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.025em;
 }
-.voice-limit { color: var(--cimoa-text-secondary); font-size: 24.809rpx; font-weight: 450; letter-spacing: 0; }
+.voice-limit { color: var(--cimoa-text-secondary); font-size: 24rpx; font-weight: 400; letter-spacing: 0; line-height: 1.3; }
 .voice-instruction { margin-top: 11.45rpx; color: var(--cimoa-text-secondary); font-size: 24.809rpx; text-align: center; }
 .voice-review-heading {
   display: flex;
@@ -264,7 +265,7 @@ const send = () => { if (props.open && has_audio.value && !props.recording && !p
   min-height: 83.969rpx;
   padding: 0 26.718rpx;
   color: var(--cimoa-text-settings-purple);
-  font-size: 26.718rpx;
+  font-size: 34rpx;
   font-weight: 600;
   cursor: pointer;
 }
@@ -284,7 +285,7 @@ const send = () => { if (props.open && has_audio.value && !props.recording && !p
   align-items: center;
   justify-content: center;
   gap: 15.267rpx;
-  min-height: 103.053rpx;
+  min-height: 100rpx;
   margin-top: 22.901rpx;
   padding: 11.45rpx 22.901rpx;
   box-sizing: border-box;
@@ -292,8 +293,8 @@ const send = () => { if (props.open && has_audio.value && !props.recording && !p
   color: var(--cimoa-text-inverse);
   background: var(--cimoa-gradient-primary);
   box-shadow: var(--cimoa-shadow-connection-chat-send);
-  font-size: 30.534rpx;
-  font-weight: 650;
+  font-size: 34rpx;
+  font-weight: 600;
   cursor: pointer;
 }
 .voice-send-icon { width: 34.351rpx; height: 34.351rpx; }
@@ -304,8 +305,8 @@ const send = () => { if (props.open && has_audio.value && !props.recording && !p
   min-height: 83.969rpx;
   margin-top: 7.634rpx;
   color: var(--cimoa-text-secondary);
-  font-size: 26.718rpx;
-  font-weight: 550;
+  font-size: 34rpx;
+  font-weight: 600;
   cursor: pointer;
 }
 .chat-voice-sheet [aria-disabled="true"] { cursor: default; }

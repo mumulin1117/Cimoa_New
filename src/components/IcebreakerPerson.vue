@@ -12,37 +12,61 @@ defineProps({ user: Object, question: String, variant: String, university: Strin
   </view>
 </view></template>
 <style scoped>
-.ice-person { display: flex; align-items: center; gap: 26.718rpx; padding: 30.534rpx; border-radius: 45.802rpx; background: var(--cimoa-surface-card); box-shadow: var(--cimoa-shadow-card); }
+.ice-person {
+  display: flex;
+  align-items: center;
+  gap: 26.718rpx;
+  padding: 30.534rpx;
+  border-radius: 32rpx;
+  background: var(--cimoa-surface-card);
+  box-shadow: var(--cimoa-shadow-card);
+}
 .ice-person-avatar { position: relative; flex: none; width: 122.137rpx; height: 122.137rpx; border-radius: 50%; }
 .ice-person-copy { flex: 1; min-width: 0; }
-.ice-person-name { display: flex; align-items: center; gap: 13.359rpx; font-size: 38.168rpx; font-weight: 800; letter-spacing: -0.025em; }
+.ice-person-name {
+  display: flex;
+  align-items: center;
+  gap: 13.359rpx;
+  font-size: 40rpx;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
 .ice-person-name > text { overflow-wrap: anywhere; }
 .ice-person-verified { flex: none; width: 36.26rpx; height: 36.26rpx; }
 .ice-person-subtitle { display: block; margin-top: 3.817rpx; color: var(--cimoa-text-secondary); font-size: 28.626rpx; }
 .ice-person--text { padding: 34.351rpx; }
 .ice-person--text .ice-person-avatar { width: 106.87rpx; height: 106.87rpx; }
-.ice-person--text .ice-person-name {
-  font-size: 26.718rpx;
-  font-weight: 500;
-  line-height: 38.168rpx;
-  letter-spacing: normal;
-  color: var(--cimoa-text-secondary);
-}
+.ice-person--text .ice-person-name { font-size: 26.718rpx; font-weight: 400; line-height: 38.168rpx; letter-spacing: normal; color: var(--cimoa-text-secondary); }
 .ice-person--text .ice-person-question {
   display: block;
   margin-top: 7.634rpx;
   font-size: 34.351rpx;
-  font-weight: 600;
+  font-weight: 400;
   line-height: 49.618rpx;
   letter-spacing: -0.015em;
   overflow-wrap: anywhere;
   text-wrap: pretty;
 }
-.ice-person-badge { position: absolute; right: -3.817rpx; bottom: -3.817rpx; width: 38.168rpx; height: 38.168rpx; border-radius: 50%; background: var(--cimoa-surface-card); }
+.ice-person-badge {
+  position: absolute;
+  right: -3.817rpx;
+  bottom: -3.817rpx;
+  width: 38.168rpx;
+  height: 38.168rpx;
+  border-radius: 50%;
+  background: var(--cimoa-surface-card);
+}
 .ice-person--voice { align-items: flex-start; padding: 0; border-radius: 0; background: var(--cimoa-surface-transparent); box-shadow: none; }
 .ice-person--voice .ice-person-copy { padding-top: 3.817rpx; }
-.ice-person--voice .ice-person-name { letter-spacing: -0.02em; }
-.ice-person-university { display: flex; align-items: center; gap: 11.45rpx; margin-top: 5.725rpx; color: var(--cimoa-text-secondary); font-size: 29.58rpx; }
+.ice-person--voice .ice-person-name { letter-spacing: -0.01em; }
+.ice-person-university {
+  display: flex;
+  align-items: center;
+  gap: 11.45rpx;
+  margin-top: 5.725rpx;
+  color: var(--cimoa-text-secondary);
+  font-size: 29.58rpx;
+}
 .ice-person-university > view { width: 28.626rpx; height: 28.626rpx; }
 .ice-person-location { display: block; margin-top: 1.908rpx; color: var(--cimoa-text-connection-muted); font-size: 29.58rpx; }
 </style>

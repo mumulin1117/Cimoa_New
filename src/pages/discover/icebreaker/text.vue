@@ -110,7 +110,9 @@ onHide(leave); onUnmounted(leave)
     <template #overlays><IntroductionConfirmDialog :open="!!sheet" :mode="sheet" kind="text" :busy="is_loading" :balance="context.balance" :user-name="context.user?.user_name" @close="sheet = ''" @confirm="confirm_text" @coins="coins" /><EventActionLoading :visible="is_loading" label="Preparing your text introduction…" /><DiscoverGuide :open="guide_open" :step="guide_step" :busy="guide_busy" :error="guide_error" :next-disabled="guide_next_disabled" :target-user-id="guide_target" :mode="guide_mode" @next="guide_next" @back="guide_back" @skip="guide_skip" /><EventActionLoading :visible="guide_loading" label="Updating your preferences…" /></template>
   </SecondaryPageFrame>
 </template>
-<style scoped src="./icebreaker.css"></style>
+<style scoped src="./icebreaker.css">
+
+</style>
 <style scoped>
 .ice-write-title {
   display: block;
@@ -118,9 +120,9 @@ onHide(leave); onUnmounted(leave)
   font-size: 41.985rpx;
   font-weight: 600;
   line-height: 53.435rpx;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
 }
-.ice-reply-card { margin-top: 26.718rpx; padding: 34.351rpx; border-radius: 45.802rpx; background: var(--cimoa-surface-card); box-shadow: var(--cimoa-shadow-card); }
+.ice-reply-card { margin-top: 26.718rpx; padding: 34.351rpx; border-radius: 32rpx; background: var(--cimoa-surface-card); box-shadow: var(--cimoa-shadow-card); }
 .ice-textarea {
   display: inline-block;
   vertical-align: top;
@@ -144,22 +146,22 @@ onHide(leave); onUnmounted(leave)
   display: block;
   margin-top: 15.267rpx;
   text-align: right;
-  font-size: 22.901rpx;
+  font-size: 24rpx;
   font-weight: 400;
-  line-height: 34.351rpx;
+  line-height: 1.3;
   color: var(--cimoa-text-connection-muted);
 }
 .ice-text-page--keyboard .ice-footer { padding-bottom: 15.267rpx; }
 .ice-text-send {
   height: auto;
-  min-height: 114.504rpx;
+  min-height: 100rpx;
   flex-wrap: wrap;
   align-content: center;
   gap: 7.634rpx;
   padding: 11.45rpx;
-  font-size: 30.534rpx;
+  font-size: 34rpx;
   font-weight: 600;
   line-height: 41.985rpx;
 }
-.ice-text-page .ice-switch { font-size: 26.718rpx; font-weight: 500; line-height: 38.168rpx; }
+.ice-text-page .ice-switch { font-size: 26.718rpx; font-weight: 400; line-height: 38.168rpx; }
 </style>

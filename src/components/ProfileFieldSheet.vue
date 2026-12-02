@@ -29,7 +29,7 @@ const choose = value => {
 <style scoped>
 .profile-field-sheet :deep(.event-dialog-panel) { background: var(--cimoa-surface-profile-picker); }
 .profile-field-sheet :deep(.event-dialog-handle) { display: none; }
-.field-title { display: flex; align-items: center; gap: 22.901rpx; font-size: 43.893rpx; font-weight: 800; }
+.field-title { display: flex; align-items: center; gap: 22.901rpx; font-size: 43.893rpx; font-weight: 600; }
 .field-title > text { flex: 1; }
 .field-close {
   width: 76.336rpx;

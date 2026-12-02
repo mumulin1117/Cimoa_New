@@ -12,7 +12,7 @@ const emit = defineEmits(['close', 'confirm'])
   </OnboardingSheet>
 </template>
 <style scoped>
-.logout-dialog :deep(.event-dialog-copy) { margin-top: 15.267rpx; font-size: 30.534rpx; }
-.logout-dialog :deep(.event-dialog-primary) { min-height: 110.687rpx; }
+.logout-dialog :deep(.event-dialog-copy) { margin-top: 15.267rpx; font-size: 34rpx; }
+.logout-dialog :deep(.event-dialog-primary) { min-height: 100rpx; }
 .logout-dialog :deep(.event-dialog-secondary) { min-height: 99.237rpx; margin-top: 0; color: var(--cimoa-text-settings-danger); }
 </style>

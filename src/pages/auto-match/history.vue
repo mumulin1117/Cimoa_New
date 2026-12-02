@@ -26,7 +26,7 @@ const {frame,c,error,modal,query,busy,is_loading,loading_label,guard,action,moti
   color: var(--cimoa-status-danger);
   overflow-wrap: anywhere;
 }
-.am-history-empty { margin-top: 34.352rpx; padding: 26.718rpx; border-radius: 45.802rpx; background: var(--cimoa-surface-card); color: var(--cimoa-text-secondary); }
+.am-history-empty { margin-top: 34.352rpx; padding: 26.718rpx; border-radius: 32rpx; background: var(--cimoa-surface-card); color: var(--cimoa-text-secondary); }
 .am-footer { position: relative; }
 .am-shared { display: flex; flex-wrap: wrap; gap: 19.083rpx; margin-top: 26.717rpx; }
 .am-interest {
@@ -36,8 +36,9 @@ const {frame,c,error,modal,query,busy,is_loading,loading_label,guard,action,moti
   height: 83.969rpx;
   padding: 0 30.534rpx;
   border-radius: 41.984rpx;
-  font-size: 30.534rpx;
-  font-weight: 700;
+  font-size: 24rpx;
+  font-weight: 400;
+  line-height: 1.3;
 }
 .am-emoji { font-size: 36.259rpx; line-height: 1; flex: none; }
 .am-1892-1 {
@@ -75,9 +76,9 @@ const {frame,c,error,modal,query,busy,is_loading,loading_label,guard,action,moti
   text-align: center;
   line-height: 1.15;
   pointer-events: none;
-  font-size: 40.076rpx;
-  font-weight: 700;
-  letter-spacing: -0.025em;
+  font-size: 56rpx;
+  font-weight: 800;
+  letter-spacing: -0.01em;
 }
 .am-1898-7 { padding: 0 38.168rpx 45.802rpx; box-sizing: border-box; }
 .am-1899-8 { font-size: 30.534rpx; color: var(--cimoa-text-secondary); text-wrap: pretty; }
@@ -88,7 +89,7 @@ const {frame,c,error,modal,query,busy,is_loading,loading_label,guard,action,moti
   gap: 22.901rpx;
   padding: 26.718rpx;
   background: var(--cimoa-surface-card);
-  border-radius: 45.802rpx;
+  border-radius: 32rpx;
   box-shadow: var(--cimoa-shadow-card);
   cursor: pointer;
 }
@@ -102,7 +103,7 @@ const {frame,c,error,modal,query,busy,is_loading,loading_label,guard,action,moti
 }
 .am-1904-15 { width: 99.237rpx; height: 99.237rpx; border-radius: 49.619rpx; background: var(--cimoa-surface-profile-icon); flex: none; }
 .am-1905-16 { flex: 1; min-width: 0; }
-.am-1906-17 { font-size: 34.351rpx; font-weight: 800; letter-spacing: -0.02em; white-space: normal; overflow-wrap: anywhere; }
+.am-1906-17 { font-size: 34.351rpx; font-weight: 600; letter-spacing: -0.02em; white-space: normal; overflow-wrap: anywhere; }
 .am-1907-18 {
   font-size: 27.671rpx;
   color: var(--cimoa-text-secondary);
@@ -112,7 +113,7 @@ const {frame,c,error,modal,query,busy,is_loading,loading_label,guard,action,moti
   text-overflow: ellipsis;
 }
 .am-1909-19 { padding: 13.359rpx 20.993rpx; border-radius: 30.535rpx; flex: none; }
-.am-1909-20 { font-size: 25.763rpx; font-weight: 600; }
+.am-1909-20 { font-size: 25.763rpx; font-weight: 400; }
 @keyframes cRise {
   from { opacity: 0; transform: translateY(26.718rpx); }
   to { opacity: 1; transform: translateY(0); }

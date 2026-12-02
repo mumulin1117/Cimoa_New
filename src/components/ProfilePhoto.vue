@@ -59,7 +59,8 @@ onUnmounted(() => { generation++; release() })
   left: 30.534rpx;
   text-align: center;
   color: var(--cimoa-text-inverse);
-  font-size: 28.626rpx;
+  font-size: 24rpx;
+  line-height: 1.3;
 }
 .photo-retry {
   display: inline-block;
@@ -87,8 +88,8 @@ onUnmounted(() => { generation++; release() })
   left: 15.267rpx;
   transform: translateY(-50%);
   color: var(--cimoa-text-secondary);
-  font-size: 22.901rpx;
-  line-height: 1.2;
+  font-size: 24rpx;
+  line-height: 1.3;
 }
 .profile-photo--portrait .photo-retry { margin-top: 7.634rpx; padding: 11.45rpx 15.267rpx; background: var(--cimoa-surface-card); color: var(--cimoa-text-link); }
 .profile-photo--contain :deep(img) { object-fit: contain; }

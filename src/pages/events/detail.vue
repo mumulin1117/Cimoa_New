@@ -80,24 +80,24 @@ const map = async () => { try { await open_event_location(event.value) } catch (
 .event-detail-page { --event-detail-header-height: 125.954rpx; --event-detail-cover-height: calc(389.313rpx + var(--event-detail-header-height) + var(--app-safe-top)); }
 .event-detail-cover { height: var(--event-detail-cover-height); }
 .event-detail-state { padding-top: calc(45.802rpx + var(--event-detail-header-height) + var(--app-safe-top)); }
-.event-detail-host-label { color: var(--cimoa-text-auth-placeholder); font-weight: 700; letter-spacing: 0.06em; }
+.event-detail-host-label { color: var(--cimoa-text-auth-placeholder); font-weight: 600; letter-spacing: 0.06em; }
 .event-detail-host-name { display: flex; align-items: center; gap: 7.634rpx; margin-top: 3.817rpx; }
 .event-detail-verified { display: inline-flex; width: 32.443rpx; height: 32.443rpx; flex: none; }
 .event-detail-row:last-child { align-items: flex-start; }
-.event-detail-participants-link { font-weight: 700; }
+.event-detail-participants-link { font-weight: 600; }
 .event-detail-avatars { margin-top: 15.267rpx; }
 .event-detail-description { margin-top: 34.351rpx; }
-.event-page-section { font-weight: 800; }
+.event-page-section { font-weight: 600; }
 .event-detail-schedule-row { gap: 26.718rpx; }
-.event-detail-time { font-weight: 700; color: var(--cimoa-text-auth-placeholder); }
-.event-detail-schedule-title { margin-top: 3.817rpx; font-weight: 700; }
+.event-detail-time { font-weight: 400; color: var(--cimoa-text-auth-placeholder); }
+.event-detail-schedule-title { margin-top: 3.817rpx; font-weight: 600; }
 .event-detail-schedule-copy { margin-top: 3.817rpx; }
 .event-detail-note {
   display: flex;
   align-items: center;
   gap: 13.359rpx;
   padding: 0 22.901rpx;
-  font-weight: 500;
+  font-weight: 400;
   color: var(--cimoa-text-profile-bio);
 }
 .event-detail-note-emoji { font-size: 32.443rpx; }

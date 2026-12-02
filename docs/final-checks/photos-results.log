@@ -1,0 +1,3 @@
+PASS independent avatar and three album uploads persisted
+PASS photo step continues only after avatar and album are complete
+PAGE_ERRORS []

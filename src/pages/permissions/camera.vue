@@ -72,13 +72,41 @@ const choose = async () => {
 </style>
 <style scoped>
 .permission-camera-content { display: flex; flex-direction: column; align-items: center; gap: 30.534rpx; padding: 225.191rpx 45.802rpx 45.802rpx; }
-.permission-camera-icon { display: flex; align-items: center; justify-content: center; width: 175.572rpx; height: 175.572rpx; flex: none; border-radius: 87.786rpx; background: var(--cimoa-surface-deep); color: var(--cimoa-text-inverse); box-shadow: var(--cimoa-shadow-auth-action); }
+.permission-camera-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 175.572rpx;
+  height: 175.572rpx;
+  flex: none;
+  border-radius: 87.786rpx;
+  background: var(--cimoa-surface-deep);
+  color: var(--cimoa-text-inverse);
+  box-shadow: var(--cimoa-shadow-auth-action);
+}
 .permission-camera-icon svg { width: 76.336rpx; height: 76.336rpx; }
-.permission-camera-title { display: block; font-size: 51.527rpx; font-weight: 800; letter-spacing: -.035em; line-height: 1.15; text-align: center; }
+.permission-camera-title {
+  display: block;
+  font-size: 56rpx;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  text-align: center;
+}
 .permission-camera-copy { display: block; font-size: 32.443rpx; line-height: 1.45; color: var(--cimoa-text-secondary); text-align: center; }
 .permission-camera-error { width: 100%; margin-top: 7.634rpx; }
-.permission-camera-error-title { display: block; font-size: 32.443rpx; font-weight: 700; margin-bottom: 11.45rpx; }
+.permission-camera-error-title { display: block; font-size: 32.443rpx; font-weight: 400; margin-bottom: 11.45rpx; }
 .permission-camera-error-copy { font-size: 29.58rpx; text-align: left; }
-.permission-camera-settings { display: flex; align-items: center; justify-content: center; height: 91.603rpx; margin-top: 22.901rpx; border-radius: 45.802rpx; background: var(--cimoa-surface-tinted); font-size: 31.489rpx; font-weight: 600; }
+.permission-camera-settings {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 91.603rpx;
+  margin-top: 22.901rpx;
+  border-radius: 45.802rpx;
+  background: var(--cimoa-surface-tinted);
+  font-size: 31.489rpx;
+  font-weight: 600;
+}
 .permission-camera-footer { display: flex; flex-direction: column; gap: 11.45rpx; padding: 0 38.168rpx 57.252rpx; }
 </style>

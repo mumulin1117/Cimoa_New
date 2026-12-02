@@ -58,7 +58,7 @@ const continue_setup = async () => {
   box-shadow: var(--cimoa-shadow-verification-success);
 }
 .verification-success-icon svg { width: 83.969rpx; height: 83.969rpx; }
-.verification-success-heading { font-size: 57.252rpx; font-weight: 800; letter-spacing: -2.004rpx; line-height: 1.2; text-align: center; }
+.verification-success-heading { font-size: 56rpx; font-weight: 800; letter-spacing: -0.01em; line-height: 1.15; text-align: center; }
 .verification-success-pill {
   display: flex;
   align-items: center;
@@ -68,8 +68,9 @@ const continue_setup = async () => {
   border-radius: 40.076rpx;
   background: var(--cimoa-surface-verification-pill);
   color: var(--cimoa-text-verification-pill);
-  font-size: 30.534rpx;
-  font-weight: 700;
+  font-size: 24rpx;
+  font-weight: 400;
+  line-height: 1.3;
 }
 .verification-success-pill svg { flex: none; width: 34.351rpx; height: 34.351rpx; color: var(--cimoa-text-inverse); }
 .verification-badge-fill { fill: var(--cimoa-status-verified); }

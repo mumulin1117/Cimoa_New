@@ -135,16 +135,18 @@ onHide(hide); onUnmounted(() => { hide(); clear() })
     <template #overlays><IntroductionConfirmDialog :open="!!sheet" :mode="sheet" :busy="is_loading || media_busy || navigating" @close="sheet = ''" @confirm="allow" @rerecord="rerecord" @delete="remove_audio" /><IntroductionConfirmDialog :open="discard" mode="discard" :busy="is_loading || media_busy || navigating" @close="discard = false" @confirm="back_now" /><EventActionLoading :visible="is_loading" label="Preparing your voice introduction…" /><DiscoverGuide :open="guide_open" :step="guide_step" :busy="guide_busy" :error="guide_error" :next-disabled="guide_next_disabled" :target-user-id="guide_target" :mode="guide_mode" @next="guide_next" @back="guide_back" @skip="guide_skip" /><EventActionLoading :visible="guide_loading" label="Updating your preferences…" /></template>
   </SecondaryPageFrame>
 </template>
-<style scoped src="./icebreaker.css"></style>
+<style scoped src="./icebreaker.css">
+
+</style>
 <style scoped>
-.ice-question { margin-top: 34.351rpx; padding: 34.351rpx; border-radius: 45.802rpx; background: var(--cimoa-surface-card); box-shadow: var(--cimoa-shadow-card); }
+.ice-question { margin-top: 34.351rpx; padding: 34.351rpx; border-radius: 32rpx; background: var(--cimoa-surface-card); box-shadow: var(--cimoa-shadow-card); }
 .ice-question-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
   color: var(--cimoa-text-secondary);
   font-size: 30.534rpx;
-  font-weight: 600;
+  font-weight: 400;
 }
 .ice-question-top > view { display: flex; align-items: center; gap: 15.267rpx; }
 .ice-question-top > text { color: var(--cimoa-text-connection-muted); font-size: 28.626rpx; }
@@ -160,7 +162,7 @@ onHide(hide); onUnmounted(() => { hide(); clear() })
   display: block;
   margin-top: 22.901rpx;
   font-size: 43.893rpx;
-  font-weight: 800;
+  font-weight: 400;
   letter-spacing: -0.02em;
   text-wrap: pretty;
 }
@@ -171,13 +173,13 @@ onHide(hide); onUnmounted(() => { hide(); clear() })
   gap: 30.534rpx;
   margin-top: 26.718rpx;
   padding: 49.618rpx 34.351rpx;
-  border-radius: 45.802rpx;
+  border-radius: 32rpx;
   background: var(--cimoa-surface-card);
   box-shadow: var(--cimoa-shadow-card);
 }
 .ice-record-empty { display: flex; flex-direction: column; align-items: center; gap: 30.534rpx; width: 100%; }
 .ice-wave-space { height: 83.969rpx; width: 100%; }
-.ice-record-time { font-size: 38.168rpx; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.ice-record-time { font-size: 24rpx; font-weight: 400; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; line-height: 1.3; }
 .ice-record-button {
   position: relative;
   isolation: isolate;

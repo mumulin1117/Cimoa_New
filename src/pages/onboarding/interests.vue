@@ -17,7 +17,14 @@ const toggle = id => { error.value = ''; selected.value = selected.value.include
 </style>
 <style scoped>
 .onboarding-interests-page :deep(.onboarding-content) { padding-bottom: 286.26rpx; }
-.interests-counter { display: block; margin-top: 30.534rpx; font-size: 27.672rpx; font-weight: 700; color: var(--cimoa-text-auth-placeholder); }
+.interests-counter {
+  display: block;
+  margin-top: 30.534rpx;
+  font-size: 24rpx;
+  font-weight: 400;
+  color: var(--cimoa-text-auth-placeholder);
+  line-height: 1.3;
+}
 .interest-chips { margin-top: 22.901rpx; }
 .interest-chips .onboarding-chip { min-height: 95.42rpx; padding-right: 38.168rpx; padding-left: 38.168rpx; }
 .interest-emoji { font-size: 34.351rpx; line-height: 1; }

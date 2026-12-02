@@ -19,9 +19,17 @@ const save = () => { error.value = store.profile_validation_error('basic', draft
 </template>
 <style scoped>
 .editor-label:first-child { margin-top: 0; }
-.basic-title { display: block; margin-top: 38.168rpx; font-size: 32.443rpx; font-weight: 700; }
+.basic-title { display: block; margin-top: 38.168rpx; font-size: 32.443rpx; font-weight: 600; }
 .editor-chip { min-height: 87.786rpx; padding: 15.267rpx 32.443rpx; font-size: 30.534rpx; }
-.basic-notice { margin-top: 38.168rpx; padding: 34.351rpx; border-radius: 41.985rpx; background: var(--cimoa-surface-empty); font-size: 29.58rpx; line-height: 1.5; color: var(--cimoa-text-auth-legal); }
-.basic-notice > view { color: var(--cimoa-text-link); margin-top: 15.267rpx; font-weight: 700; cursor: pointer; }
+.basic-notice {
+  margin-top: 38.168rpx;
+  padding: 34.351rpx;
+  border-radius: 41.985rpx;
+  background: var(--cimoa-surface-empty);
+  font-size: 29.58rpx;
+  line-height: 1.5;
+  color: var(--cimoa-text-auth-legal);
+}
+.basic-notice > view { color: var(--cimoa-text-link); margin-top: 15.267rpx; font-weight: 400; cursor: pointer; }
 .custom-pronouns { margin-top: 19.084rpx; }
 </style>

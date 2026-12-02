@@ -32,8 +32,8 @@ defineEmits(['action'])
   justify-content: space-between;
   flex: none;
   font-size: 45.801rpx;
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 .match-picker-count { font-size: 28.625rpx; font-weight: 400; color: var(--cimoa-text-connection-muted); letter-spacing: normal; }
 .match-picker-dismiss {
@@ -108,8 +108,8 @@ defineEmits(['action'])
   border-radius: 53.435rpx;
   background: var(--cimoa-gradient-primary);
   color: var(--cimoa-text-inverse);
-  font-size: 34.351rpx;
-  font-weight: 700;
+  font-size: 34rpx;
+  font-weight: 600;
   cursor: pointer;
 }
 .match-picker-empty { color: var(--cimoa-text-secondary); }

@@ -35,8 +35,9 @@ const {frame,c,error,modal,query,busy,is_loading,loading_label,guard,action,moti
   height: 83.969rpx;
   padding: 0 30.534rpx;
   border-radius: 41.984rpx;
-  font-size: 30.534rpx;
-  font-weight: 700;
+  font-size: 24rpx;
+  font-weight: 400;
+  line-height: 1.3;
 }
 .am-emoji { font-size: 36.259rpx; line-height: 1; flex: none; }
 .am-1797-1 {
@@ -74,9 +75,9 @@ const {frame,c,error,modal,query,busy,is_loading,loading_label,guard,action,moti
   text-align: center;
   line-height: 1.15;
   pointer-events: none;
-  font-size: 40.076rpx;
-  font-weight: 700;
-  letter-spacing: -0.025em;
+  font-size: 56rpx;
+  font-weight: 800;
+  letter-spacing: -0.01em;
 }
 .am-1803-7 {
   display: flex;
@@ -107,7 +108,7 @@ const {frame,c,error,modal,query,busy,is_loading,loading_label,guard,action,moti
   display: block;
   box-shadow: var(--cimoa-shadow-auto-match-58);
 }
-.am-1808-12 { font-size: 61.068rpx; font-weight: 800; letter-spacing: -0.035em; text-align: center; }
+.am-1808-12 { font-size: 56rpx; font-weight: 800; letter-spacing: -0.01em; text-align: center; line-height: 1.15; }
 .am-1809-13 { font-size: 32.442rpx; color: var(--cimoa-text-secondary); text-align: center; max-width: 553.436rpx; text-wrap: pretty; }
 .am-1810-14 { font-size: 26.717rpx; color: var(--cimoa-text-connection-muted); }
 .am-1812-15 {
@@ -119,7 +120,7 @@ const {frame,c,error,modal,query,busy,is_loading,loading_label,guard,action,moti
   flex: none;
 }
 .am-1813-16 {
-  height: 114.504rpx;
+  height: 100rpx;
   border-radius: 57.252rpx;
   background: var(--cimoa-gradient-primary);
   display: flex;
@@ -128,7 +129,7 @@ const {frame,c,error,modal,query,busy,is_loading,loading_label,guard,action,moti
   cursor: pointer;
   box-shadow: var(--cimoa-shadow-connection-action);
 }
-.am-1813-17 { font-size: 36.259rpx; font-weight: 700; color: var(--cimoa-text-inverse); }
+.am-1813-17 { font-size: 34rpx; font-weight: 600; color: var(--cimoa-text-inverse); }
 .am-1814-18 {
   height: 106.871rpx;
   border-radius: 53.436rpx;
@@ -139,7 +140,7 @@ const {frame,c,error,modal,query,busy,is_loading,loading_label,guard,action,moti
   justify-content: center;
   cursor: pointer;
 }
-.am-1814-19 { font-size: 34.351rpx; font-weight: 600; color: var(--cimoa-text-title); }
+.am-1814-19 { font-size: 34rpx; font-weight: 600; color: var(--cimoa-text-title); }
 @keyframes cRise {
   from { opacity: 0; transform: translateY(26.718rpx); }
   to { opacity: 1; transform: translateY(0); }

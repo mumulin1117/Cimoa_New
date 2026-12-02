@@ -43,5 +43,5 @@ defineEmits(['back'])
   text-align: center;
   pointer-events: none;
 }
-.connection-heading > text { font-size: 40.076rpx; font-weight: 700; letter-spacing: -.025em; line-height: 1.15; }
+.connection-heading > text { font-size: 56rpx; font-weight: 800; letter-spacing: -0.01em; line-height: 1.15; }
 </style>

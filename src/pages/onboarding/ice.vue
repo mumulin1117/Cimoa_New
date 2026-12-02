@@ -51,7 +51,8 @@ onHide(close)
   display: flex;
   align-items: center;
   gap: 26.718rpx;
-  min-height: 96rpx; padding: 8rpx 16rpx;
+  min-height: 96rpx;
+  padding: 8rpx 16rpx;
   background: var(--cimoa-surface-card);
   border-radius: 32rpx;
   box-shadow: var(--cimoa-shadow-card);
@@ -78,15 +79,41 @@ onHide(close)
   font-weight: 600;
   letter-spacing: -.01em;
 }
-.ice-icon { flex: none; display: flex; align-items: center; justify-content: center; width: 76.336rpx; height: 76.336rpx; color: var(--cimoa-text-secondary); }
+.ice-icon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 76.336rpx;
+  height: 76.336rpx;
+  color: var(--cimoa-text-secondary);
+}
 .ice-icon svg { width: 40.076rpx; height: 40.076rpx; }
 .ice-remove { color: var(--cimoa-text-onboarding-muted); }
 .ice-empty { min-height: 96rpx; background: var(--cimoa-surface-onboarding-empty); border: 2.863rpx dashed var(--cimoa-surface-onboarding-dashed); box-shadow: none; }
 .ice-empty .ice-number { background: var(--cimoa-surface-onboarding-counter); color: var(--cimoa-text-onboarding-muted); }
 .ice-empty .ice-text { color: var(--cimoa-text-auth-placeholder); font-size: 32.443rpx; font-weight: 600; }
 .ice-empty > svg { flex: none; width: 41.985rpx; height: 41.985rpx; color: var(--cimoa-text-onboarding-muted); }
-.ice-browse { display: flex; align-items: center; justify-content: center; height: 110.687rpx; margin-top: 38.168rpx; border-radius: 55.344rpx; background: var(--cimoa-surface-card); box-shadow: var(--cimoa-shadow-auth-secondary); font-size: 32.443rpx; font-weight: 700; }
-.ice-custom { margin-top: 26.718rpx; text-align: center; font-size: 30.534rpx; font-weight: 600; color: var(--cimoa-text-auth-muted); text-decoration: underline; }
+.ice-browse {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 110.687rpx;
+  margin-top: 38.168rpx;
+  border-radius: 55.344rpx;
+  background: var(--cimoa-surface-card);
+  box-shadow: var(--cimoa-shadow-auth-secondary);
+  font-size: 32.443rpx;
+  font-weight: 600;
+}
+.ice-custom {
+  margin-top: 26.718rpx;
+  text-align: center;
+  font-size: 30.534rpx;
+  font-weight: 600;
+  color: var(--cimoa-text-auth-muted);
+  text-decoration: underline;
+}
 .onboarding-ice-page :deep(.onboarding-content) { padding-bottom: 286.26rpx; }
 .onboarding-ice-page :deep(.onboarding-footer) { padding-bottom: 64.885rpx; }
 .ice-continue-arrow { width: 34.351rpx; height: 34.351rpx; margin-left: 15.267rpx; }

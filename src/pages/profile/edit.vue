@@ -114,7 +114,7 @@ watch([is_loading, sheet], ([busy, active_sheet]) => { if (busy || active_sheet)
 </template>
 <style scoped>
 .score-card { display: flex; align-items: center; gap: 30.534rpx; padding: 38.168rpx; margin-top: 0; }
-.score-title { font-size: 38.168rpx; font-weight: 800; }
+.score-title { font-size: 38.168rpx; font-weight: 600; }
 .score-ring { position: relative; width: 145.038rpx; height: 145.038rpx; flex: none; }
 .score-ring svg { width: 100%; height: 100%; }
 .score-ring text {
@@ -124,7 +124,7 @@ watch([is_loading, sheet], ([busy, active_sheet]) => { if (busy || active_sheet)
   align-items: center;
   justify-content: center;
   font-size: 36.26rpx;
-  font-weight: 800;
+  font-weight: 600;
 }
 .score-start { stop-color: var(--cimoa-brand-cyan); }
 .score-middle { stop-color: var(--cimoa-brand-purple); }
@@ -132,12 +132,11 @@ watch([is_loading, sheet], ([busy, active_sheet]) => { if (busy || active_sheet)
 .score-track { stroke: var(--cimoa-surface-event-divider); }
 .edit-photos { display: flex; gap: 24rpx; margin-top: 24rpx; padding-top: 48rpx; border-top: 1px solid var(--cimoa-surface-border); }
 .edit-photo {
-  flex: 1;
-  min-width: 0;
-  max-width: 33.333%;
-  aspect-ratio: 3/4;
+  flex: none;
+  width: 200rpx;
+  height: 200rpx;
   position: relative;
-  border-radius: 45.802rpx;
+  border-radius: 32rpx;
   overflow: hidden;
   cursor: pointer;
 }
@@ -150,7 +149,7 @@ watch([is_loading, sheet], ([busy, active_sheet]) => { if (busy || active_sheet)
   justify-content: center;
   color: var(--cimoa-text-auth-placeholder);
 }
-.add-photo svg { width: 200rpx; height: 53.435rpx; }
+.add-photo svg { width: 53.435rpx; height: 53.435rpx; }
 .primary-photo {
   position: absolute;
   top: 15.267rpx;
@@ -159,7 +158,7 @@ watch([is_loading, sheet], ([busy, active_sheet]) => { if (busy || active_sheet)
   padding: 5.725rpx 11.45rpx;
   background: var(--cimoa-surface-photo-tag);
   color: var(--cimoa-text-inverse);
-  font-size: 20.992rpx;
+  font-size: 34rpx;
 }
 .camera-icon {
   position: absolute;
@@ -191,13 +190,20 @@ watch([is_loading, sheet], ([busy, active_sheet]) => { if (busy || active_sheet)
   align-items: center;
   justify-content: center;
   font-size: 49.618rpx;
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.2;
   text-align: center;
   touch-action: pan-y;
 }
 .ice-dots { display: flex; justify-content: center; margin-top: 30.534rpx; }
-.ice-dots > view { display: flex; align-items: center; justify-content: center; min-width: 83.969rpx; min-height: 83.969rpx; cursor: pointer; }
+.ice-dots > view {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 83.969rpx;
+  min-height: 83.969rpx;
+  cursor: pointer;
+}
 .ice-dot-mark { width: 15.267rpx; height: 15.267rpx; background: var(--cimoa-surface-onboarding-dashed); border-radius: 7.634rpx; }
 .ice-dots > .active > .ice-dot-mark { width: 41.985rpx; background: var(--cimoa-text-title); }
 .habit-row { display: grid; grid-template-columns: 1fr 1fr; gap: 22.901rpx; }
@@ -207,7 +213,7 @@ watch([is_loading, sheet], ([busy, active_sheet]) => { if (busy || active_sheet)
   align-items: center;
   gap: 19.084rpx;
   font-size: 32.443rpx;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
   text-align: center;
 }

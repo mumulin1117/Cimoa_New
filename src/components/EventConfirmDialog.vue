@@ -51,7 +51,7 @@ onUnmounted(() => { token++; clearTimeout(timer) })
   max-height: calc(100% - var(--event-dialog-bottom, var(--app-main-tab-bar-height)) - var(--app-safe-top, 0px) - 30.534rpx);
   box-sizing: border-box;
   padding: 49.618rpx 41.985rpx 64.885rpx;
-  border-radius: 61.069rpx 61.069rpx 0 0;
+  border-radius: 32rpx 32rpx 0 0;
   background: var(--cimoa-surface-card);
   box-shadow: var(--cimoa-shadow-event-sheet);
   overflow: hidden;
@@ -71,24 +71,24 @@ onUnmounted(() => { token++; clearTimeout(timer) })
 }
 .event-dialog-scroll { min-height: 0; flex: 1; max-height: calc(100vh - var(--event-dialog-bottom, var(--app-main-tab-bar-height)) - var(--app-safe-top, 0px) - 188.93rpx); }
 .event-dialog-scroll :deep(.uni-scroll-view) { height: auto; max-height: inherit; }
-.event-dialog :deep(.event-dialog-title) { display: block; font-size: 47.71rpx; font-weight: 800; letter-spacing: -0.03em; overflow-wrap: anywhere; }
+.event-dialog :deep(.event-dialog-title) { display: block; font-size: 47.71rpx; font-weight: 600; letter-spacing: -0.01em; overflow-wrap: anywhere; }
 .event-dialog :deep(.event-dialog-copy) { display: block; font-size: 29.58rpx; color: var(--cimoa-text-secondary); margin-top: 26.718rpx; line-height: 1.45; }
 .event-dialog :deep(.event-dialog-primary), .event-dialog :deep(.event-dialog-secondary) {
   display: flex;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  min-height: 114.504rpx;
+  min-height: 100rpx;
   margin-top: 38.168rpx;
   padding: 11.45rpx;
   border-radius: 57.252rpx;
-  font-size: 36.26rpx;
-  font-weight: 700;
+  font-size: 34rpx;
+  font-weight: 600;
   text-align: center;
   cursor: pointer;
 }
 .event-dialog :deep(.event-dialog-primary) { color: var(--cimoa-text-inverse); background: var(--cimoa-gradient-primary); box-shadow: var(--cimoa-shadow-event-confirm); }
-.event-dialog :deep(.event-dialog-secondary) { min-height: 106.87rpx; margin-top: 19.084rpx; font-size: 34.351rpx; font-weight: 600; color: var(--cimoa-text-event-cancel); }
+.event-dialog :deep(.event-dialog-secondary) { min-height: 106.87rpx; margin-top: 19.084rpx; font-size: 34rpx; font-weight: 600; color: var(--cimoa-text-event-cancel); }
 .event-dialog :deep(.event-dialog-danger) { color: var(--cimoa-status-danger); }
 .event-dialog :deep([aria-disabled="true"]) { opacity: 0.55; cursor: default; }
 .event-dialog :deep(.event-dialog-error) { display: block; margin-top: 19.084rpx; color: var(--cimoa-status-danger); font-size: 28.626rpx; overflow-wrap: anywhere; }

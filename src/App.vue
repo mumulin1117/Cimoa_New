@@ -77,7 +77,7 @@ onUnmounted(() => { clear_send_surface(); clear_auto_match_surface(); clear_matc
 @import './pages/events/event-pages.css';
 @import './pages/flow-pages.css';
 @import './styles/touch.css';
-:root { --app-safe-top: max(var(--status-bar-height, 0px), var(--native-safe-area-top, 0px), env(safe-area-inset-top, 0px)); --app-safe-bottom: max(var(--native-safe-area-bottom, 0px), env(safe-area-inset-bottom, 0px)); --app-main-tab-bar-height: calc(194.657rpx + var(--app-safe-bottom)); }
+:root { --app-safe-top: max(var(--status-bar-height, 0px), var(--native-safe-area-top, 0px), env(safe-area-inset-top, 0px)); --app-safe-bottom: max(var(--native-safe-area-bottom, 0px), env(safe-area-inset-bottom, 0px)); --app-main-tab-bar-height: 166rpx; }
 * { box-sizing: border-box; }
 html, body, #app, uni-app, uni-page, uni-page-wrapper, uni-page-body { height: 100%; overflow: hidden; }
 page { background: var(--cimoa-page); color: var(--cimoa-title); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; }
@@ -97,18 +97,19 @@ button, input, textarea { font-family: inherit; }
 .cimoa-eyebrow {
   display: block;
   color: var(--cimoa-tertiary);
-  font-size: 18rpx;
-  font-weight: 700;
+  font-size: 24rpx;
+  font-weight: 400;
   letter-spacing: 3rpx;
   text-transform: uppercase;
+  line-height: 1.3;
 }
 .cimoa-title {
   display: block;
   color: var(--cimoa-title);
-  font-size: 46rpx;
-  font-weight: 700;
-  line-height: 58rpx;
-  letter-spacing: -1rpx;
+  font-size: 56rpx;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
 }
 .cimoa-section-title {
   display: block;
@@ -119,18 +120,18 @@ button, input, textarea { font-family: inherit; }
   line-height: 42rpx;
 }
 .cimoa-muted { color: var(--cimoa-secondary); font-size: 23rpx; line-height: 34rpx; }
-.cimoa-card { border: 1px solid var(--cimoa-border); border-radius: 26rpx; background: var(--cimoa-card); }
+.cimoa-card { border: 1px solid var(--cimoa-border); border-radius: 28rpx; background: var(--cimoa-card); }
 .cimoa-button {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 86rpx;
+  min-height: 100rpx;
   padding: 0 28rpx;
   border-radius: 100rpx;
   background: var(--cimoa-primary);
   color: var(--cimoa-primary-text);
-  font-size: 24rpx;
-  font-weight: 700;
+  font-size: 34rpx;
+  font-weight: 600;
 }
 .cimoa-button.ghost { border: 1px solid var(--cimoa-outline); background: transparent; color: var(--cimoa-title); }
 .cimoa-button.danger { background: var(--cimoa-danger); color: var(--cimoa-card); }

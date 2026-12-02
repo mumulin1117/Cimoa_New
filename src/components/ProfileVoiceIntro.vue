@@ -39,18 +39,61 @@ defineProps({
 </template>
 
 <style scoped>
-.intro-edit { display: grid; place-items: center; min-height: 88rpx; font-size: 28rpx; font-weight: 600; color: var(--cimoa-text-link); }
-.profile-voice-intro.inline { position: static; padding: 32rpx; color: var(--cimoa-text-primary); background: var(--cimoa-surface-card); }
-.profile-voice-intro { position: absolute; right: 26.718rpx; bottom: 22.901rpx; left: 26.718rpx; z-index: 4; border-radius: 41.985rpx; color: var(--cimoa-text-inverse); background: var(--cimoa-surface-profile-song); backdrop-filter: blur(26.718rpx); }
+.intro-edit {
+  display: grid;
+  place-items: center;
+  min-height: 88rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--cimoa-text-link);
+}
+.profile-voice-intro.inline { position: static; padding: 0; color: var(--cimoa-text-primary); background: var(--cimoa-surface-card); }
+.profile-voice-intro {
+  position: absolute;
+  right: 26.718rpx;
+  bottom: 22.901rpx;
+  left: 26.718rpx;
+  z-index: 4;
+  border-radius: 41.985rpx;
+  color: var(--cimoa-text-inverse);
+  background: var(--cimoa-surface-profile-song);
+  backdrop-filter: blur(26.718rpx);
+}
 .profile-voice-bar { display: flex; align-items: center; gap: 22.901rpx; height: 114.504rpx; padding: 15.267rpx; }
-.profile-voice-cover { position: relative; flex: none; width: 83.969rpx; height: 83.969rpx; overflow: hidden; border-radius: 22.901rpx; }
+.profile-voice-cover {
+  position: relative;
+  flex: none;
+  width: 83.969rpx;
+  height: 83.969rpx;
+  overflow: hidden;
+  border-radius: 22.901rpx;
+}
 .profile-voice-icon { display: flex; align-items: center; justify-content: center; height: 100%; padding: 22.901rpx; }
 .profile-voice-copy { flex: 1; min-width: 0; }
 .profile-voice-copy text { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.profile-voice-title { font-size: 29.58rpx; font-weight: 700; }
-.profile-voice-transcript, .profile-voice-status { margin-top: 3.817rpx; color: var(--cimoa-text-profile-song-artist); font-size: 24.809rpx; }
-.profile-voice-copy .profile-voice-status { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; line-height: 1.15; font-size: 20.992rpx; }
-.profile-voice-play { flex: none; display: flex; align-items: center; justify-content: center; width: 83.969rpx; height: 83.969rpx; padding: 0; border-radius: 50%; color: var(--cimoa-text-settings-purple); background: var(--cimoa-surface-card); cursor: pointer; }
+.profile-voice-title { font-size: 29.58rpx; font-weight: 600; }
+.profile-voice-transcript, .profile-voice-status { margin-top: 3.817rpx; color: var(--cimoa-text-profile-song-artist); font-size: 24rpx; line-height: 1.3; }
+.profile-voice-copy .profile-voice-status {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  line-height: 1.3;
+  font-size: 24rpx;
+}
+.profile-voice-play {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 83.969rpx;
+  height: 83.969rpx;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--cimoa-text-settings-purple);
+  background: var(--cimoa-surface-card);
+  cursor: pointer;
+}
 .profile-voice-play[aria-disabled="true"] { cursor: default; }
 .profile-voice-play-icon { width: 38.168rpx; height: 38.168rpx; }
 </style>

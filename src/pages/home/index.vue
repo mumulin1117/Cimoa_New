@@ -197,7 +197,7 @@ onUnmounted(cancel_refresh)
 
 <style scoped>
 .match-entry-copy { display: grid; gap: 4rpx; padding: 12rpx 0; }
-.match-entry-caption { font-size: 24rpx; font-weight: 500; }
+.match-entry-caption { font-size: 24rpx; font-weight: 400; line-height: 1.3; }
 .home-header { padding: 11.45rpx 38.168rpx 0; }
 .home-toolbar { display: flex; align-items: flex-start; justify-content: space-between; }
 .home-profile, .home-match {
@@ -206,8 +206,8 @@ onUnmounted(cancel_refresh)
   align-items: center;
   justify-content: center;
   flex: none;
-  width: 103.053rpx;
-  height: 103.053rpx;
+  width: 88rpx;
+  height: 88rpx;
   border-radius: 50%;
   isolation: isolate;
   cursor: pointer;
@@ -249,8 +249,9 @@ onUnmounted(cancel_refresh)
   background: var(--cimoa-surface-card);
   color: var(--cimoa-text-badge);
   box-shadow: var(--cimoa-shadow-badge);
-  font-size: 24.809rpx;
-  font-weight: 800;
+  font-size: 24rpx;
+  font-weight: 400;
+  line-height: 1.3;
 }
 .coin-badge {
   position: absolute;
@@ -263,13 +264,13 @@ onUnmounted(cancel_refresh)
 .home-title {
   display: block;
   margin-top: 49.618rpx;
-  font-size: 72.519rpx;
+  font-size: 56rpx;
   font-weight: 800;
-  line-height: 1.04;
-  letter-spacing: -.035em;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
 }
-.home-subtitle { display: block; margin-top: 15.267rpx; font-size: 34.351rpx; color: var(--cimoa-text-secondary); letter-spacing: -.015em; }
-.home-content { padding: 0 38.168rpx 38.168rpx; }
+.home-subtitle { display: block; margin-top: 15.267rpx; font-size: 34.351rpx; color: var(--cimoa-text-secondary); letter-spacing: -0.01em; }
+.home-content { padding: 0 32rpx 48rpx; }
 .connections { display: flex; flex-direction: column; gap: 26.718rpx; padding-top: 41.985rpx; }
 .connection {
   position: relative;
@@ -277,7 +278,7 @@ onUnmounted(cancel_refresh)
   align-items: center;
   gap: 26.718rpx;
   padding: 30.534rpx;
-  border-radius: 49.618rpx;
+  border-radius: 32rpx;
   background: var(--cimoa-surface-card);
   box-shadow: var(--cimoa-shadow-card);
   isolation: isolate;
@@ -315,16 +316,26 @@ onUnmounted(cancel_refresh)
   animation: connection-light var(--connection-glint) ease-out both;
 }
 .connection--new .connection-status { animation: connection-label var(--press-out) ease-out both; }
-@keyframes connection-light { from { opacity: 0; background-position: 140% 0; } 20% { opacity: 1; } to { opacity: 0; background-position: -40% 0; } }
-@keyframes connection-label { from { opacity: .4; } to { opacity: 1; } }
+@keyframes connection-light {
+  from { opacity: 0; background-position: 140% 0; }
+  20% { opacity: 1; }
+  to { opacity: 0; background-position: -40% 0; }
+}
+@keyframes connection-label {
+  from { opacity: .4; }
+  to { opacity: 1; }
+}
 @media (prefers-reduced-motion: reduce) {
   .connection { transition-property: box-shadow; }
   .connection[data-touch-state='pressed'], .connection[data-touch-state='held'] { transform: none; }
   .connection--new::after { animation: connection-fade var(--press-out) ease-out both; background-size: 100% 100%; }
 }
-@keyframes connection-fade { from { opacity: .5; } to { opacity: 0; } }
-.connection-portrait { position: relative; flex: none; width: 148.855rpx; padding-bottom: 19.084rpx; }
-.connection-avatar { position: relative; width: 148.855rpx; height: 148.855rpx; border-radius: 50%; isolation: isolate; }
+@keyframes connection-fade {
+  from { opacity: .5; }
+  to { opacity: 0; }
+}
+.connection-portrait { position: relative; flex: none; width: 120rpx; padding-bottom: 19.084rpx; }
+.connection-avatar { position: relative; width: 120rpx; height: 120rpx; border-radius: 50%; isolation: isolate; }
 .connection-avatar::after {
   content: '';
   position: absolute;
@@ -351,8 +362,9 @@ onUnmounted(cancel_refresh)
   padding: 0 17.176rpx;
   border-radius: 22.901rpx;
   border: 2px solid var(--cimoa-surface-card);
-  font-size: 22.901rpx;
-  font-weight: 700;
+  font-size: 24rpx;
+  font-weight: 400;
+  line-height: 1.3;
 }
 .connection-status--connected { background: var(--cimoa-status-connected-bg); color: var(--cimoa-status-connected-ink); }
 .connection-status--auto_match { background: var(--cimoa-gradient-match-badge); color: var(--cimoa-text-inverse); }
@@ -362,9 +374,9 @@ onUnmounted(cancel_refresh)
 .connection-name {
   flex: 1;
   min-width: 0;
-  font-size: 38.168rpx;
-  font-weight: 800;
-  letter-spacing: -.025em;
+  font-size: 40rpx;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   overflow-wrap: anywhere;
 }
 .connection-chevron { flex: none; width: 34.351rpx; height: 34.351rpx; transition: transform var(--press-out) ease-out; }
@@ -379,12 +391,12 @@ onUnmounted(cancel_refresh)
   border-radius: 36.26rpx;
   background: var(--cimoa-surface-tinted);
 }
-.university-tag { font-size: 28.626rpx; font-weight: 600; overflow-wrap: anywhere; max-width: 100%; }
-.goals-tag { font-size: 32.443rpx; letter-spacing: 1.908rpx; }
+.university-tag { font-size: 24rpx; font-weight: 400; overflow-wrap: anywhere; max-width: 100%; line-height: 1.3; }
+.goals-tag { font-size: 24rpx; letter-spacing: 1.908rpx; line-height: 1.3; }
 .tag-icon { flex: none; width: 32.443rpx; height: 32.443rpx; }
-.home-empty { margin-top: 64.885rpx; padding: 57.252rpx 41.985rpx; border-radius: 49.618rpx; background: var(--cimoa-surface-empty); text-align: center; }
+.home-empty { margin-top: 64.885rpx; padding: 57.252rpx 41.985rpx; border-radius: 32rpx; background: var(--cimoa-surface-empty); text-align: center; }
 .home-loading-mark { width: 61.069rpx; height: 61.069rpx; margin: 0 auto; }
-.empty-title { display: block; font-size: 38.168rpx; font-weight: 700; }
+.empty-title { display: block; font-size: 38.168rpx; font-weight: 600; }
 .empty-copy { display: block; margin-top: 19.084rpx; font-size: 31.489rpx; line-height: 1.5; color: var(--cimoa-text-secondary); }
 .empty-actions { margin-top: 41.985rpx; }
 .home-list-actions { margin-top: 41.985rpx; }
@@ -392,14 +404,14 @@ onUnmounted(cancel_refresh)
 .home-primary {
   position: relative;
   overflow: hidden;
-  min-height: 118.321rpx;
+  min-height: 100rpx;
   border-radius: 59.16rpx;
   gap: 26.718rpx;
   background: var(--cimoa-gradient-primary);
   color: var(--cimoa-text-inverse);
   box-shadow: var(--cimoa-shadow-primary);
-  font-size: 40.076rpx;
-  font-weight: 700;
+  font-size: 34rpx;
+  font-weight: 600;
   letter-spacing: -.01em;
   isolation: isolate;
   cursor: pointer;
@@ -425,7 +437,7 @@ onUnmounted(cancel_refresh)
   border-radius: 53.435rpx;
   background: var(--cimoa-surface-card);
   box-shadow: var(--cimoa-shadow-explore);
-  font-size: 34.351rpx;
+  font-size: 34rpx;
   font-weight: 600;
   cursor: pointer;
   transition: transform var(--press-out) ease-out, box-shadow var(--press-out) ease-out;
@@ -438,7 +450,7 @@ onUnmounted(cancel_refresh)
   gap: 26.718rpx;
   margin-top: 45.802rpx;
   padding: 34.351rpx;
-  border-radius: 45.802rpx;
+  border-radius: 32rpx;
   background: var(--cimoa-surface-card);
   box-shadow: var(--cimoa-shadow-match-card);
   cursor: pointer;
@@ -458,10 +470,14 @@ onUnmounted(cancel_refresh)
 }
 .match-status-icon > view { width: 32.443rpx; height: 41.985rpx; }
 .match-status-copy { flex: 1; min-width: 0; }
-.match-status-title { display: block; font-size: 34.351rpx; font-weight: 800; letter-spacing: -.02em; }
+.match-status-title { display: block; font-size: 34.351rpx; font-weight: 600; letter-spacing: -0.01em; }
 .match-status-subtitle { display: block; margin-top: 3.817rpx; font-size: 27.672rpx; color: var(--cimoa-text-secondary); }
-.match-status-action { flex: none; font-size: 28.626rpx; font-weight: 700; color: var(--cimoa-text-link); }
-@keyframes home-action-sheen { from { opacity: 0; transform: translateX(0) skewX(-14deg); } 24% { opacity: 1; } to { opacity: 0; transform: translateX(310%) skewX(-14deg); } }
+.match-status-action { flex: none; font-size: 24rpx; font-weight: 400; color: var(--cimoa-text-link); line-height: 1.3; }
+@keyframes home-action-sheen {
+  from { opacity: 0; transform: translateX(0) skewX(-14deg); }
+  24% { opacity: 1; }
+  to { opacity: 0; transform: translateX(310%) skewX(-14deg); }
+}
 @media (prefers-reduced-motion: reduce) {
   .home-profile, .home-match, .profile-icon, .flash-icon, .connection-avatar::after, .connection-chevron, .home-primary, .home-secondary, .match-status { transition: none; }
   .home-profile[data-touch-state], .home-match[data-touch-state], .home-primary[data-touch-state], .home-secondary[data-touch-state], .match-status[data-touch-state] { transform: none; }

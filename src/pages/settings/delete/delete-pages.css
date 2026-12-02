@@ -6,8 +6,8 @@
   display: block;
   font-size: 49.618rpx;
   font-weight: 800;
-  letter-spacing: -0.03em;
-  line-height: 1.16;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
 }
 .delete-page-copy {
   display: block;
@@ -22,7 +22,7 @@
   gap: 17.176rpx;
   margin-top: 30.534rpx;
   padding: 34.351rpx;
-  border-radius: 45.802rpx;
+  border-radius: 32rpx;
   background: var(--cimoa-surface-card);
   box-shadow: var(--cimoa-shadow-card);
 }
@@ -57,7 +57,7 @@
   background: var(--cimoa-surface-tinted);
   color: var(--cimoa-text-title);
   font-size: 34.351rpx;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
 }
 .delete-page-action--secondary {
@@ -94,7 +94,7 @@
 .delete-reason-choice.selected {
   border: 2px solid transparent;
   background: var(--cimoa-gradient-card-fill) padding-box, var(--cimoa-gradient-primary) border-box;
-  font-weight: 700;
+  font-weight: 600;
 }
 .delete-final-reason {
   display: block;
@@ -130,8 +130,8 @@
   flex: none;
   padding: 15.267rpx;
   color: var(--cimoa-text-link);
-  font-size: 26.718rpx;
-  font-weight: 700;
+  font-size: 34rpx;
+  font-weight: 600;
   cursor: pointer;
 }
 .delete-page-action--danger {
@@ -163,8 +163,8 @@
   margin-top: 30.534rpx;
   font-size: 51.527rpx;
   font-weight: 800;
-  letter-spacing: -0.035em;
-  line-height: 1.18;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
 }
 .delete-success-copy {
   display: block;
@@ -186,6 +186,6 @@
   box-shadow: var(--cimoa-shadow-primary);
   color: var(--cimoa-text-inverse);
   font-size: 36.26rpx;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
 }

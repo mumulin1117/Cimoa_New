@@ -32,7 +32,6 @@ onUnmounted(() => { stop(); stop_pending() })
 .above-tab .brand-toast-card { min-height: 72rpx; padding: 0 32rpx; background: var(--cimoa-text-primary); color: var(--cimoa-text-inverse); }
 .above-tab .brand-toast { width: auto; border-radius: 100rpx; }
 .above-tab .brand-toast-icon, .above-tab .brand-toast-close { display: none; }
-
 .auth-notice-blocker { position: fixed; inset: 0; z-index: 9999; }
 .brand-toast-region {
   position: fixed;
@@ -62,7 +61,7 @@ onUnmounted(() => { stop(); stop_pending() })
   gap: 19.084rpx;
   min-height: 118.321rpx;
   padding: 15.267rpx 11.45rpx 15.267rpx 22.901rpx;
-  border-radius: 40.076rpx;
+  border-radius: 32rpx;
   background: var(--cimoa-surface-toast);
   color: var(--cimoa-text-title);
 }

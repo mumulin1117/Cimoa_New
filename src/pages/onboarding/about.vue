@@ -18,6 +18,14 @@ watch(bio, () => { error.value = '' })
 .about-card { margin-top: 34.351rpx; }
 .about-card textarea { width: 100%; min-height: 286.26rpx; font-size: 32.443rpx; line-height: 1.45; color: var(--cimoa-text-title); }
 .about-card :deep(.uni-textarea-textarea) { word-break: normal; overflow-wrap: break-word; }
-.about-counter { display: flex; align-items: center; justify-content: space-between; margin-top: 15.267rpx; font-size: 27.672rpx; color: var(--cimoa-text-auth-placeholder); }
-.about-counter text:last-child { font-weight: 600; color: var(--cimoa-text-auth-muted); }
+.about-counter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 15.267rpx;
+  font-size: 24rpx;
+  color: var(--cimoa-text-auth-placeholder);
+  line-height: 1.3;
+}
+.about-counter text:last-child { font-weight: 400; color: var(--cimoa-text-auth-muted); }
 </style>

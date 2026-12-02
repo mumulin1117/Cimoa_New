@@ -73,7 +73,7 @@ const finish = async () => {
 
 <style>
 @import '../auth.css';
-.reset-password-hint { display: block; margin-top: 11.45rpx; color: var(--cimoa-text-auth-placeholder); font-size: 26.718rpx; font-weight: 600; }
+.reset-password-hint { display: block; margin-top: 11.45rpx; color: var(--cimoa-text-auth-placeholder); font-size: 26.718rpx; font-weight: 400; }
 .reset-password-hint.is-valid { color: var(--cimoa-status-success); }
 .reset-password-hint.is-error { color: var(--cimoa-status-danger); }
 .reset-new-page :deep(.auth-footer) { padding-bottom: 64.885rpx; }
