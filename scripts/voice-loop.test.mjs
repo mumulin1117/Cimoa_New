@@ -6,6 +6,7 @@ import { create_seed, TEST_USER_ID } from '../src/stores/seed.js'
 import { voice_feed } from '../src/stores/voiceFeed.js'
 import { match_candidates } from '../src/stores/localMatching.js'
 import { can_reply } from '../src/utils/voiceListening.js'
+import { upgrade_additive_data } from '../src/stores/migration.js'
 
 function fixture(seed = create_seed()) {
   const store = use_app_store(createPinia())
@@ -28,18 +29,19 @@ test('两个 Discover 模式使用同一账号的校园、活动和持久化排�
   }
   assert.ok(store.update_discover_filter('campus', 'All').success)
   assert.ok(store.update_discover_filter('event', 'Going to the same event').success)
-  assert.deepEqual(voices().map(row => row.user_id).sort(), ['user_bella', 'user_chloe'])
+  const picnic = ['user_alex', 'user_bella', 'user_chloe', 'user_zoe']
+  assert.deepEqual(voices().map(row => row.user_id).sort(), picnic)
   assert.deepEqual(store.discover_people.map(row => row.user_id), ['user_bella'])
   assert.ok(store.update_discover_filter('event', 'All').success)
   const campus_order = voices().map(row => row.user_id)
   assert.ok(store.update_discover_filter('sort', 'Same event first').success)
   const events_order = voices().map(row => row.user_id)
   assert.notDeepEqual(events_order, campus_order)
-  assert.ok(voices().slice(0, 2).some(row => row.user_id === 'user_bella'))
-  assert.ok(store.update_discover_filter('sort', 'Newest voices').success)
+  assert.deepEqual(events_order.slice(0, picnic.length).sort(), picnic)
+  assert.ok(store.update_discover_filter('sort', 'Newest').success)
   assert.notDeepEqual(voices().map(row => row.user_id), campus_order)
   assert.notDeepEqual(voices().map(row => row.user_id), events_order)
-  assert.equal(fixture(disk()).store.discover_filters.sort, 'Newest voices')
+  assert.equal(fixture(disk()).store.discover_filters.sort, 'Newest')
   assert.equal(store.update_discover_filter('sort', 'unknown').success, false)
 })
 
@@ -54,6 +56,69 @@ test('Liam 符合默认偏好，严格兴趣、性别、语言、目标均影响
     assert.equal(eligible(), expect)
   }
   assert.ok(store.data.match_preferences.find(row => row.owner_user_id === TEST_USER_ID))
+})
+
+test('四位种子满足默认偏好，仍遵守屏蔽、已有匹配和真实介绍条件', () => {
+  const { store } = fixture()
+  const pool = () => match_candidates(store.data, store.clock_ms).map(person => person.user_id)
+  const ids = ['user_liam', 'user_jordan', 'user_alex', 'user_zoe']
+  assert.ok(pool().includes('user_alex') && pool().includes('user_zoe'))
+  assert.ok(!pool().includes('user_jordan') && !pool().includes('user_liam'))
+  assert.ok(store.unblock_user('user_jordan').success)
+  const available = match_candidates(store.data, store.clock_ms, 'match_liam')
+  for (const id of ids) {
+    const person = available.find(candidate => candidate.user_id === id)
+    assert.ok(person, id)
+    assert.ok(person.age >= 18 && person.height_cm > 0 && person.languages.includes('English'))
+    assert.ok(person.goal_ids.includes('activity'))
+    assert.ok(person.voice_intro.synthetic)
+    assert.ok(voice_feed(store.data, store.clock_ms).some(row => row.user_id === id && row.question_id === person.voice_intro.question_id))
+    const photos = store.photos_for_user(id)
+    assert.equal(new Set(photos.map(photo => photo.media_url)).size, 3)
+    assert.ok(photos.every(photo => photo.media_url !== person.avatar_url))
+  }
+  const zoe = store.data.users.find(person => person.user_id === 'user_zoe')
+  zoe.height_cm = null
+  zoe.languages = []
+  assert.ok(pool().includes(zoe.user_id))
+  zoe.bio_voice_removed = true
+  assert.ok(!pool().includes(zoe.user_id))
+})
+
+test('旧参加者资料补齐一次，已有账号、改题、上传和删除记录受保护', () => {
+  const old = create_seed()
+  for (const id of ['user_alex', 'user_jordan', 'user_zoe']) {
+    const user = old.users.find(person => person.user_id === id)
+    delete user.voice_intro
+    Object.assign(user, { height_cm: null, age: null, languages: [], major: '', goal_ids: [], interest_ids: [], discoverable: false })
+    const first = user.photo_ids[0]
+    old.profile_photos = old.profile_photos.filter(photo => photo.user_id !== id || photo.photo_id === first)
+    old.profile_photos.find(photo => photo.photo_id === first).media_url = user.avatar_url
+    user.photo_ids = [first]
+  }
+  const alex = old.users.find(person => person.user_id === 'user_alex')
+  alex.languages = ['French']
+  const own_photo = old.profile_photos.find(photo => photo.user_id === alex.user_id)
+  own_photo.media_url = 'indexeddb://personal-photo'
+  const zoe = old.users.find(person => person.user_id === 'user_zoe')
+  zoe.bio_voice_removed = true
+  const migrated = upgrade_additive_data(old)
+  const restored = migrated.users.find(person => person.user_id === alex.user_id)
+  assert.ok(restored.voice_intro.synthetic && restored.discoverable)
+  assert.deepEqual(restored.languages, ['French'])
+  assert.deepEqual(migrated.profile_photos.find(photo => photo.user_id === alex.user_id), own_photo)
+  assert.deepEqual(migrated.users.find(person => person.user_id === zoe.user_id), zoe)
+  const jordan = migrated.users.find(person => person.user_id === 'user_jordan')
+  assert.ok(jordan.voice_intro.synthetic && jordan.photo_ids.length === 3)
+  assert.deepEqual(migrated.blocked_users, old.blocked_users)
+  const again = upgrade_additive_data(migrated)
+  assert.deepEqual(again.users, migrated.users)
+  assert.deepEqual(again.profile_photos.filter(photo => photo.user_id === jordan.user_id), migrated.profile_photos.filter(photo => photo.user_id === jordan.user_id))
+  old.icebreakers.find(row => row.question_id === 'user_jordan_q_0').text = 'A custom question?'
+  old.accounts.push({ ...old.accounts[0], user_id: alex.user_id, account_id: 'account_alex', email: 'alex@example.test' })
+  const kept = upgrade_additive_data(old)
+  assert.equal(kept.users.find(person => person.user_id === jordan.user_id).voice_intro, undefined)
+  assert.equal(kept.users.find(person => person.user_id === alex.user_id).voice_intro, undefined)
 })
 
 test('听过回执在重载后保留，本人删除录音后无法回复', async () => {

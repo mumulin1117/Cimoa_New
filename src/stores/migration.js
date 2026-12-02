@@ -1,4 +1,4 @@
-import { create_seed, clone_data, TEST_USER_ID, TEST_ACCOUNT_ID, TEST_EMAIL, DISCOVER_PROFILE_IDS, HOME_REQUEST_ID, HOME_REQUEST_USER_ID } from './seed.js'
+import { create_seed, clone_data, TEST_USER_ID, TEST_ACCOUNT_ID, TEST_EMAIL, DISCOVER_PROFILE_IDS, CAMPUS_PARTICIPANT_IDS, HOME_REQUEST_ID, HOME_REQUEST_USER_ID } from './seed.js'
 import { ensure, validate_data } from './selectors.js'
 import { AVATAR_PROFILE_IDS } from './peopleCatalog.js'
 import { ensure_account_defaults, registration_profile } from './accountDefaults.js'
@@ -59,11 +59,15 @@ export function upgrade_additive_data(value) {
     if (!user || !baseline) continue
     if (user.avatar_url.startsWith('/static/')) user.avatar_url = baseline.avatar_url
     const photos = data.profile_photos.filter(row => row.user_id === user.user_id)
-    if (photos.every(row => row.media_url.startsWith('/static/'))) {
-      data.profile_photos = data.profile_photos.filter(row => row.user_id !== user.user_id)
-      data.profile_photos.push(...clone_data(catalog.profile_photos.filter(row => row.user_id === user.user_id)))
-      user.photo_ids = [...baseline.photo_ids]
+    if (!photos.length || photos.some(row => !row.media_url.startsWith('/static/'))) continue
+    // 按照片 ID 原位更新，重复加载不会把相册行移动到其他用户之后。
+    data.profile_photos = data.profile_photos.filter(row => row.user_id !== user.user_id || baseline.photo_ids.includes(row.photo_id))
+    for (const photo of catalog.profile_photos.filter(row => row.user_id === user.user_id)) {
+      const current = photos.find(row => row.photo_id === photo.photo_id)
+      if (current) Object.assign(current, photo)
+      else data.profile_photos.push(clone_data(photo))
     }
+    user.photo_ids = [...baseline.photo_ids]
   }
   const ethan = data.users.find(person => person.user_id === TEST_USER_ID && !person.deleted)
   const sample = catalog.media_files[0]
@@ -84,13 +88,44 @@ export function upgrade_additive_data(value) {
       Object.assign(prefs, { height_min: 100, height_max: 250, interest_ids: ['photography'], goal_id: 'activity' })
     }
   }
-  const liam = data.users.find(person => person.user_id === 'user_liam')
-  if (liam && !liam.languages?.length && liam.voice_intro?.audio_id === 'voice_liam_sunday') liam.languages = ['English']
+  const liam = data.users.find(person => person.user_id === 'user_liam' && !person.deleted)
+  if (liam?.voice_intro?.audio_id === 'voice_liam_sunday' && !data.accounts.some(account => account.user_id === liam.user_id)) {
+    const defaults = catalog.users.find(person => person.user_id === liam.user_id)
+    if (liam.height_cm == null) liam.height_cm = defaults.height_cm
+    if (!liam.languages?.length) liam.languages = [...defaults.languages]
+  }
+  for (const id of CAMPUS_PARTICIPANT_IDS) {
+    const person = data.users.find(row => row.user_id === id)
+    // 只升级没有发布过介绍的旧种子占位资料，已接管的账号和已删除的介绍都保留原状。
+    if (!person || person.deleted || person.voice_intro !== undefined || person.bio_voice_removed || person.bio_audio_id) continue
+    if (data.accounts.some(account => account.user_id === id)) continue
+    const defaults = catalog.users.find(row => row.user_id === id)
+    const question_id = defaults.voice_intro.question_id
+    const question = data.icebreakers.find(row => row.user_id === id && row.question_id === question_id)
+    if (!person.icebreaker_ids.includes(question_id) || question?.text !== catalog.icebreakers.find(row => row.question_id === question_id)?.text) continue
+
+    if (person.age == null) person.age = defaults.age
+    if (person.height_cm == null) person.height_cm = defaults.height_cm
+    if (!person.major) person.major = defaults.major
+    for (const field of ['languages', 'goal_ids', 'interest_ids']) {
+      if (!person[field]?.length) person[field] = [...defaults[field]]
+    }
+    person.voice_intro = clone_data(defaults.voice_intro)
+    person.discoverable = true
+    const photos = data.profile_photos.filter(row => row.user_id === id)
+    const legacy_photo = photos.length === 1 && photos[0].photo_id === defaults.photo_ids[0] && photos[0].media_url === defaults.avatar_url
+    if (legacy_photo && person.photo_ids.length === 1 && person.photo_ids[0] === photos[0].photo_id) {
+      const album = catalog.profile_photos.filter(row => row.user_id === id)
+      Object.assign(photos[0], album[0])
+      data.profile_photos.push(...clone_data(album.slice(1)))
+      person.photo_ids = [...defaults.photo_ids]
+    }
+  }
   const discover_ids = new Set([...DISCOVER_PROFILE_IDS, ...AVATAR_PROFILE_IDS])
   // 已安装账号可能仍保存同一路径下的旧版自我介绍时长和台词。
   for (const baseline of catalog.users.filter(person => person.voice_intro?.synthetic)) {
     const current = data.users.find(person => person.user_id === baseline.user_id)
-    if (!current || current.deleted || current.bio_audio_id) continue
+    if (!current || current.deleted || current.bio_audio_id || current.bio_voice_removed || CAMPUS_PARTICIPANT_IDS.includes(current.user_id)) continue
     const intro = current.voice_intro
     const old_seed_audio = DISCOVER_PROFILE_IDS.includes(current.user_id) &&
       intro?.audio_url === baseline.voice_intro.audio_url && !intro.question_id && !intro.audio_id

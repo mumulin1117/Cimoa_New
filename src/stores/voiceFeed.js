@@ -13,13 +13,14 @@ export function discovery_filters(data) {
   return { campus: 'All', event: 'All', sort: 'Same campus first', ...saved }
 }
 
-// 两批静态录音的发布时间取自资源入库提交，旧安装也使用相同时间。
+// 静态录音使用固定发布时间，旧安装升级时沿用同一排序。
 function published_time(data, person) {
   if (person.bio_audio_id) {
     const media = data.media_files.find(row => row.media_id === person.bio_audio_id)
     return media?.published_at || media?.created_at || 0
   }
   if (person.bio_voice_removed || !person.voice_intro?.synthetic) return 0
+  if (Number.isFinite(person.voice_intro.published_at)) return person.voice_intro.published_at
   if (['voice_chloe_sunday', 'voice_liam_sunday', 'voice_lina_sunday'].includes(person.voice_intro.audio_id)) return 1796109413000
   if (['user_zane', 'user_linden', 'user_evan', 'user_coco', 'user_anna', 'user_bella'].includes(person.user_id)) return 1796112843000
   return 0

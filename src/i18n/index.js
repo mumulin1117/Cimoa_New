@@ -1,4 +1,5 @@
 import { ref, toDisplayString } from 'vue'
+import { fr_final } from './fr-final.js'
 import { fr } from './fr-FR.js'
 import { fr_extra } from './fr-extra.js'
 import { fr_data } from './fr-data.js'
@@ -68,7 +69,7 @@ export const set_locale = (value, { persist = false, env = globalThis } = {}) =>
 
 const interpolate = (value, params) => String(value).replace(/\{(\w+)\}/g, (_, key) => params[key] ?? `{${key}}`)
 const canonical = value => String(value).replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim().toLowerCase()
-const translations = { ...fr, ...fr_extra, ...fr_data, ...fr_feedback }
+const translations = { ...fr, ...fr_extra, ...fr_data, ...fr_feedback, ...fr_final }
 const normalized = new Map(Object.entries(translations).map(([key, value]) => [canonical(key), value]))
 const escape_pattern = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const templates = Object.entries(translations).filter(([key]) => /\{\w+\}/.test(key)).map(([key, value]) => {

@@ -59,6 +59,31 @@ const profile = (user_id, user_name, university, avatar, extra = {}) => ({
   verification_status: 'verified', discoverable: false, deleted: false, ...extra,
 })
 const discover_asset = (slug, filename) => `/static/assets/discover/${slug}/${filename}`
+// 三位活动参加者使用虚构测试资料、独立合成录音和已有授权的校园照片。
+const CAMPUS_PARTICIPANTS = [
+  {
+    slug: 'jordan', name: 'Jordan Ellis', avatar: 'jordan-av', age: 23, major: 'Architecture', height_cm: 179,
+    languages: ['English'], goal_ids: ['activity', 'friends'], interest_ids: ['art', 'photography'],
+    album: [discover_asset('linden', 'photo-1.jpg'), discover_asset('chloe', 'photo-2.jpg'), discover_asset('evan', 'photo-3.jpg')],
+    duration_ms: 10416,
+    transcript: "On Sunday I take my sketchbook to the steps by the library. Last week a sparrow sat still long enough for a whole drawing. Where would you stop to sketch?",
+  },
+  {
+    slug: 'alex', name: 'Alex', avatar: 'participant-38b22b41', age: 21, major: 'Engineering', height_cm: 174,
+    languages: ['English', 'Cantonese'], goal_ids: ['activity', 'food'], interest_ids: ['sports', 'food'],
+    album: [discover_asset('chloe', 'photo-1.jpg'), discover_asset('liam', 'photo-2.jpg'), discover_asset('lina', 'photo-3.jpg')],
+    duration_ms: 12936,
+    transcript: "My ideal Sunday starts with doubles on the badminton court. I usually bring extra rackets, and afterwards we split dumplings by the lawn. Would you join the game or just come for lunch?",
+  },
+  {
+    slug: 'zoe', name: 'Zoe', avatar: 'participant-92ddcb8c', age: 22, major: 'Design', height_cm: 166,
+    languages: ['English', 'Mandarin'], goal_ids: ['activity', 'friends'], interest_ids: ['cooking', 'photography'],
+    album: [discover_asset('bella', 'photo-1.jpg'), discover_asset('lina', 'photo-2.jpg'), discover_asset('coco', 'photo-3.jpg')],
+    duration_ms: 11760,
+    transcript: "On Sunday I pick a recipe from my grandmother's notebook and pack a picnic. The sesame noodles travel best. What would you bring to share on the lawn?",
+  },
+]
+export const CAMPUS_PARTICIPANT_IDS = CAMPUS_PARTICIPANTS.map(person => 'user_' + person.slug)
 const DISCOVER_PROFILE_CONFIGS = [
   {
     user_id: 'user_zane', slug: 'zane', user_name: 'Zane', age: 22, university: 'HKUST', major: 'Engineering', mbti: 'ESTP', height_cm: 184,
@@ -145,7 +170,7 @@ export function create_seed(now = Date.now()) {
       bio: 'Design student who loves quiet cafés. Looking for genuine campus friendships.' }),
     profile('user_liam', 'Liam Park', 'Stanford', 'liam-av', { voice_intro: { audio_id: 'voice_liam_sunday', question_id: 'user_liam_q_0', audio_url: discover_asset('liam', 'voice-intro.mp3'), duration_ms: 10266, synthetic: true,
         transcript: "I'm Liam. On Sunday I'd take my film camera up the trail behind campus. I've got one shot left on this roll, so I'd save it for the ridge. After that? Noodles. Definitely noodles." },
-      age: 22, height_cm: null, languages: ['English'], major: 'Comp Sci', mbti: 'INTJ', bio: 'Film photographer, weekend hiker, always down for a late-night noodle run.',
+      age: 22, height_cm: 181, languages: ['English'], major: 'Comp Sci', mbti: 'INTJ', bio: 'Film photographer, weekend hiker, always down for a late-night noodle run.',
       goal_ids: ['activity', 'music', 'food'], interest_ids: ['photography', 'hiking', 'films'], discoverable: true }),
     profile('user_lina', 'Lina', 'HKU', 'maya-full', { voice_intro: { audio_id: 'voice_lina_sunday', question_id: 'user_lina_q_0', audio_url: discover_asset('lina', 'voice-intro.mp3'), duration_ms: 10867, synthetic: true,
         transcript: "Hi, I'm Lina. I'd put on a podcast and walk down to Kennedy Town for an egg tart. I always pause the episode for that first bite. What's the one dessert you'd cross town for?" },
@@ -153,8 +178,17 @@ export function create_seed(now = Date.now()) {
       country: ['Malaysia'], drinking: 'Never', smoking: 'Never', religion: 'Christian', clubs: 'Psychology Society',
       goal_ids: common_goals, interest_ids: ['photography', 'coffee', 'music'], song_id: 'good-luck-babe', discoverable: true,
       location: 'Pok Fu Lam', bio: 'Psych student who loves long walks, podcasts, and trying every dessert place in Kennedy Town.' }),
-    profile('user_jordan', 'Jordan Ellis', 'HKUST', 'jordan-av', { height_cm: null, languages: [] }),
-    profile('user_alex', 'Alex', 'HKUST', 'participant-38b22b41', { height_cm: null, languages: [] }), profile('user_zoe', 'Zoe', 'HKUST', 'participant-92ddcb8c', { height_cm: null, languages: [] }),
+    ...CAMPUS_PARTICIPANTS.map(person => {
+      const id = 'user_' + person.slug
+      return profile(id, person.name, 'HKUST', person.avatar, {
+        age: person.age, major: person.major, height_cm: person.height_cm, languages: person.languages,
+        goal_ids: person.goal_ids, interest_ids: person.interest_ids, discoverable: true,
+        voice_intro: {
+          audio_id: id + '_sunday', question_id: id + '_q_0', audio_url: discover_asset(person.slug, 'voice-intro.mp3'),
+          duration_ms: person.duration_ms, transcript: person.transcript, synthetic: true, published_at: Date.UTC(2026, 11, 2),
+        },
+      })
+    }),
     ...DISCOVER_PROFILE_CONFIGS.map((item, discover_order) => profile(item.user_id, item.user_name, item.university, 'me', {
       age: item.age, major: item.major, mbti: item.mbti, height_cm: item.height_cm, country: item.country, year: item.year, graduation_year: item.graduation_year,
       gender: item.gender, pronouns: item.pronouns, languages: item.languages, clubs: item.clubs, religion: item.religion, drinking: item.drinking, smoking: item.smoking,
@@ -180,9 +214,14 @@ export function create_seed(now = Date.now()) {
     const avatar_config = AVATAR_PROFILES.find((item) => item.user_id === user.user_id)
     const classic_slug = { user_chloe: 'chloe', user_liam: 'liam', user_lina: 'lina' }[user.user_id]
     if (classic_slug) user.avatar_url = discover_asset(classic_slug, 'avatar.jpg')
-    const images = classic_slug ? [1, 2, 3].map(index => discover_asset(classic_slug, `photo-${index}.jpg`)) : discover_config
-      ? [1, 2, 3].map((index) => discover_asset(discover_config.slug, `photo-${index}.jpg`))
-      : ['user_chloe', 'user_lina'].includes(user.user_id) ? ['maya-full', 'maya-card', 'maya-av'].map(head) : [user.avatar_url]
+    const participant = CAMPUS_PARTICIPANTS.find(person => 'user_' + person.slug === user.user_id)
+    let images = [user.avatar_url]
+    if (participant) {
+      images = participant.album
+    } else if (classic_slug || discover_config) {
+      const slug = classic_slug || discover_config.slug
+      images = [1, 2, 3].map(index => discover_asset(slug, `photo-${index}.jpg`))
+    }
     user.photo_ids = images.map((media_url, position) => {
       const photo_id = `${user.user_id}_photo_${position}`
       profile_photos.push({ photo_id, user_id: user.user_id, media_url, position, ...(discover_config ? { focal_point: discover_config.focal_points[position] } : {}) })

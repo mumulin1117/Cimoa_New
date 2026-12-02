@@ -54,6 +54,10 @@ onHide(() => { navigation_error.value = '' })
       <view v-else-if="store.hydration_status === 'error'" class="profile-state" role="alert"><text>Your profile couldn’t be loaded.</text><text>{{ store.hydration_error }}</text><view class="profile-retry" role="button" tabindex="0" data-interaction="profile.retry.click.1" @click="store.hydrate()" @keydown.enter="store.hydrate()" @keydown.space.prevent="store.hydrate()">Retry</view></view>
       <view v-else-if="access_error" class="profile-state" role="alert"><text>{{ access_error }}</text></view>
       <template v-else>
+        <view class="profile-reminders">
+          <view v-if="!intro" class="profile-reminder" role="button" tabindex="0" data-interaction="profile.introduction.reminder" @click="edit_voice" @keydown.enter="edit_voice">Record your intro to say hi to people →</view>
+          <view v-if="store.current_photos.length < 3" class="profile-reminder" role="button" tabindex="0" data-interaction="profile.album.reminder" @click="navigate('edit')" @keydown.enter="navigate('edit')">Add photos from your campus life →</view>
+        </view>
         <view class="profile-intro">
           <view class="profile-avatar"><ProfilePhoto :src="user.avatar_url" :name="user.user_name" portrait retry-interaction="profile.retryPhoto.click.1" /></view>
           <view class="profile-name-row"><text class="profile-name">{{ user.user_name }}{{ user.age ? `, ${user.age}` : '' }}</text><view v-if="user.verified" class="profile-verified" role="img" aria-label="Verified student"><SourceIcon name="verified" :stroke-width="2.6" /></view></view>
@@ -77,6 +81,9 @@ onHide(() => { navigation_error.value = '' })
 </template>
 
 <style scoped>
+.profile-reminders { display: flex; flex-wrap: wrap; gap: 16rpx; margin-bottom: 24rpx; }
+.profile-reminder { display: flex; align-items: center; flex: 1 1 280rpx; min-height: 112rpx; padding: 16rpx 24rpx; border-radius: 28rpx; background: var(--cimoa-surface-tinted); font-size: 28rpx; font-weight: 500; }
+.intro-record { display: grid; place-items: center; height: 100rpx; margin-top: 24rpx; border-radius: 100rpx; background: var(--cimoa-gradient-primary); color: var(--cimoa-text-inverse); font-size: 34rpx; font-weight: 600; }
 .profile-header { padding: 7.634rpx 38.168rpx 22.901rpx; }
 .profile-toolbar { position: relative; height: 91.603rpx; display: flex; align-items: center; justify-content: space-between; }
 .profile-tool {

@@ -32,7 +32,10 @@ async function register(store, email, name) {
   assert.equal(store.apply_verification('009789', account_id).success, true)
   assert.equal(store.begin_onboarding(account_id).success, true)
   for (const [step, patch] of [['basic', { user_name: name, date_of_birth: '2004-03-12', gender: 'Non-binary', pronouns: 'they / them' }], ['uni', { university: 'HKUST', year: 'Year 3', major: '', graduation_year: '2027' }], ['major', { major: 'Engineering' }]]) assert.equal((await store.save_onboarding_step(step, patch, account_id)).success, true)
-  assert.equal((await store.add_onboarding_photos([new Blob(['decoded image 1'], { type: 'image/png' }), new Blob(['decoded image 2'], { type: 'image/png' })], null, account_id)).success, true)
+  const avatar = await store.save_media(new Blob(['avatar'], { type: 'image/png' }), 'image')
+  assert.ok((await store.save_profile_photos([avatar.data.media_id], { avatar: true })).success)
+  const album = ['campus', 'meal', 'study'].map(label => new Blob([label], { type: 'image/png' }))
+  assert.ok((await store.add_onboarding_photos(album, null, account_id)).success)
   for (const [step, patch] of [['photos', {}], ['about', { bio: 'Looking for a campus photo-walk buddy.' }], ['interests', { interest_ids: ['coffee', 'photography', 'music'] }], ['goal', { goal_ids: ['friends'] }], ['ice', { questions: ['What is your favorite campus walk?', 'Which album should I try?', 'What is your weekend plan?'] }], ['notif', { notification_permission: 'skipped' }], ['complete', {}]]) {
     if (step === 'complete') {
       const clip = await store.save_media(new Blob(['voice answer'], { type: 'audio/webm' }), 'audio')

@@ -28,6 +28,11 @@ onUnmounted(() => { stop(); stop_pending() })
 </template>
 
 <style scoped>
+.brand-toast-region.above-tab { top: auto; bottom: calc(var(--app-main-tab-bar-height) + 32rpx); }
+.above-tab .brand-toast-card { min-height: 72rpx; padding: 0 32rpx; background: var(--cimoa-text-primary); color: var(--cimoa-text-inverse); }
+.above-tab .brand-toast { width: auto; border-radius: 100rpx; }
+.above-tab .brand-toast-icon, .above-tab .brand-toast-close { display: none; }
+
 .auth-notice-blocker { position: fixed; inset: 0; z-index: 9999; }
 .brand-toast-region {
   position: fixed;

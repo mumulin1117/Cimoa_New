@@ -21,7 +21,7 @@ const voices = computed(() => {
   <view class="today">
     <text class="heading">Today on campus</text><text class="subtitle">Events happening today, and people going.</text>
     <view v-for="event in events" :key="event.event_id" class="row" role="button" tabindex="0" data-interaction="home.today.event" @click="emit('open', 'event', event.event_id)" @keydown.enter="emit('open', 'event', event.event_id)">
-      <image class="cover" :src="event.image_url" mode="aspectFill" /><view><text class="name">{{ event.title }}</text><text class="meta">{{ event.date_label }} · {{ event.location }} · {{ event.attendance_label }}</text></view>
+      <image class="cover" :src="event.image_url" mode="aspectFill" /><view><text class="name">{{ event.title }}</text><text class="meta">{{ event.date_label }} · {{ event.location }} · {{ event.participant_count }} going</text></view>
     </view>
     <text v-if="!events.length" class="subtitle">No more events today.</text>
     <view v-for="row in voices" :key="row.audio_id" class="voice" role="button" tabindex="0" data-interaction="home.today.voice" @click="emit('open', 'voice', row.user_id)" @keydown.enter.self="emit('open', 'voice', row.user_id)">

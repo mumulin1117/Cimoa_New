@@ -5,10 +5,14 @@ import { event_reply_blocker } from '@/stores/voiceFeed.js'
 import { can_reply, has_listened, listened_seconds, reveal_progress } from '@/utils/voiceListening.js'
 import UserAvatar from './UserAvatar.vue'
 import RequestAudioPlayer from './RequestAudioPlayer.vue'
+import CampusAlbum from './CampusAlbum.vue'
 
 const props = defineProps({ entry: { type: Object, required: true }, eventId: String, autoplay: Boolean, nextPerson: Boolean, photosOnly: Boolean })
 const emit = defineEmits(['navigate', 'join', 'attempted', 'next'])
 const store = use_app_store()
+const player = ref(null)
+const seconds = ref(0)
+const cue = ref(false)
 const user = computed(() => store.user_by_id(props.entry.user_id))
 const primary = computed(() => store.introduction_context(props.entry.user_id).primary)
 const event = computed(() => props.eventId && store.event_by_id(props.eventId))
@@ -47,6 +51,7 @@ function profile() {
     </template>
     <view v-if="!eventId || event?.joined" class="reply" role="button" :tabindex="disabled ? -1 : 0" :aria-disabled="disabled" :style="{ opacity: primary?.kind === 'introduction' ? 0.55 + 0.45 * progress : 1 }" data-interaction="voice.card.primary" @click="act" @keydown.enter="act">{{ primary?.label || 'Say hi' }}</view>
     <view v-if="!eventId" class="profile" role="button" tabindex="0" data-interaction="voice.card.profile" @click="profile" @keydown.enter="profile">View profile</view>
+    <view v-if="nextPerson" class="next" role="button" tabindex="0" data-interaction="discover.person.next" @click="$emit('next')" @keydown.enter="$emit('next')">Meet the next person →</view>
   </view>
 </template>
 <style scoped>

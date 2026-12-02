@@ -170,7 +170,7 @@ onUnmounted(cancel_refresh)
         </template>
         <view v-else class="connections">
           <view v-for="card in cards" :id="`connection-${card.user_id}`" :key="card.user_id" class="connection" :class="{ 'connection--new': highlights.has(card.user_id) }" data-press-glow role="button" tabindex="0" :aria-disabled="navigating" :data-interaction="card_id(card)" :data-target="target('card', card.user_id)" @click="navigate('card', card.user_id, $event)" @keydown.enter="navigate('card', card.user_id, $event)">
-            <view class="connection-portrait"><view class="connection-avatar"><UserAvatar :src="card.user.avatar_url" :name="card.user.user_name" /></view><text class="connection-status" :class="`connection-status--${card.kind}`">{{ card.kind === 'auto_match' ? 'Meet someone new' : card.status_label }}</text></view>
+            <view class="connection-portrait"><view class="connection-avatar"><UserAvatar :src="card.user.avatar_url" :name="card.user.user_name" /></view><text class="connection-status" :class="`connection-status--${card.kind}`">{{ card.kind === 'auto_match' ? 'Suggested' : card.status_label }}</text></view>
             <view class="connection-info">
               <view class="connection-heading"><text class="connection-name">{{ card.user.user_name }}{{ card.user.age ? `, ${card.user.age}` : '' }}</text><view class="connection-chevron"><SourceIcon name="chevron" /></view></view>
               <view class="connection-tags">

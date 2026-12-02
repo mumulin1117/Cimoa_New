@@ -7,6 +7,7 @@ import { use_write_loading } from '@/composables/useWriteLoading.js'
 import RequestAudioPlayer from './RequestAudioPlayer.vue'
 import ConfirmDialog from './ConfirmDialog.vue'
 import EventActionLoading from './EventActionLoading.vue'
+import SourceIcon from './SourceIcon.vue'
 
 const props = defineProps({ questions: Array, accountId: String })
 const store = use_app_store()
@@ -68,6 +69,7 @@ async function remove() {
         <RequestAudioPlayer :key="draft.url" feed :src="draft.url" :duration="draft.duration_ms" />
         <view class="primary" role="button" tabindex="0" :aria-disabled="busy || is_loading" data-interaction="profile.introduction.save" @click="publish" @keydown.enter="publish">Save</view>
       </template>
+      <view v-if="intro && !recording" class="link" role="button" tabindex="0" data-interaction="profile.introduction.cancel" @click="!is_loading && (clear(), editing = false)" @keydown.enter="!is_loading && (clear(), editing = false)">Cancel</view>
     </template>
     <view v-else class="primary" role="button" tabindex="0" data-interaction="profile.introduction.rerecord" @click="editing = true" @keydown.enter="editing = true">Re-record</view>
     <view v-if="intro && !recording" class="link danger" role="button" tabindex="0" :aria-disabled="is_loading" data-interaction="profile.introduction.delete" @click="!is_loading && (deleting = true)" @keydown.enter="!is_loading && (deleting = true)">Delete</view>

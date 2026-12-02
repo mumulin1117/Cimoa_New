@@ -1,5 +1,5 @@
 <script setup>
-import { Teleport, computed, ref, watch } from 'vue'
+import { Teleport, computed, ref, watch, onUnmounted } from 'vue'
 import { onLoad, onShow, onHide } from '@dcloudio/uni-app'
 import { use_app_store } from '@/stores/store.js'
 import { discovery_choices, voice_feed } from '@/stores/voiceFeed.js'
@@ -18,7 +18,14 @@ const voices = computed(() => voice_feed(store.data, store.clock_ms, { discover:
 const all_voices = computed(() => voice_feed(store.data, store.clock_ms))
 const current_voice = computed(() => all_voices.value.find(row => row.user_id === store.requested_voice) || voices.value[store.discover_voice_index % voices.value.length])
 const { is_loading, run_with_loading } = use_write_loading()
-const filter_labels = { campus: 'University', event: 'Event', sort: 'Sort' }
+const filter_labels = { campus: 'My university', event: 'Going to the same event' }
+async function toggle_filter(key) {
+  if (is_loading.value) return
+  const value = store.discover_filters[key] === 'All' ? discovery_choices[key][1] : 'All'
+  const result = await run_with_loading(() => store.update_discover_filter(key, value))
+  if (result.success) { store.requested_voice = ''; store.discover_voice_index = 0 }
+  else if (result.message) error.value = result.message
+}
 const preferences = use_send_surface_source({ controller: match_preferences_surface, identity: () => ({ auth_context: store.auth_context, user_id: store.session.current_user_id }), element: () => frame.value?.$el || frame.value })
 let visible = false, notice_id = null
 async function open(url) {
@@ -43,7 +50,8 @@ function next_person() {
 async function select_filter(key, event) {
   const value = discovery_choices[key][Number(event.detail.value)]
   const result = await run_with_loading(() => store.update_discover_filter(key, value))
-  if (!result.success && result.message) error.value = result.message
+  if (result.success) { store.requested_voice = ''; store.discover_voice_index = 0 }
+  else if (result.message) error.value = result.message
 }
 function check_request() {
   if (!visible || store.hydration_status !== 'ready' || !store.requested_voice) return
@@ -56,6 +64,7 @@ onLoad(options => { if (options?.voice) store.requested_voice = String(options.v
 onShow(() => { visible = true; check_request() })
 function hide() { visible = false; if (notice_id) toast.dismiss(notice_id); notice_id = null }
 onHide(hide)
+onUnmounted(hide)
 
 </script>
 <template>
@@ -64,7 +73,8 @@ onHide(hide)
       <template #header>
         <DiscoverHeroHeader :photos="mode === 'Photos'" @profile="open('/pages/profile/index')" @preferences="open('/pages/auto-match/preferences')" @photos="select_mode" />
         <scroll-view class="filter-scroll" scroll-x :show-scrollbar="false"><view class="discover-filters">
-          <picker v-for="(options, key) in discovery_choices" :key="key" mode="selector" :range="options" :aria-label="filter_labels[key]" :value="options.indexOf(store.discover_filters[key])" @change="select_filter(key, $event)"><view class="filter-chip">{{ store.discover_filters[key] === 'All' ? filter_labels[key] : store.discover_filters[key] }}</view></picker>
+          <view v-for="(label, key) in filter_labels" :key="key" class="filter-hit" role="button" tabindex="0" :aria-pressed="store.discover_filters[key] !== 'All'" :aria-disabled="is_loading" :data-interaction="'discover.filter.' + key" @click="toggle_filter(key)" @keydown.enter="toggle_filter(key)"><view class="filter-chip" :class="{ selected: store.discover_filters[key] !== 'All' }">{{ label }}</view></view>
+          <picker class="filter-hit" mode="selector" :range="discovery_choices.sort" aria-label="Sort" :value="discovery_choices.sort.indexOf(store.discover_filters.sort)" @change="select_filter('sort', $event)"><view class="filter-chip selected">{{ store.discover_filters.sort }}</view></picker>
         </view></scroll-view>
         <text v-if="mode === 'Photos'" class="mode-note">Photos are just a part of it — take your time.</text>
       </template>
@@ -81,6 +91,8 @@ onHide(hide)
 .discover-content { padding: 0 32rpx 48rpx; }
 .discover-filters { display: flex; gap: 16rpx; padding: 0 32rpx 16rpx; }
 .filter-chip { display: flex; align-items: center; height: 64rpx; padding: 0 28rpx; border-radius: 32rpx; background: var(--cimoa-surface-tinted); font-size: 28rpx; font-weight: 500; white-space: nowrap; color: var(--cimoa-text-secondary); }
+.filter-hit { display: flex; align-items: center; min-height: 88rpx; flex: none; }
+.filter-chip.selected { border: 1px solid var(--cimoa-surface-transparent); background: var(--cimoa-gradient-card-fill) padding-box, var(--cimoa-gradient-event-filter-border) border-box; color: var(--cimoa-text-primary); }
 .mode-note { display: block; margin: 0 32rpx 24rpx; font-size: 28rpx; color: var(--cimoa-text-secondary); }
 .person-enter-active { animation: person-arrive 300ms ease-out both; }
 .person-leave-active { transition: opacity 200ms ease; }

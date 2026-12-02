@@ -205,6 +205,8 @@ const confirm_block = async () => {
 </template>
 
 <style scoped>
+.expanded-photo :deep(.profile-photo) { transition: filter 600ms ease, opacity 600ms ease; }
+.expanded-send { transition: opacity 600ms ease; }
 .expanded-profile-page { -webkit-font-smoothing: antialiased; }
 .expanded-header { display: flex; align-items: center; justify-content: space-between; min-height: 103.053rpx; padding: 11.45rpx 38.168rpx 0; }
 .expanded-round {

@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import SecondaryPageFrame from '@/components/SecondaryPageFrame.vue'
+import SourceIcon from '@/components/SourceIcon.vue'
 import VoiceIntroEditor from '@/components/VoiceIntroEditor.vue'
 import { use_app_store } from '@/stores/store.js'
 const frame = ref(null)

@@ -8,6 +8,7 @@ import { bind_card_pointer_events, create_pointer_gesture } from '@/utils/discov
 import ProfileEditorFrame from '@/components/ProfileEditorFrame.vue'
 import ProfileFieldSheet from '@/components/ProfileFieldSheet.vue'
 import ProfileBioConfirmDialog from '@/components/ProfileBioConfirmDialog.vue'
+import CampusPhotosEditor from '@/components/CampusPhotosEditor.vue'
 import ProfilePhoto from '@/components/ProfilePhoto.vue'
 import PhotoActionsConfirmDialog from '@/components/PhotoActionsConfirmDialog.vue'
 import OnboardingSheet from '@/components/OnboardingSheet.vue'

@@ -72,12 +72,16 @@ async function photo_fixture() {
   for (const [step, patch] of [['basic', { user_name: 'Morgan', date_of_birth: '2000-01-01', gender: 'Man', pronouns: '' }], ['uni', { university: 'HKUST', year: 'Year 3', major: '', graduation_year: '' }], ['major', { major: 'Engineering' }]]) assert.equal((await store.save_onboarding_step(step, patch, id)).success, true)
   return { ...fixture_data, id, blobs }
 }
-test('photo collection enforces 2–3 real owned media, synchronizes primary/order/remove and fails on missing blobs', async () => {
+test('注册需要独立头像和三张相册照片，调整顺序或删除均不改变头像', async () => {
   const { store, id, blobs } = await photo_fixture(), image = new Blob(['unit decoded fixture'], { type: 'image/png' })
+  const avatar = await store.save_media(new Blob(['unit avatar'], { type: 'image/png' }), 'image')
+  assert.ok((await store.save_profile_photos([avatar.data.media_id], { avatar: true })).success)
   assert.equal((await store.add_onboarding_photos([new Blob(['bad'])], null, id)).success, false)
   assert.equal((await store.add_onboarding_photos([image, image], null, id)).success, true)
-  const ids = store.current_photos.map(row => row.photo_id), primary = store.current_photos[1].media_url
-  assert.equal(store.edit_onboarding_photo(ids[1], 'primary', id).success, true); assert.equal(store.current_user.avatar_url, primary)
+  const ids = store.current_photos.map(row => row.photo_id)
+  assert.ok(store.edit_onboarding_photo(ids[1], 'primary', id).success)
+  assert.equal(store.current_photos[0].photo_id, ids[1])
+  assert.equal(store.current_user.avatar_url, avatar.data.media_url)
   assert.equal(store.edit_onboarding_photo(ids[1], 'later', id).success, true); assert.equal(store.current_photos[1].photo_id, ids[1])
   assert.equal(store.edit_onboarding_photo(ids[1], 'remove', id).success, true)
   assert.equal((await store.save_onboarding_step('photos', {}, id)).success, false)
@@ -111,7 +115,10 @@ test('icebreaker validation requires exactly three unique safe bounded questions
 test('completion validates real media and every step, commits atomically, resumes Home and keeps new-user identity isolated', async () => {
   const { store, id, disk, persistence, blobs } = await photo_fixture()
   const image = new Blob(['unit decoded image'], { type: 'image/png' })
-  await store.add_onboarding_photos([image, image], null, id)
+  await store.add_onboarding_photos([image, image, image], null, id)
+  assert.equal((await store.save_onboarding_step('photos', {}, id)).success, false)
+  const avatar = await store.save_media(new Blob(['unit avatar'], { type: 'image/png' }), 'image')
+  assert.ok((await store.save_profile_photos([avatar.data.media_id], { avatar: true })).success)
   for (const [step, patch] of [['photos', {}], ['about', { bio: '' }], ['interests', { interest_ids: ['coffee', 'music', 'photography'] }], ['goal', { goal_ids: ['campus', 'conversations'] }], ['ice', { questions: ['Ideal Sunday?', 'Favourite meal?', 'A campus spot?'] }], ['notif', { notification_permission: 'skipped' }]]) assert.equal((await store.save_onboarding_step(step, patch, id)).success, true)
   assert.deepEqual(store.data.goals.find(row => row.item_id === 'campus'), { item_id: 'campus', emoji: '🎉', label: 'Campus Events' })
   assert.deepEqual(store.data.goals.find(row => row.item_id === 'conversations'), { item_id: 'conversations', emoji: '💬', label: 'Meaningful Conversations' })
