@@ -220,3 +220,62 @@
   - 许可：Unsplash License；https://unsplash.com/license
   - 尺寸：  pixelWidth: 1200;   pixelHeight: 900；122617 bytes
   - SHA-256：`754abbc8d3f4a935a0a5e1a8657e9caed4d9b48d23fc1b16e1aefbb929b00dea`
+
+## 2026-12-04 · Jordan、Alex、Zoe 的独立相册
+
+素材不表示人物真实就读所列学校。以下三组为虚构种子人物的校园、饮食和学习场景，使用本地 JPEG。
+
+- `static/assets/discover/jordan/photo-1.jpg` · 校园拱廊
+  - 来源：https://www.pexels.com/photo/arched-courtyard-at-the-university-of-southern-california-campus-11914681/
+  - 下载地址：https://images.pexels.com/photos/11914681/pexels-photo-11914681.jpeg?auto=compress&cs=tinysrgb&w=1000
+  - 许可：Pexels License；https://www.pexels.com/license/
+  - 尺寸：800 × 1200；181738 bytes
+  - SHA-256：`9fba8b6b5d1ef54db0f52cc5eaca489ec1b6b55da3918a4f41b2e0bc4773fec0`
+- `static/assets/discover/jordan/photo-2.jpg` · 咖啡与可颂
+  - 来源：https://www.pexels.com/photo/a-croissant-and-an-iced-coffee-served-in-a-cafe-16550821/
+  - 下载地址：https://images.pexels.com/photos/16550821/pexels-photo-16550821.jpeg?auto=compress&cs=tinysrgb&w=1000
+  - 许可：Pexels License；https://www.pexels.com/license/
+  - 尺寸：1000 × 667；96190 bytes
+  - SHA-256：`77f7c90fd29d890dc296dfce34fe833946a5ae7fb311e584c33141ce35468d0b`
+- `static/assets/discover/jordan/photo-3.jpg` · 书本与书桌
+  - 来源：https://www.pexels.com/photo/work-desk-with-laptop-and-book-in-light-room-7147666/
+  - 下载地址：https://images.pexels.com/photos/7147666/pexels-photo-7147666.jpeg?auto=compress&cs=tinysrgb&w=1000
+  - 许可：Pexels License；https://www.pexels.com/license/
+  - 尺寸：769 × 1200；128707 bytes
+  - SHA-256：`131ce3641773dac9f54c4619f44fb3d9a1dc9e6a051437fe6062371059c388dc`
+- `static/assets/discover/alex/photo-1.jpg` · 现代校园庭院
+  - 来源：https://www.pexels.com/photo/modern-campus-building-with-green-courtyard-32140177/
+  - 下载地址：https://images.pexels.com/photos/32140177/pexels-photo-32140177.jpeg?auto=compress&cs=tinysrgb&w=1000
+  - 许可：Pexels License；https://www.pexels.com/license/
+  - 尺寸：900 × 1200；278498 bytes
+  - SHA-256：`f6424071b1eec660742acb63336a184ac2043199a839489bfcd76ef9cd768e90`
+- `static/assets/discover/alex/photo-2.jpg` · 午餐拉面
+  - 来源：https://www.pexels.com/photo/top-view-of-ramen-in-bowl-4224211/
+  - 下载地址：https://images.pexels.com/photos/4224211/pexels-photo-4224211.jpeg?auto=compress&cs=tinysrgb&w=1000
+  - 许可：Pexels License；https://www.pexels.com/license/
+  - 尺寸：1000 × 667；165033 bytes
+  - SHA-256：`b80c1b8d9e614c1658f129fbe02fbc7fd87226d59113e7825f62234066b4aaf4`
+- `static/assets/discover/alex/photo-3.jpg` · 笔记本电脑与书
+  - 来源：https://www.pexels.com/photo/laptop-and-book-on-table-3782130/
+  - 下载地址：https://images.pexels.com/photos/3782130/pexels-photo-3782130.jpeg?auto=compress&cs=tinysrgb&w=1000
+  - 许可：Pexels License；https://www.pexels.com/license/
+  - 尺寸：800 × 1200；191707 bytes
+  - SHA-256：`25b8621cfa76c900dd8be265e32ab01cb110adbf20f9b8fbdc7afc2fed023c4e`
+- `static/assets/discover/zoe/photo-1.jpg` · 校园公共雕塑
+  - 来源：https://www.pexels.com/photo/modern-sculpture-at-university-campus-courtyard-31389994/
+  - 下载地址：https://images.pexels.com/photos/31389994/pexels-photo-31389994.jpeg?auto=compress&cs=tinysrgb&w=1000
+  - 许可：Pexels License；https://www.pexels.com/license/
+  - 尺寸：900 × 1200；249844 bytes
+  - SHA-256：`52ea3586e40aa30a3818c14ea495032ebb237720b7bfaa63e66671cb7a00e439`
+- `static/assets/discover/zoe/photo-2.jpg` · 咖啡馆点心
+  - 来源：https://www.pexels.com/photo/delicious-iced-coffee-with-pastries-at-cafe-29353008/
+  - 下载地址：https://images.pexels.com/photos/29353008/pexels-photo-29353008.jpeg?auto=compress&cs=tinysrgb&w=1000
+  - 许可：Pexels License；https://www.pexels.com/license/
+  - 尺寸：676 × 1200；143281 bytes
+  - SHA-256：`8db24d6af79c895060d3dedbd6a4ea322663442c93edf8d4831f13f771ad7ec7`
+- `static/assets/discover/zoe/photo-3.jpg` · 速写本与设计桌
+  - 来源：https://www.pexels.com/photo/artistic-workspace-with-sketchbook-and-laptop-30812808/
+  - 下载地址：https://images.pexels.com/photos/30812808/pexels-photo-30812808.jpeg?auto=compress&cs=tinysrgb&w=1000
+  - 许可：Pexels License；https://www.pexels.com/license/
+  - 尺寸：800 × 1200；82596 bytes
+  - SHA-256：`e67fec13f5da93b6b9ed426b587b1e6d661e957e0863e554020e30d88af3d7c6`
