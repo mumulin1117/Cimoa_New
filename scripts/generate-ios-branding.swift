@@ -1,14 +1,15 @@
-
-
 import AppKit
-import CoreText
+import CryptoKit
 import ImageIO
 import UniformTypeIdentifiers
 
 let root = URL(fileURLWithPath: CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : FileManager.default.currentDirectoryPath)
-let project = root.appendingPathComponent("ios/cimoaNeapo")
+let project = root.appendingPathComponent("Cimoa")
 let assets = project.appendingPathComponent("Assets.xcassets")
-let source = project.appendingPathComponent("Branding/AppIcon-source.png")
+let source = root.appendingPathComponent("Logo.png")
+let branding = project.appendingPathComponent("Branding")
+let sourceBytes = try Data(contentsOf: source)
+try sourceBytes.write(to: branding.appendingPathComponent("AppIcon-source.png"), options: .atomic)
 let theme = try JSONSerialization.jsonObject(with: Data(contentsOf: root.appendingPathComponent("src/config/theme.json"))) as! [String: Any]
 let colors = theme["colors"] as! [String: [String: Any]]
 let space = CGColorSpace(name: CGColorSpace.sRGB)!
@@ -68,10 +69,10 @@ let bytes = rgba.data!.assumingMemoryBound(to: UInt8.self)
 precondition(stride(from: 3, to: 4096 * 1024, by: 4).allSatisfy { bytes[$0] == 255 }, "Transparent icon pixels require an explicitly approved background")
 let opaque = CGContext(data: nil, width: 1024, height: 1024, bitsPerComponent: 8, bytesPerRow: 4096, space: space, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
 opaque.draw(image, in: CGRect(x: 0, y: 0, width: 1024, height: 1024))
-let destination = CGImageDestinationCreateWithURL(assets.appendingPathComponent("AppIcon.appiconset/AppIcon.png") as CFURL, UTType.png.identifier as CFString, 1, nil)!
+let destination = CGImageDestinationCreateWithURL(assets.appendingPathComponent("AppIcon.appiconset/comoalogo.png") as CFURL, UTType.png.identifier as CFString, 1, nil)!
 CGImageDestinationAddImage(destination, opaque.makeImage()!, nil)
 precondition(CGImageDestinationFinalize(destination))
-let encoded = CGImageSourceCreateWithURL(assets.appendingPathComponent("AppIcon.appiconset/AppIcon.png") as CFURL, nil)!
+let encoded = CGImageSourceCreateWithURL(assets.appendingPathComponent("AppIcon.appiconset/comoalogo.png") as CFURL, nil)!
 let decoded = CGImageSourceCreateImageAtIndex(encoded, 0, nil)!
 precondition(decoded.alphaInfo == .none || decoded.alphaInfo == .noneSkipFirst || decoded.alphaInfo == .noneSkipLast)
 let verification = CGContext(data: nil, width: 1024, height: 1024, bitsPerComponent: 8, bytesPerRow: 4096, space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
@@ -84,30 +85,15 @@ try pdf("LaunchBackground", size: CGSize(width: 393, height: 799)) { context in
 
 try pdf("LaunchBrand", size: CGSize(width: 150, height: 100)) { context in
 
+    // 开机画面与 H5 使用相同的图标比例、圆角和进度条位置。
+    let logo = CGRect(x: (150 - 81) / 2.0, y: 0, width: 81, height: 81)
     context.saveGState()
-    context.translateBy(x: (150 - 81) / 2, y: 0)
-    context.scaleBy(x: 81 / 58, y: 22.8 / 16)
-    let arc = CGMutablePath()
-    arc.move(to: CGPoint(x: 3, y: 14))
-    arc.addCurve(to: CGPoint(x: 29, y: 2), control1: CGPoint(x: 3, y: 7), control2: CGPoint(x: 11.5, y: 2))
-    arc.addCurve(to: CGPoint(x: 55, y: 14), control1: CGPoint(x: 46.5, y: 2), control2: CGPoint(x: 55, y: 7))
-    context.addPath(arc)
-    context.setLineWidth(4)
-    context.setLineCap(.round)
-    context.replacePathWithStrokedPath()
+    context.addPath(CGPath(roundedRect: logo, cornerWidth: 14, cornerHeight: 14, transform: nil))
     context.clip()
-    let arcColors = [token("brand", "cyan"), token("brand", "arc_mid"), token("brand", "pink")]
-    context.drawLinearGradient(CGGradient(colorsSpace: space, colors: arcColors as CFArray, locations: [0, 0.5, 1])!, start: .zero, end: CGPoint(x: 58, y: 0), options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
-    context.restoreGState()
-
-    let attributes: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 30, weight: .regular), .kern: 9, .foregroundColor: NSColor(cgColor: token("text", "title"))!]
-    let line = CTLineCreateWithAttributedString(NSAttributedString(string: "Cimoa", attributes: attributes))
-    let bounds = CTLineGetImageBounds(line, context)
-    context.saveGState()
-    context.translateBy(x: (150 - bounds.width) / 2 - bounds.minX, y: 55)
+    context.translateBy(x: logo.minX, y: logo.maxY)
     context.scaleBy(x: 1, y: -1)
-    context.textPosition = .zero
-    CTLineDraw(line, context)
+    context.interpolationQuality = .high
+    context.draw(image, in: CGRect(origin: .zero, size: logo.size))
     context.restoreGState()
 
     let track = CGRect(x: 0, y: 96, width: 150, height: 4)
@@ -122,4 +108,28 @@ let colorCatalog: [String: Any] = ["colors": [["idiom": "universal", "color": ["
 let colorFolder = assets.appendingPathComponent("LaunchBackgroundColor.colorset")
 try FileManager.default.createDirectory(at: colorFolder, withIntermediateDirectories: true)
 try JSONSerialization.data(withJSONObject: colorCatalog, options: [.prettyPrinted, .sortedKeys]).write(to: colorFolder.appendingPathComponent("Contents.json"))
-print("Compiled the supplied opaque 1024px icon and theme-derived Cimoa launch vectors.")
+
+// 预览直接合成启动屏实际使用的两个图层，避免参考图与发布资源脱节。
+let preview = CGContext(data: nil, width: 786, height: 1598, bitsPerComponent: 8, bytesPerRow: 0, space: space, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
+preview.scaleBy(x: 2, y: 2)
+for (name, origin) in [("LaunchBackground", CGPoint.zero), ("LaunchBrand", CGPoint(x: (393 - 150) / 2.0, y: (799 - 100) / 2.0))] {
+    let document = CGPDFDocument(assets.appendingPathComponent("\(name).imageset/\(name).pdf") as CFURL)!
+    preview.saveGState()
+    preview.translateBy(x: origin.x, y: origin.y)
+    preview.drawPDFPage(document.page(at: 1)!)
+    preview.restoreGState()
+}
+let previewURL = branding.appendingPathComponent("Launch-reference.png")
+let previewFile = CGImageDestinationCreateWithURL(previewURL as CFURL, UTType.png.identifier as CFString, 1, nil)!
+CGImageDestinationAddImage(previewFile, preview.makeImage()!, nil)
+precondition(CGImageDestinationFinalize(previewFile))
+
+let manifestURL = branding.appendingPathComponent("source-manifest.json")
+var manifest = try JSONSerialization.jsonObject(with: Data(contentsOf: manifestURL)) as! [String: Any]
+for (key, bytes) in [("app_icon", sourceBytes), ("launch_reference", try Data(contentsOf: previewURL))] {
+    var entry = manifest[key] as! [String: Any]
+    entry["sha256"] = SHA256.hash(data: bytes).map { String(format: "%02x", $0) }.joined()
+    manifest[key] = entry
+}
+try (JSONSerialization.data(withJSONObject: manifest, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]) + Data([10])).write(to: manifestURL, options: .atomic)
+print("Generated the Cimoa app icon and launch assets from Logo.png.")

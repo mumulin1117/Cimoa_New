@@ -2,8 +2,8 @@
 import { computed, onUnmounted, ref } from 'vue'
 import { onHide, onLoad, onShow } from '@dcloudio/uni-app'
 import { use_app_store } from '@/stores/store.js'
-import { event_reply_blocker, voice_feed } from '@/stores/voiceFeed.js'
-import { can_reply, introduction_event, remember_introduction_event } from '@/utils/voiceListening.js'
+import { event_reply_blocker } from '@/stores/voiceFeed.js'
+import { can_reply_to_profile, introduction_event, remember_introduction_event } from '@/utils/voiceListening.js'
 import { use_write_loading } from '@/composables/useWriteLoading.js'
 import { use_event_media, persist_recording as save_recording } from '@/composables/useEventMedia.js'
 import SecondaryPageFrame from '@/components/SecondaryPageFrame.vue'
@@ -27,8 +27,8 @@ const source_event = computed(() => event_id.value || introduction_event(store.a
 const route_context = computed(() => source_event.value ? '&event_id=' + encodeURIComponent(source_event.value) : '')
 const context = computed(() => store.introduction_context(user_id.value, draft_id.value))
 const listening_error = computed(() => {
-  const voice = voice_feed(store.data, store.clock_ms).find(row => row.user_id === user_id.value)
-  if (voice && can_reply(voice.user_id, voice.question_id, voice.audio_id, store)) return ''
+  if (can_reply_to_profile(user_id.value, store)) return ''
+  if (store.profile_is_unlocked(user_id.value)) return 'Add your own voice introduction before replying.'
   return 'Listen to their voice intro before replying.'
 })
 const access_error = computed(() => entry_error.value || event_reply_blocker(store.data, source_event.value, user_id.value, store.clock_ms) || context.value.error || context.value.blocker || listening_error.value || (!context.value.question ? 'Choose a question before recording your answer.' : ''))

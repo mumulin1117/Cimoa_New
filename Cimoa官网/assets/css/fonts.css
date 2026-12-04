@@ -1,0 +1,57 @@
+@font-face{font-family:Phosphor;src:url("../fonts/font-c2ea45ea05ff5c7d.woff2") format("woff2");font-weight:normal;font-style:normal;font-display:block}
+@font-face {
+  font-family: 'DM Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/font-b0ae3e89a7d3ef2b.ttf") format('truetype');
+}
+@font-face {
+  font-family: 'DM Sans';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../fonts/font-376427b5322148d8.ttf") format('truetype');
+}
+@font-face {
+  font-family: 'DM Sans';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../fonts/font-b79a2ea7a38f33fd.ttf") format('truetype');
+}
+@font-face {
+  font-family: 'DM Sans';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/font-2a8e7f713ee79fbc.ttf") format('truetype');
+}
+@font-face {
+  font-family: 'Outfit';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../fonts/font-9a9f465776e653cd.ttf") format('truetype');
+}
+@font-face {
+  font-family: 'Outfit';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../fonts/font-8900df5726b5a6f2.ttf") format('truetype');
+}
+@font-face {
+  font-family: 'Outfit';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/font-49dcdf653a004a25.ttf") format('truetype');
+}
+@font-face {
+  font-family: 'Outfit';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("../fonts/font-27147c0353ecafbb.ttf") format('truetype');
+}

@@ -48,6 +48,7 @@ const go_tab = async (tab) => {
 <style scoped>
 .tabbar-area { position: relative; z-index: 20; flex: none; height: var(--app-main-tab-bar-height); padding: 0 38.168rpx var(--app-safe-bottom); }
 .tabbar {
+  --tab-selection-inset: 15.267rpx;
   position: relative;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -68,14 +69,16 @@ const go_tab = async (tab) => {
   height: 100%;
   pointer-events: none;
 }
-.tab__light { width: 98rpx; height: 98rpx; border-radius: 50%; background: var(--cimoa-gradient-tab); }
+.tab__light, .tab__circle {
+  height: calc(100% - 2 * var(--tab-selection-inset));
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.tab__light { background: var(--cimoa-gradient-tab); }
 .tab__circle {
   display: flex;
   justify-content: center;
   align-items: center;
-  width: 98rpx;
-  height: 98rpx;
-  border-radius: 50%;
 }
 .tab--lit .tab__circle { color: var(--cimoa-text-inverse); }
 .tab__icon { width: 49.618rpx; height: 49.618rpx; }

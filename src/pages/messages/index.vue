@@ -6,7 +6,7 @@ import { back_route, push_route } from '@/utils/routeTransition.js'
 import { use_write_loading } from '@/composables/useWriteLoading.js'
 import TopSafeArea from '@/components/TopSafeArea.vue'
 import AppLoading from '@/components/AppLoading.vue'
-import EventConfirmDialog from '@/components/EventConfirmDialog.vue'
+import SafetyActionsMiniSheet from '@/components/SafetyActionsMiniSheet.vue'
 
 const store = use_app_store()
 const view = ref('list')
@@ -25,12 +25,27 @@ const send_message = async () => { if (is_loading.value) return; const body = me
 const start_call = () => { if (!is_loading.value) { view.value = 'call'; call_state.value = 'incoming' } }
 const accept_call = () => { call_state.value = 'active' }
 const end_call = () => { call_state.value = 'ended' }
+const open_safety = () => {
+  if (is_loading.value || !conversation.value) return
+  notice.value = ''
+  safety_mode.value = 'menu'
+}
 const open_report = async () => {
-  const target = user_id.value, context = conversation.value?.conversation_id || ''
+  if (is_loading.value || !conversation.value) return
+  const target = conversation.value.participant_id, context = conversation.value.conversation_id
   safety_mode.value = ''
   try { await push_route(`/pages/safety/report-user?target_user_id=${encodeURIComponent(target)}&context_id=${encodeURIComponent(context)}`) } catch (cause) { notice.value = cause.message }
 }
-const confirm_block = async () => { const result = await run_with_loading(() => store.block_user(user_id.value)); if (result.success) { safety_mode.value = ''; view.value = 'list' }; notice.value = result.success ? 'Account blocked.' : result.message }
+const confirm_block = async () => {
+  if (is_loading.value || !conversation.value) return
+  const target = conversation.value.participant_id
+  const result = await run_with_loading(() => store.block_user(target))
+  if (result.reason === 'cancelled') return
+  if (!result.success) { notice.value = result.message; return }
+  safety_mode.value = ''
+  view.value = 'list'
+  notice.value = 'Account blocked.'
+}
 onLoad((options) => { if (options?.view) view.value = options.view; if (options?.user_id) user_id.value = options.user_id; if (options?.event_id) event_id.value = options.event_id })
 onShow(() => { if (view.value === 'chat' && !conversation.value) view.value = 'list' })
 </script>
@@ -44,17 +59,16 @@ onShow(() => { if (view.value === 'chat' && !conversation.value) view.value = 'l
     </template>
     <template v-else-if="view === 'chat'">
       <view class="chat-header"><view class="back-button" role="button" :aria-disabled="is_loading" @click="!is_loading && (view = 'list')">Back</view><view class="chat-header__person"><image class="chat-header__avatar" :src="participant?.avatar_url" mode="aspectFill" /><view><text class="chat-header__name">{{ participant?.user_name }}</text><text class="chat-header__status">{{ participant?.online ? 'Online now' : 'Recently active' }}</text></view></view><view class="chat-header__call" role="button" :aria-disabled="is_loading" @click="start_call">Call</view></view>
-      <scroll-view class="chat-scroll" scroll-y :scroll-top="scroll_top" :show-scrollbar="false"><view v-for="message in conversation?.messages" :key="message.message_id" class="message-row" :class="{ mine: message.sender_id === store.current_user.user_id }"><text class="message-bubble">{{ message.body }}</text><text class="message-time">{{ message.sent_at }}</text></view><FeedbackToast v-if="notice" :message="notice" tone="info" @dismiss="notice = String()" /></scroll-view>
-      <view class="composer"><textarea v-model="message_draft" class="composer__input" placeholder="Write a message" :maxlength="500" :disabled="is_loading" /><view class="composer__send" role="button" :aria-busy="is_loading" :aria-disabled="is_loading || !message_draft.trim()" @click="send_message">Send</view><view class="composer__safety" role="button" :aria-disabled="is_loading" data-interaction="messages.openSafety.click.1" @click="!is_loading && (safety_mode = 'menu')">Safety</view></view>
+      <scroll-view class="chat-scroll" scroll-y :scroll-top="scroll_top" :show-scrollbar="false"><view v-for="message in conversation?.messages" :key="message.message_id" class="message-row" :class="{ mine: message.sender_id === store.current_user.user_id }"><text class="message-bubble">{{ message.body }}</text><text class="message-time">{{ message.sent_at }}</text></view><FeedbackToast v-if="notice && !safety_mode" :message="notice" tone="info" @dismiss="notice = String()" /></scroll-view>
+      <view class="composer"><textarea v-model="message_draft" class="composer__input" placeholder="Write a message" :maxlength="500" :disabled="is_loading" /><view class="composer__send" role="button" :aria-busy="is_loading" :aria-disabled="is_loading || !message_draft.trim()" @click="send_message">Send</view><view v-if="conversation" class="composer__safety" role="button" tabindex="0" :aria-disabled="is_loading" data-interaction="messages.openSafety.click.1" @click="open_safety" @keydown.enter="open_safety" @keydown.space.prevent="open_safety">Safety</view></view>
     </template>
     <template v-else>
       <view class="call-page"><image class="call-page__avatar" :src="participant?.avatar_url" mode="aspectFill" /><text class="call-page__name">{{ participant?.user_name }}</text><text class="call-page__state">{{ call_state === 'incoming' ? 'Incoming video call' : call_state === 'active' ? 'Connected' : 'Call ended' }}</text><view class="call-page__actions"><view v-if="call_state === 'incoming'" class="cimoa-button" role="button" @click="accept_call">Answer</view><view v-if="call_state !== 'ended'" class="cimoa-button danger" role="button" @click="end_call">End call</view><view v-if="call_state === 'ended'" class="cimoa-button ghost" role="button" @click="view = 'chat'">Return to chat</view></view></view>
     </template>
     <AppLoading :visible="is_loading" :label="safety_mode === 'block' ? 'Blocking account…' : 'Sending…'" />
-    <EventConfirmDialog :open="!!safety_mode" :busy="is_loading" :label="safety_mode === 'block' ? `Block ${participant?.user_name || 'account'}?` : 'Safety actions'" close-interaction="messages.closeSafety.click.1" style="--event-dialog-bottom: var(--app-safe-bottom);" @close="safety_mode = ''">
-      <template v-if="safety_mode === 'menu'"><text class="event-dialog-title">Safety actions</text><text class="event-dialog-copy">Choose a safety action. Blocking removes this connection and private chat.</text><view class="event-dialog-primary" role="button" data-interaction="messages.reportUser.click.1" @click="open_report">Report {{ participant?.user_name }}</view><view class="event-dialog-secondary event-dialog-danger" role="button" data-interaction="messages.openBlock.click.1" @click="safety_mode = 'block'">Block account</view></template>
-      <template v-else><text class="event-dialog-title">Block {{ participant?.user_name }}?</text><text class="event-dialog-copy">This removes the connection, pending requests, Meet someone new history, private chat and its messages.</text><view class="event-dialog-primary event-dialog-danger" role="button" :aria-disabled="is_loading" data-interaction="messages.confirmBlock.click.1" @click="confirm_block">Block account</view><view class="event-dialog-secondary" role="button" :aria-disabled="is_loading" @click="safety_mode = 'menu'">Back</view></template>
-    </EventConfirmDialog>
+    <SafetyActionsMiniSheet :open="!!safety_mode && !!conversation" :mode="safety_mode || 'menu'" :user-name="conversation?.participant?.user_name"
+      :busy="is_loading" :error="notice" @close="safety_mode = ''; notice = ''" @report="open_report"
+      @open-block="safety_mode = 'block'" @confirm-block="confirm_block" />
   </view>
 </template>
 
@@ -95,7 +109,7 @@ onShow(() => { if (view.value === 'chat' && !conversation.value) view.value = 'l
 .back-button, .chat-header__call { color: var(--cimoa-secondary); font-size: 34rpx; }
 .chat-header__person { display: flex; flex: 1; align-items: center; justify-content: center; gap: 12rpx; }
 .chat-header__name, .chat-header__status { display: block; text-align: center; }
-.chat-header__name { color: var(--cimoa-title); font-size: 23rpx; font-weight: 600; }
+.chat-header__name { color: var(--cimoa-title); font-size: var(--app-navigation-title-size); font-weight: 600; }
 .chat-header__status { margin-top: 4rpx; color: var(--cimoa-success); font-size: 24rpx; line-height: 1.3; }
 .chat-header__avatar { width: 54rpx; height: 54rpx; }
 .chat-scroll { height: calc(100vh - 270rpx); padding: 20rpx 32rpx 130rpx; }

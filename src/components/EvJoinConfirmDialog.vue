@@ -10,7 +10,7 @@ const store = use_app_store(), event = computed(() => store.event_by_id(props.ev
   <EventConfirmDialog :open="open" :busy="busy" :label="event?.title || 'Join event'" close-interaction="sheetEvJoin.closeSheet.click.1" @close="emit('close')" @released="emit('released')">
     <text class="event-dialog-title">{{ event?.title || 'Event unavailable' }}</text>
     <view class="event-confirm-row"><text>When</text><text>{{ event?.date_label }}</text></view>
-    <view class="event-confirm-row"><text>Where</text><text>{{ event?.location }}</text></view>
+    <view class="event-confirm-row"><text>Where</text><text>{{ event?.location_label }}</text></view>
     <view class="event-confirm-row"><text>Spaces</text><text>{{ event?.available_count }} spaces left of {{ event?.capacity }}</text></view>
     <text class="event-dialog-copy">Joining is free. Other students will see that you are going.</text>
     <text v-if="error" class="event-dialog-error" role="alert">{{ error }}</text>

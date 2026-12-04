@@ -8,7 +8,7 @@ const factory = source.replace(/^import .*$/gm, '').replace('export function', '
 const settle = async () => { for (let i = 0; i < 8; i++) await nextTick() }
 function setup(page, initial = {}) {
   const hooks = { show: [], hide: [], unmount: [] }, calls = [], loading = ref(false), active = ref(true), ready = ref(true)
-  const store = reactive({ auth_context: 'account-a', discover_guide: { eligible: true, receipt: null, started: false, target_available: true, target_user_id: 'person-a', step: 0, ...initial } })
+  const store = reactive({ discover_guide_last_step: 6, auth_context: 'account-a', discover_guide: { eligible: true, receipt: null, started: false, target_available: true, target_user_id: 'person-a', step: 0, ...initial } })
   store.begin_discover_guide = id => { calls.push(['begin', id]); store.discover_guide.started = true; return { success: true } }
   store.move_discover_guide = value => { calls.push(['step', value]); store.discover_guide.step = value; return { success: true } }
   store.finish_discover_guide = (outcome, context) => { calls.push(['finish', outcome, context]); store.discover_guide.receipt = { outcome }; store.discover_guide.started = false; store.discover_guide.eligible = false; return { success: true } }

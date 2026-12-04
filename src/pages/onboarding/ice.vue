@@ -16,6 +16,7 @@ const empty_slots = computed(() => 3 - selected.value.length)
 const open = type => { error.value = ''; sheet_error.value = ''; sheet_notice.value = ''; custom.value = ''; sheet.value = type }
 const close = () => { sheet.value = ''; sheet_error.value = ''; sheet_notice.value = ''; custom.value = '' }
 const choose = (question, is_custom = false) => {
+  if (!sheet.value) return
   sheet_error.value = ''; sheet_notice.value = ''
   const value = question.trim(), message = question_error(value)
   if (message) { sheet_error.value = message; return }
@@ -23,6 +24,7 @@ const choose = (question, is_custom = false) => {
   if (existing >= 0) { if (is_custom) { sheet_error.value = 'This question is already selected.'; return }; selected.value = selected.value.filter(item => item !== value); return }
   if (selected.value.length >= 3) { sheet_error.value = 'Three questions is the limit — remove one first.'; return }
   selected.value = [...selected.value, value]
+  if (sheet.value === 'library' && selected.value.length === 3) close()
   if (is_custom) { custom.value = ''; custom_reset.value++; sheet_notice.value = 'Question added to your icebreakers' }
 }
 const edit = index => { selected.value = selected.value.filter((_, row) => row !== index); open('library') }

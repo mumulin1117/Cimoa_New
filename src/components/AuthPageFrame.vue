@@ -35,7 +35,7 @@ defineExpose({
   <SecondaryPageFrame ref="frame" class="auth-frame" content-motion :style="motion_style" :aria-busy="locked">
     <template #header>
       <view class="auth-atmosphere" aria-hidden="true"><view class="auth-orb auth-orb--cyan" /><view class="auth-orb auth-orb--pink" /><view class="auth-energy-line" /></view>
-      <view class="auth-header"><view class="auth-back" role="button" aria-label="Back" tabindex="0" :aria-disabled="locked" :data-interaction="backInteraction || undefined" @click="!locked && emit('back')" @keydown.enter="!locked && emit('back')"><SourceIcon name="back" /></view><text class="auth-header-title">{{ title }}</text></view>
+      <view class="auth-header"><view class="auth-back" role="button" aria-label="Back" tabindex="0" :aria-disabled="locked" :data-interaction="backInteraction || undefined" @click="!locked && emit('back')" @keydown.enter="!locked && emit('back')"><SourceIcon name="back" /></view><slot name="title"><text class="auth-header-title">{{ title }}</text></slot></view>
     </template>
     <view class="auth-content" :inert="navigation_busy ? '' : undefined"><slot /></view>
     <template #footer><view class="auth-footer" :inert="navigation_busy ? '' : undefined"><slot name="footer" /></view></template>
@@ -88,7 +88,7 @@ defineExpose({
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 56rpx;
+  font-size: var(--app-navigation-title-size);
   font-weight: 800;
   letter-spacing: -0.01em;
   line-height: 1.15;

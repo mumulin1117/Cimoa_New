@@ -11,6 +11,7 @@ import SourceIcon from '@/components/SourceIcon.vue'
 import AgreementSheet from '@/components/AgreementSheet.vue'
 import EulaConfirmDialog from '@/components/EulaConfirmDialog.vue'
 import AuthActionLoading from '@/components/AuthActionLoading.vue'
+import CimoaBrand from '@/components/CimoaBrand.vue'
 import BrandProgressMark from '@/components/BrandProgressMark.vue'
 import { auth_message } from '@/utils/authFeedback.js'
 import { show_toast } from '@/utils/toast.js'
@@ -96,7 +97,7 @@ const retry_photo = () => { photo_loaded.value = false; photo_failed.value = fal
       </view>
     </view>
     <template #footer>
-      <view class="welcome-copy" data-startup-reveal><text class="welcome-brand">Cimoa</text><text class="welcome-title">Meet your campus</text><text class="welcome-description">Discover people, conversations, and events around university life.</text></view>
+      <view class="welcome-copy" data-startup-reveal><CimoaBrand class="welcome-brand" /><text class="welcome-title">Meet your campus</text><text class="welcome-description">Discover people, conversations, and events around university life.</text></view>
       <view class="welcome-footer" data-startup-reveal :inert="eula_open || is_loading || !presentation_ready ? true : null">
         <text v-if="error && !eula_open" class="welcome-error" role="alert">{{ auth_message(error) }}</text>
         <view class="welcome-create" role="button" tabindex="0" :aria-disabled="!agreed" data-interaction="welcome.goAge.click.1" @click="continue_to('/pages/auth/age')" @keydown.enter="continue_to('/pages/auth/age')"><text>Create Account</text><SourceIcon name="arrow-right" :stroke-width="2.4" /></view>
@@ -105,7 +106,6 @@ const retry_photo = () => { photo_loaded.value = false; photo_failed.value = fal
           <view class="welcome-consent-toggle" :class="{ 'is-checked': agreed }" role="checkbox" tabindex="0" aria-label="I agree to the Terms and Privacy Policy." :aria-checked="agreed" data-interaction="welcome.toggleAgreement.click.1" @click="toggle_agreement" @keydown.enter="toggle_agreement" @keydown.space.prevent="toggle_agreement"><SourceIcon v-if="agreed" name="check" :stroke-width="3.2" /></view>
           <view class="welcome-consent-copy"><text>I agree to the </text><text class="welcome-consent-link" role="button" tabindex="0" data-interaction="welcome.consent.openTerms.click.1" @click="go('/pages/legal/terms')" @keydown.enter="go('/pages/legal/terms')">Terms</text><text> and </text><text class="welcome-consent-link" role="button" tabindex="0" data-interaction="welcome.consent.openPrivacy.click.1" @click="go('/pages/legal/privacy')" @keydown.enter="go('/pages/legal/privacy')">Privacy Policy</text><text>.</text></view>
         </view>
-        <view class="welcome-legal"><text>By continuing, you agree to our </text><text class="welcome-link" role="button" tabindex="0" data-interaction="welcome.openTerms.click.1" @click="go('/pages/legal/terms')" @keydown.enter="go('/pages/legal/terms')">Terms</text><text> and </text><text class="welcome-link" role="button" tabindex="0" data-interaction="welcome.openPrivacy.click.1" @click="go('/pages/legal/privacy')" @keydown.enter="go('/pages/legal/privacy')">Privacy Policy</text><text>.</text></view>
       </view>
     </template>
     <template #overlays>
@@ -227,20 +227,10 @@ const retry_photo = () => { photo_loaded.value = false; photo_failed.value = fal
   flex: none;
   flex-direction: column;
   align-items: center;
-  margin: 83.969rpx 45.802rpx 7.634rpx;
+  margin: 47.969rpx 45.802rpx 7.634rpx;
   text-align: center;
 }
-.welcome-brand {
-  font-size: 68rpx;
-  font-weight: 400;
-  letter-spacing: .08em;
-  padding-left: .08em;
-  color: var(--cimoa-surface-transparent);
-  background: var(--cimoa-gradient-auth-heading-mark);
-  background-clip: text;
-  -webkit-background-clip: text;
-  line-height: 1;
-}
+.welcome-brand { --brand-logo-size: 104rpx; }
 .welcome-title {
   margin-top: 41.985rpx;
   font-size: 56rpx;
@@ -257,7 +247,7 @@ const retry_photo = () => { photo_loaded.value = false; photo_failed.value = fal
   line-height: 1.4;
   text-wrap: balance;
 }
-.welcome-footer { display: flex; flex: none; flex-direction: column; gap: 22.901rpx; padding: 0 38.168rpx 57.252rpx; }
+.welcome-footer { display: flex; flex: none; flex-direction: column; gap: 22.901rpx; padding: 0 38.168rpx 104.2rpx; }
 .welcome-create {
   position: relative;
   isolation: isolate;
@@ -308,8 +298,7 @@ const retry_photo = () => { photo_loaded.value = false; photo_failed.value = fal
   transition: transform var(--auth-press-out, 180ms) ease,box-shadow var(--auth-press-out, 180ms) ease;
 }
 .welcome-login[data-touch-state='pressed'], .welcome-login[data-touch-state='held'] { transform: scale(.98); box-shadow: var(--cimoa-shadow-auth-back-active); }
-.welcome-legal { margin-top: 3.817rpx; font-size: 27.672rpx; color: var(--cimoa-text-auth-muted); line-height: 1.4; text-align: center; }
-.welcome-consent { display: flex; align-items: center; gap: 22.901rpx; }
+.welcome-consent { display: flex; align-items: center; gap: 22.901rpx; margin-top: 57.252rpx; }
 .welcome-consent-toggle {
   display: flex;
   flex: none;
@@ -328,7 +317,6 @@ const retry_photo = () => { photo_loaded.value = false; photo_failed.value = fal
 .welcome-consent-toggle .source-icon { width: 38.168rpx; height: 38.168rpx; }
 .welcome-consent-copy { min-width: 0; font-size: 23.378rpx; line-height: 1.4; letter-spacing: -.005em; color: var(--cimoa-text-welcome-copy); }
 .welcome-consent-link { color: var(--cimoa-text-title); cursor: pointer; }
-.welcome-link { text-decoration: underline; color: var(--cimoa-text-auth-legal); font-weight: 600; }
 .welcome-error { font-size: 27.672rpx; line-height: 1.4; color: var(--cimoa-status-danger); }
 @keyframes welcome-photo-breathe {
   from { transform: scale(1); }

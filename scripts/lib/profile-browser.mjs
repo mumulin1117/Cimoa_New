@@ -96,8 +96,9 @@ export async function test_profile({ page, origin, evidence, check }) {
   assert.equal(await profile.locator('.safe-area').last().evaluate(el => el.getBoundingClientRect().height), 34)
   const last = await rect('[data-interaction="profile.openProfilePreview.click.1"]'), viewport = await rect('.secondary-page-scroll')
   assert.ok(last.bottom <= viewport.bottom && last.y >= viewport.y)
-  assert.ok(viewport.bottom <= 568 - 34 - 40 * 320 / 393 + 1)
-  await shot('long-safe-area'); check('long data/17 interests and 320×568 scroll to last entry; header and both safe-area owners remain fixed', { header, scroll, last, viewport })
+  assert.ok(Math.abs(viewport.bottom - 568) <= 1)
+  assert.ok(Math.abs(viewport.bottom - last.bottom - 34 - 32 * 320 / 750) <= 1)
+  await shot('long-safe-area'); check('小屏长资料能滚至屏幕底边，预览入口完整显示在底部安全区上方', { header, scroll, last, viewport })
   await page.setViewportSize({ width: 393, height: 852 })
 
   await load(d => { d.users[0].avatar_url = '/static/assets/head/profile-unavailable.png' }); await profile.locator('[data-media-status="error"]').waitFor()

@@ -17,6 +17,11 @@ export const TEST_ACCOUNT_ID = 'account_cimoa'
 export const TEST_EMAIL = 'cimoa@connect.edu'
 export const HOME_REQUEST_ID = 'request_lina'
 export const HOME_REQUEST_USER_ID = 'user_grace'
+export const HOME_REQUEST_AUDIO = Object.freeze({
+  media_id: 'voice_grace_weekend_invite', owner_user_id: HOME_REQUEST_USER_ID, kind: 'audio',
+  media_url: '/static/assets/requests/grace-weekend.mp3', mime: 'audio/mpeg',
+  duration_ms: 7053, byte_size: 56424, synthetic: true,
+})
 export const clone_data = (value) => JSON.parse(JSON.stringify(value))
 export const QUOTA_POLICY = Object.freeze({ timezone: 'UTC', free_daily_limit: 3, standard_cost: 10 })
 const head = (name) => `/static/assets/head/${name}.png`
@@ -62,21 +67,21 @@ const discover_asset = (slug, filename) => `/static/assets/discover/${slug}/${fi
 // 三位活动参加者使用虚构测试资料、独立合成录音和已有授权的校园照片。
 const CAMPUS_PARTICIPANTS = [
   {
-    slug: 'jordan', name: 'Jordan Ellis', avatar: 'jordan-av', age: 23, major: 'Architecture', height_cm: 179,
+    slug: 'jordan', name: 'Jordan Ellis', avatar: 'jordan-av', age: 23, university: 'HKU', major: 'Architecture', height_cm: 179,
     languages: ['English'], goal_ids: ['activity', 'friends'], interest_ids: ['art', 'photography'],
     album: [discover_asset('jordan', 'photo-1.jpg'), discover_asset('jordan', 'photo-2.jpg'), discover_asset('jordan', 'photo-3.jpg')],
     duration_ms: 10416,
     transcript: "On Sunday I take my sketchbook to the steps by the library. Last week a sparrow sat still long enough for a whole drawing. Where would you stop to sketch?",
   },
   {
-    slug: 'alex', name: 'Alex', avatar: 'participant-38b22b41', age: 21, major: 'Engineering', height_cm: 174,
+    slug: 'alex', name: 'Alex', avatar: 'participant-38b22b41', age: 21, university: 'CityU', major: 'Engineering', height_cm: 174,
     languages: ['English', 'Cantonese'], goal_ids: ['activity', 'food'], interest_ids: ['sports', 'food'],
     album: [discover_asset('alex', 'photo-1.jpg'), discover_asset('alex', 'photo-2.jpg'), discover_asset('alex', 'photo-3.jpg')],
     duration_ms: 12936,
     transcript: "My ideal Sunday starts with doubles on the badminton court. I usually bring extra rackets, and afterwards we split dumplings by the lawn. Would you join the game or just come for lunch?",
   },
   {
-    slug: 'zoe', name: 'Zoe', avatar: 'participant-92ddcb8c', age: 22, major: 'Design', height_cm: 166,
+    slug: 'zoe', name: 'Zoe', avatar: 'participant-92ddcb8c', age: 22, university: 'PolyU', major: 'Design', height_cm: 166,
     languages: ['English', 'Mandarin'], goal_ids: ['activity', 'friends'], interest_ids: ['cooking', 'photography'],
     album: [discover_asset('zoe', 'photo-1.jpg'), discover_asset('zoe', 'photo-2.jpg'), discover_asset('zoe', 'photo-3.jpg')],
     duration_ms: 11760,
@@ -122,9 +127,9 @@ const DISCOVER_PROFILE_CONFIGS = [
     focal_points: ['50% 50%', '50% 50%', '50% 50%'],
   },
   {
-    user_id: 'user_coco', slug: 'coco', user_name: 'Coco', age: 20, university: 'HKUST', major: 'Design', mbti: 'ESFP', height_cm: 166,
+    user_id: 'user_coco', slug: 'coco', user_name: 'Coco', age: 20, university: 'HKBU', major: 'Design', mbti: 'ESFP', height_cm: 166,
     country: ['Singapore'], year: 'Year 2', graduation_year: '2028', gender: 'Woman', pronouns: 'she / her', languages: ['English'], clubs: 'Photography Club',
-    religion: 'Prefer not to say', drinking: 'Socially', smoking: 'Never', location: 'Clear Water Bay',
+    religion: 'Prefer not to say', drinking: 'Socially', smoking: 'Never', location: 'Kowloon Tong',
     bio: 'Always ready for a new exhibition, a photo walk, or a place with something delicious.',
     goal_ids: ['campus', 'food', 'friends'], interest_ids: ['art', 'photography', 'food', 'travel'],
     questions: ['What is the funniest thing that happened to you lately?', 'Which exhibition would you visit twice?', 'Where should we go for a photo walk?'],
@@ -134,9 +139,9 @@ const DISCOVER_PROFILE_CONFIGS = [
     focal_points: ['50% 50%', '50% 50%', '50% 50%'],
   },
   {
-    user_id: 'user_anna', slug: 'anna', user_name: 'Anna', age: 21, university: 'HKU', major: 'Psychology', mbti: 'ISFJ', height_cm: 165,
+    user_id: 'user_anna', slug: 'anna', user_name: 'Anna', age: 21, university: 'UC Berkeley', major: 'Psychology', mbti: 'ISFJ', height_cm: 165,
     country: ['Canada'], year: 'Year 3', graduation_year: '2027', gender: 'Woman', pronouns: 'she / her', languages: ['English'], clubs: 'Book Club',
-    religion: 'Christian', drinking: 'Never', smoking: 'Never', location: 'Pok Fu Lam',
+    religion: 'Christian', drinking: 'Never', smoking: 'Never', location: 'Berkeley',
     bio: 'A quiet-day person who is happiest with a book, a playlist, and a good cup of coffee.',
     goal_ids: ['coffee', 'friends', 'study'], interest_ids: ['books', 'music', 'coffee', 'study'],
     questions: ['Which book stayed with you after you finished it?', 'What makes a conversation feel easy?', 'How do you spend a perfect quiet afternoon?'],
@@ -146,9 +151,9 @@ const DISCOVER_PROFILE_CONFIGS = [
     focal_points: ['50% 50%', '50% 50%', '50% 50%'],
   },
   {
-    user_id: 'user_bella', slug: 'bella', user_name: 'Bella', age: 22, university: 'CUHK', major: 'International Business', mbti: 'ISTP', height_cm: 170,
+    user_id: 'user_bella', slug: 'bella', user_name: 'Bella', age: 22, university: 'UCLA', major: 'International Business', mbti: 'ISTP', height_cm: 170,
     country: ['United Kingdom'], year: 'Year 3', graduation_year: '2027', gender: 'Woman', pronouns: 'she / her', languages: ['English'], clubs: 'Travel Club',
-    religion: 'Non-religious', drinking: 'Occasionally', smoking: 'Never', location: 'Sha Tin',
+    religion: 'Non-religious', drinking: 'Occasionally', smoking: 'Never', location: 'Los Angeles',
     bio: 'Equally happy planning the next trip or wandering through town with nowhere to be.',
     goal_ids: ['activity', 'friends', 'language'], interest_ids: ['travel', 'photography', 'food', 'hiking'],
     questions: ['What new thing would you try this month?', 'Which city would you happily get lost in?', 'What deserves your full attention every time?'],
@@ -186,7 +191,7 @@ export function create_seed(now = Date.now()) {
       location: 'Pok Fu Lam', bio: 'Psych student who loves long walks, podcasts, and trying every dessert place in Kennedy Town.' }),
     ...CAMPUS_PARTICIPANTS.map(person => {
       const id = 'user_' + person.slug
-      return profile(id, person.name, 'HKUST', person.avatar, {
+      return profile(id, person.name, person.university, person.avatar, {
         age: person.age, major: person.major, height_cm: person.height_cm, languages: person.languages,
         goal_ids: person.goal_ids, interest_ids: person.interest_ids, discoverable: true,
         voice_intro: {
@@ -241,17 +246,28 @@ export function create_seed(now = Date.now()) {
     })
   }
   const event_rows = [
-    ['picnic', 'Sunset Picnic', 'Central Lawn', 'Social'], ['sketch', 'Coffee & Sketch', 'Art Studio', 'Arts'],
-    ['badminton', 'Beginner Badminton', 'Sports Hall', 'Sports'], ['mic', 'Open Mic Night', 'Student Center', 'Music'],
-    ['yoga', 'Sunset Yoga', 'Seafront Deck', 'Sports'], ['language', 'Language Exchange', 'Library Café', 'Social'],
-    ['games', 'Board Game Social', 'Common Room', 'Social'], ['hike', 'Hiking: Clear Water Bay', 'North Gate', 'Outdoors'],
-    ['film', 'Rooftop Film Night', 'LG7 Rooftop', 'Arts'], ['dumpling', 'Dumpling Workshop', 'Hall 5 Kitchen', 'Food'],
-    ['photowalk', 'Campus Photo Walk', 'Main Gate', 'Arts'], ['karaoke', 'Karaoke Night', 'Red Bird', 'Music'],
-    ['startup', 'Startup Coffee Chat', 'Entrepreneurship Ctr', 'Career'], ['football', 'Pickup Football', 'Main Field', 'Sports'],
-    ['market', 'HKUST Night Market', 'Atrium Piazza', 'Social'], ['study', 'Study Jam: Finals Prep', 'Library L3', 'Study'],
-    ['run', 'Campus Run Club', 'Seafront Track', 'Sports'], ['food-fair', 'Cultural Food Fair', 'Atrium', 'Food'],
-    ['robotics', 'Robotics Demo Day', 'Academic Bldg', 'Tech'], ['jazz', 'Jazz on the Piazza', 'Piazza', 'Music'],
-    ['volunteer', 'Volunteer Beach Clean', 'Clear Water Bay', 'Volunteering'], ['chess', 'Chess Club Meetup', 'Room 2404', 'Social'],
+    ['picnic', 'Sunset Picnic', 'Central Lawn', 'Social', 'HKUST'],
+    ['sketch', 'Coffee & Sketch', 'Art Studio', 'Arts', 'PolyU'],
+    ['badminton', 'Beginner Badminton', 'Sports Hall', 'Sports', 'CityU'],
+    ['mic', 'Open Mic Night', 'Student Center', 'Music', 'HKBU'],
+    ['yoga', 'Sunset Yoga', 'Seafront Deck', 'Sports', 'PolyU'],
+    ['language', 'Language Exchange', 'Library Café', 'Social', 'HKU'],
+    ['games', 'Board Game Social', 'Common Room', 'Social', 'CUHK'],
+    ['hike', 'Hiking: Clear Water Bay', 'North Gate', 'Outdoors', 'HKUST'],
+    ['film', 'Rooftop Film Night', 'LG7 Rooftop', 'Arts', 'HKUST'],
+    ['dumpling', 'Dumpling Workshop', 'Hall 5 Kitchen', 'Food', 'CityU'],
+    ['photowalk', 'Campus Photo Walk', 'Main Gate', 'Arts', 'HKU'],
+    ['karaoke', 'Karaoke Night', 'Red Bird', 'Music', 'HKUST'],
+    ['startup', 'Startup Coffee Chat', 'Entrepreneurship Ctr', 'Career', 'CUHK'],
+    ['football', 'Pickup Football', 'Main Field', 'Sports', 'CUHK'],
+    ['market', 'HKUST Night Market', 'Atrium Piazza', 'Social', 'HKUST'],
+    ['study', 'Study Jam: Finals Prep', 'Library L3', 'Study', 'HKU'],
+    ['run', 'Campus Run Club', 'Seafront Track', 'Sports', 'HKUST'],
+    ['food-fair', 'Cultural Food Fair', 'Atrium', 'Food', 'HKBU'],
+    ['robotics', 'Robotics Demo Day', 'Academic Bldg', 'Tech', 'CityU'],
+    ['jazz', 'Jazz on the Piazza', 'Piazza', 'Music', 'HKBU'],
+    ['volunteer', 'Volunteer Beach Clean', 'Clear Water Bay', 'Volunteering', 'HKUST'],
+    ['chess', 'Chess Club Meetup', 'Room 2404', 'Social', 'PolyU'],
   ]
   // Concrete fixture dates in the source campus timezone. Existing saves are never reseeded.
   const campus_midnight = Math.floor((now + 8 * 3600000) / 86400000) * 86400000 - 8 * 3600000
@@ -260,15 +276,20 @@ export function create_seed(now = Date.now()) {
   const hours = { film: 20, dumpling: 19, photowalk: 16.5, market: 18, 'food-fair': 12, robotics: 15 }
   // Shared events use the first source detail lookup; badminton retains the existing full-capacity fixture.
   const capacities = { picnic: 20, mic: 34, yoga: 20, sketch: 20, badminton: 2, language: 30, games: 37, hike: 44, film: 46, dumpling: 26, photowalk: 29, karaoke: 30, startup: 37, football: 44, market: 72, study: 20, run: 23, 'food-fair': 120, robotics: 55, jazz: 30, volunteer: 37, chess: 44 }
-  const events = event_rows.map(([key, title, location, category], index) => {
+  const events = event_rows.map(([key, title, location, category, university], index) => {
     const [offset, hour] = source_times[key] || [(weekdays[key] - new Date(campus_midnight + 8 * 3600000).getUTCDay() + 7) % 7, hours[key] || 17]
     const starts_at = campus_midnight + offset * 86400000 + hour * 3600000
-    return { event_id: `event_${key}`, title, location, category, organizer_id: 'organizer_hkust', description: '', image_url: EVENT_COVERS[`event_${key}`].image_url,
+    return { event_id: `event_${key}`, title, location, category, organizer_id: 'organizer_' + university.toLowerCase(), description: '', image_url: EVENT_COVERS[`event_${key}`].image_url,
       starts_at, ends_at: starts_at + 7200000, time_zone: 'Asia/Hong_Kong', feed_order: key === 'mic' ? 1 : key === 'yoga' ? 2 : index + 3,
       featured_tab: key === 'picnic' ? 'Today' : key === 'film' ? 'This week' : key === 'market' ? 'Joined' : null,
-      capacity: capacities[key], university: 'HKUST', price: 0, address: location,
+      capacity: capacities[key], university, price: 0, address: location,
       latitude: null, longitude: null, schedule: [], notes: '', accessibility: '', weather_plan: '' }
   })
+  const universities = new Set(events.map(event => event.university))
+  const organizers = Array.from(universities, university => ({
+    organizer_id: 'organizer_' + university.toLowerCase(), name: university + ' Student Union',
+    avatar_url: '', description: '', update_text: '',
+  }))
   Object.assign(events[0], { description: 'Bring a snack, meet someone new, and watch the sunset together.',
     schedule: [{ label: 'Meet & mingle', offset_minutes: 0, description: 'Grab a spot on the lawn and say hi' }, { label: 'Icebreaker games', offset_minutes: 30, description: 'Small groups of 4–5, mixed faculties' }, { label: 'Sunset', offset_minutes: 65, description: 'Golden hour over Clear Water Bay' }],
     notes: 'Free to join. Bring a picnic mat. English & Cantonese.', accessibility: 'Step-free access', weather_plan: 'Moves indoors if it rains' })
@@ -282,15 +303,15 @@ export function create_seed(now = Date.now()) {
     accounts: [{ account_id: TEST_ACCOUNT_ID, user_id: me, email: TEST_EMAIL, status: 'active', auth_provider: 'fixture', credential_hash: '1048c6721624beee8dee35c9f99a8024b9d7fa1272b7d5d5246296f85032f9a2' }],
     session: { account_id: TEST_ACCOUNT_ID, current_user_id: me, expires_at: now + 30 * 86400000 }, users,
     goals: GOALS, interests: INTERESTS, songs, picker_options: PICKER_OPTIONS, onboarding_steps: ONBOARDING_STEPS,
-    profile_photos, icebreakers, media_files: [{ ...ETHAN_INTRO, created_at: now }],
+    profile_photos, icebreakers, media_files: [{ ...ETHAN_INTRO, created_at: now }, { ...HOME_REQUEST_AUDIO, created_at: now - 3600000 }],
     relationships: [[me, 'user_chloe'], ['user_chloe', me]].map(([from_user_id, to_user_id], index) => ({ relationship_id: `rel_seed_${index}`, from_user_id, to_user_id, created_at: now })),
     // The source-shaped request ID stays stable for route/interaction traceability;
     // its normalized sender is Grace, who owns an independent portrait fixture.
-    requests: [{ request_id: HOME_REQUEST_ID, sender_id: HOME_REQUEST_USER_ID, recipient_id: me, question_id: `${me}_q_0`, question_text: 'How would you spend your ideal weekend?', kind: 'voice', text: '', audio_id: null, status: 'pending', fixture_media_unavailable: true, created_at: now - 3600000, resolved_at: null }],
+    requests: [{ request_id: HOME_REQUEST_ID, sender_id: HOME_REQUEST_USER_ID, recipient_id: me, question_id: `${me}_q_0`, question_text: 'How would you spend your ideal weekend?', kind: 'voice', text: '', audio_id: HOME_REQUEST_AUDIO.media_id, status: 'pending', created_at: now - 3600000, resolved_at: null }],
     match_sessions: [{ match_id: 'match_liam', owner_user_id: me, candidate_id: 'user_liam', status: 'found', created_at: now, started_at: now, expires_at: now + 45000, priority_until: null, paused_at: null, self_accepted: false, peer_accepted: false, queue_position: null, estimated_wait_seconds: null, fixture: true }],
     match_preferences: [{ owner_user_id: me, age_min: 18, age_max: 30, height_min: 100, height_max: 250, distance_max: 100, university: 'All', major: 'All', interest_ids: ['photography'], must_share_interest: false, interest_mode: 'Similar interests', mbti: 'All', religion: 'All', drinking: 'All', gender: 'Everyone', language: 'English', goal_id: 'activity' }],
     quota_policy: QUOTA_POLICY, match_quota: [], match_distances: generated_match_distances(),
-    events, memberships, organizers: [{ organizer_id: 'organizer_hkust', name: 'HKUST Student Union', avatar_url: '', description: '', update_text: '' }],
+    events, memberships, organizers,
     event_preferences: [{ owner_user_id: me, reminder_by_event: {}, blocked_organizer_ids: [] }],
     call_sessions: [],
     conversations: [{ conversation_id: 'conversation_chloe', kind: 'direct', participant_ids: [me, 'user_chloe'], event_id: null }, { conversation_id: 'group_picnic', kind: 'group', participant_ids: [], event_id: 'event_picnic' }],

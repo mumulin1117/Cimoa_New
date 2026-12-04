@@ -1,19 +1,19 @@
 {
-  "app_icon": {
-    "source": "AppIcon-source.png",
-    "sha256": "1506cd73d83f44c3274ce232e3eb204b33ca51a4bccf8770cd789f28adff43f0",
-    "width": 1024,
-    "height": 1024,
-    "transformation": "Remove redundant alpha channel; assert identical decoded visible pixels. No crop, redraw or pre-rounded corners."
+  "app_icon" : {
+    "height" : 1024,
+    "sha256" : "234a3955f7d2e88926d600beb809613f1287d8ccb8a9a9253fa4bcf74e082f3f",
+    "source" : "AppIcon-source.png",
+    "transformation" : "Remove redundant alpha channel; assert identical decoded visible pixels. No crop, redraw or pre-rounded corners.",
+    "width" : 1024
   },
-  "launch_reference": {
-    "source": "Launch-reference.png",
-    "sha256": "8e65c7cd66c7c3c9e93a60860e1e727b28dd7a6209bcbf08c597d5beec268368",
-    "width": 786,
-    "height": 1598,
-    "approved_brand": "Cimoa",
-    "implementation": "Theme-derived vector background and brand image in the existing launch storyboard; static native launch only."
+  "generator" : "scripts/generate-ios-branding.swift",
+  "launch_reference" : {
+    "approved_brand" : "Cimoa",
+    "height" : 1598,
+    "implementation" : "Native launch preview from the theme background, supplied Logo.png and progress track.",
+    "sha256" : "b4e3a31d87b8e87f44684399361f7954deb7303f310cb97a31e52a2adb6bdbfb",
+    "source" : "Launch-reference.png",
+    "width" : 786
   },
-  "theme_source": "src/config/theme.json",
-  "generator": "scripts/generate-ios-branding.swift"
+  "theme_source" : "src/config/theme.json"
 }

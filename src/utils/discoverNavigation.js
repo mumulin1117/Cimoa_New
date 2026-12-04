@@ -1,3 +1,22 @@
+import { can_reply_to_profile } from './voiceListening.js'
+
+// 人物卡和他人主页共用打招呼入口；已有关系沿用 Store 提供的实际去向。
+export function profile_greeting_action(store, context, voice) {
+  const primary = context.primary
+  if (primary?.disabled) return primary
+  if (context.error || primary?.error || !primary?.destination) {
+    return { error: context.error || primary?.error || 'This profile is unavailable.' }
+  }
+  if (primary.kind === 'introduction' && !can_reply_to_profile(context.user.user_id, store)) {
+    if (!store.profile_is_unlocked(context.user.user_id)) {
+      if (!voice) return { notice: 'No introduction yet.' }
+      return { notice: 'Take a moment to listen, then decide.' }
+    }
+    return { destination: '/pages/profile/voice-intro' }
+  }
+  return primary
+}
+
 export function discover_destination(store, kind, id) {
   if (store.hydration_status !== 'ready') throw new Error('Your information is unavailable. Please try again.')
   if (!store.session.is_authenticated) throw new Error('Your session has expired. Please sign in again.')

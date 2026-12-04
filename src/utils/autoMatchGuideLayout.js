@@ -1,7 +1,7 @@
 const finite = (value, fallback = 0) => Number.isFinite(Number(value)) ? Number(value) : fallback
 const clamp = (value, minimum, maximum) => Math.max(minimum, Math.min(value, Math.max(minimum, maximum)))
 
-export const AUTO_MATCH_GUIDE_TARGETS = Object.freeze(['.home-match', '.am-1505-49', '.am-1504-45', ''])
+export const AUTO_MATCH_GUIDE_TARGETS = Object.freeze(['.today', '[data-interaction="amEntry.openPrefs.click.1"]', '.my-voice', ''])
 
 // Pure viewport geometry. Values entering/leaving this function are measured
 // logical points; only the component converts them to the project's rpx units.

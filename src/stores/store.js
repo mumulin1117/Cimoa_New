@@ -1,5 +1,6 @@
 import { can_reply } from '../utils/voiceListening.js'
-import { discovery_choices, discovery_filters, order_discovery } from './voiceFeed.js'
+import { profile_greeting_action } from '../utils/discoverNavigation.js'
+import { order_discovery, voice_feed } from './voiceFeed.js'
 import { computed } from 'vue'
 import { defineStore } from 'pinia'
 import { create_seed, clone_data } from './seed.js'
@@ -70,10 +71,28 @@ const check_media = async (store, id, kind) => {
   return row
 }
 export const use_app_store = defineStore('app', {
-  state: () => ({ data: create_seed(), requested_voice: '', autoplay_voice: '', discover_voice_index: 0, discover_mode: 'Voices', auto_match_guide_session: null, discover_guide_session: null, introduction_forms: [], discover_cursor: null, purchase_products: [], purchase_catalog_status: 'idle', purchase_catalog_error: '', hydration_status: 'idle', hydration_error: '', last_error: '', clock_ms: Date.now() }),
+  state: () => ({ data: create_seed(), requested_voice: '', autoplay_voice: '', discover_voice_index: 0, auto_match_guide_session: null, discover_guide_session: null, introduction_forms: [], discover_cursor: null, purchase_products: [], purchase_catalog_status: 'idle', purchase_catalog_error: '', hydration_status: 'idle', hydration_error: '', last_error: '', clock_ms: Date.now() }),
   getters: {
     auto_match_guide: state => auto_match_guide_context(state.data, state.clock_ms, state.hydration_status, state.auto_match_guide_session),
-    discover_guide(state) { return discover_guide_context(state.data, state.clock_ms, state.hydration_status, state.discover_guide_session, this.discover_people[this.discover_card_index]?.user_id || '') },
+    discover_voices: state => voice_feed(state.data, state.clock_ms),
+    current_discover_voice() {
+      const rows = this.discover_voices
+      if (!rows.length) return null
+      return rows.find(row => row.user_id === this.requested_voice) || rows[this.discover_voice_index % rows.length]
+    },
+    discover_guide(state) {
+      return discover_guide_context(state.data, state.clock_ms, state.hydration_status, state.discover_guide_session, this.current_discover_voice?.user_id || '', this.discover_guide_greeting?.kind === 'introduction')
+    },
+    discover_guide_greeting() {
+      const voice = this.current_discover_voice
+      if (!voice) return null
+      return profile_greeting_action(this, this.introduction_context(voice.user_id), voice)
+    },
+    discover_guide_last_step() {
+      if (!this.current_discover_voice) return 0
+      if (this.discover_guide_greeting?.kind === 'introduction') return 6
+      return 2
+    },
     has_app_consent: state => state.hydration_status === 'ready' && has_app_consent(state.data),
     waiting_call: state => id => state.hydration_status === 'ready' ? waiting_call(state.data, id, state.clock_ms) : null,
     match_presentation: state => (id='',draft=null,query='') => match_presentation(state.data,id,state.clock_ms,state.hydration_status,draft,query),
@@ -109,12 +128,11 @@ export const use_app_store = defineStore('app', {
     questions_for_user: (state) => (id) => ready(state) ? clone_data((s.user_by_id(state.data, id)?.icebreaker_ids || []).map(question_id => state.data.icebreakers.find(row => row.question_id === question_id)).filter(Boolean).sort((a, b) => a.position - b.position)) : [],
     song_for_user: (state) => (id) => ready(state) ? clone_data(state.data.songs.find(row => row.song_id === s.user_by_id(state.data, id)?.song_id) || null) : null,
     visible_people: (state) => ready(state) ? state.data.users.filter((row) => row.user_id !== s.owner_id(state.data) && row.discoverable && s.visible(state.data, row.user_id) && state.data.settings.find((settings) => settings.owner_user_id === row.user_id)?.privacy.discover_visible !== false).map((row) => profile(state.data, row.user_id)) : [],
-    discover_filters: state => discovery_filters(state.data),
     discover_people: (state) => {
       if (!ready(state)) return []
       const pool = state.data.users
         .filter((row) => row.user_id !== s.owner_id(state.data) && row.discoverable && Number.isInteger(row.discover_order) && s.visible(state.data, row.user_id) && state.data.settings.find((settings) => settings.owner_user_id === row.user_id)?.privacy.discover_visible !== false)
-      return order_discovery(state.data, pool, discovery_filters(state.data))
+      return order_discovery(state.data, pool)
         .map((row) => {
           const user = profile(state.data, row.user_id)
           const photos = state.data.profile_photos.filter((photo) => photo.user_id === row.user_id && user.photo_ids.includes(photo.photo_id)).sort((a, b) => a.position - b.position)
@@ -129,6 +147,24 @@ export const use_app_store = defineStore('app', {
     introduction_context: state => (id, draft_id = null) => introduction_context(introduction_form_data(state), id, draft_id, state.clock_ms, state.hydration_status),
     social_eligible: state => ready(state) && s.social_eligible(state.data),
     relationship_state: state => id => ready(state) ? clone_data(s.relationship_state(state.data, id, state.clock_ms)) : null,
+    profile_is_unlocked(state) {
+      if (!ready(state)) return () => false
+      const data = state.data
+      const owner = s.owner_id(data)
+      const settings = data.settings.find(row => row.owner_user_id === owner)
+      const heard_people = new Set()
+      // 私信语音回答的是收件人的问题，不能当作听过对方自我介绍的回执。
+      const own_questions = new Set(data.icebreakers.filter(row => row.user_id === owner).map(row => row.question_id))
+      for (const key of settings?.heard_voices || []) {
+        let receipt
+        try { receipt = JSON.parse(key) } catch { continue }
+        if (!Array.isArray(receipt) || receipt.length !== 4) continue
+        const [, person_id, question_id, audio_id] = receipt
+        if (person_id && question_id && audio_id && !own_questions.has(question_id)) heard_people.add(person_id)
+      }
+      return id => s.visible(data, id) && (id === owner || heard_people.has(id) || s.connected(data, id))
+    },
+    my_voice_intro: state => voice_feed(state.data, state.clock_ms, { mine: true })[0] || null,
     connection_by_user: state => id => ready(state) ? connection_for(state.data, id, state.clock_ms) : null,
     connection_by_id: state => id => ready(state) ? state.data.users.map(user => connection_for(state.data, user.user_id, state.clock_ms)).find(row => row?.connection_id === id) || null : null,
     connections: state => ready(state) ? state.data.users.map(user => connection_for(state.data, user.user_id, state.clock_ms)).filter(Boolean).sort((a, b) => b.created_at - a.created_at) : [],
@@ -204,6 +240,11 @@ export const use_app_store = defineStore('app', {
     group_report_reasons: () => ev.GROUP_REPORT_REASONS,
     active_event_tab: (state) => ready(state) ? ev.active_event_tab(state.data) : 'Today',
     event_feed: (state) => ready(state) ? ev.event_feed(state.data, state.clock_ms) : [],
+    today_campus_event(state) {
+      if (!ready(state)) return null
+      const events = ev.event_feed(state.data, state.clock_ms, 'Today')
+      return events.sort((a, b) => a.starts_at - b.starts_at)[0] || null
+    },
     event_by_id() { return id => clone_data(this.events.find(row => row.event_id === id) || null) },
     event_detail: state => id => ready(state) ? ev.event_detail(state.data, id, state.clock_ms) : null,
     event_group: state => (event_id, conversation_id) => ready(state) ? event_group(state.data, event_id, conversation_id, state.clock_ms) : null,
@@ -832,13 +873,6 @@ export const use_app_store = defineStore('app', {
       }
     },
     report_user(id, reason) { return this.submit_report({ target_type: 'user', target_id: id, reason }) },
-    update_discover_filter(key, value) {
-      return transact(this, null, data => {
-        s.ensure(discovery_choices[key]?.includes(value), 'Invalid Discover filter.')
-        const settings = data.settings.find(row => row.owner_user_id === s.owner_id(data))
-        settings.discover_filters = { ...discovery_filters(data), [key]: value }
-      })
-    },
     update_settings(group, patch) { return transact(this, null, (data) => { const row = data.settings.find((entry) => entry.owner_user_id === s.owner_id(data)); s.ensure(['notifications', 'privacy'].includes(group) && Object.keys(patch).every((key) => key in row[group] && typeof patch[key] === 'boolean'), 'Invalid setting.'); Object.assign(row[group], patch) }) },
     set_privacy_visibility(value) { return transact(this, null, (data) => { const row = data.settings.find((entry) => entry.owner_user_id === s.owner_id(data)); s.ensure(['discover', 'auto_match', 'hidden'].includes(value), 'Choose a valid profile visibility.'); row.privacy.discover_visible = value === 'discover'; row.privacy.auto_match_visible = value !== 'hidden' }) },
     set_language(value) {

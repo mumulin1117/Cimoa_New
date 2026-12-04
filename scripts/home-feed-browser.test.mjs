@@ -35,7 +35,7 @@ function reference(origin,pop=false){
     }).join('')
     return `<${node.tag} data-source-line="${node.loc.start.line}"${attrs}>${children()}${node.tag==='img'?'':`</${node.tag}>`}`
   }
-  let content=root.children.map(x=>render(x)).join('').replace('CIRCA','Cimoa').replace('Berkeley','HKUST').replaceAll('Jordan Ellis','Grace Miller').replace('Grace Miller, 20','Grace Miller, 21').replace('UCLA','HKUST').replaceAll('/static/assets/head/jordan-av.png','/static/assets/people/avatar-05.jpg')
+  let content=root.children.map(x=>render(x)).join('').replace('CIRCA','Cimoa').replace('Berkeley','HKUST').replaceAll('Jordan Ellis','Grace Miller').replace('Grace Miller, 20','Grace Miller, 21').replace('UCLA','PolyU').replaceAll('/static/assets/head/jordan-av.png','/static/assets/people/avatar-05.jpg')
   for(const [old,id]of [['🙋📖☕','user_chloe'],['🏃🎸🍜','user_liam'],['💬🗣️✈️','user_grace']])content=content.replace(old,goals(id).slice(0,3).map(x=>x.emoji).join(''))
   const tab=contract.source.tab_component.replaceAll(/onClick="[^"]*"/g,'').replaceAll(/{{\s*(\w+)\s*}}/g,(_,key)=>key==='homeBg'?'linear-gradient(120deg,#1ec8f5 0%,#4a7bf7 38%,#a855f7 68%,#f81ce5 100%)':key==='homeInk'?'#fff':key.endsWith('Bg')?'transparent':'#0b1b3a')
   return `<!doctype html><html><head><meta charset="utf-8"><style>*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden}body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:#0b1b3a;background:linear-gradient(168deg,#e4f4fb 0%,#eaf0fd 44%,#f2ecfb 100%);-webkit-font-smoothing:antialiased}::-webkit-scrollbar{display:none}</style></head><body>${content}<div style="position:absolute;left:20px;right:20px;bottom:28px;height:62px">${tab}</div></body></html>`
@@ -77,8 +77,15 @@ try{
   check('Candidate opens the same Liam match; leave cancellation preserves consent and browser Back restores Home')
   for(let cycle=0;cycle<2;cycle++)for(const name of ['Discover','Events','Home']){await page.getByRole('button',{name,exact:true}).click();await page.locator(`.tab[aria-label="${name}"][aria-current="page"]`).waitFor();assert.equal(await page.locator('.main-tab-frame:visible').getAttribute('data-page-depth'),'1');assert.equal(await page.locator('.main-skeleton').count(),0)}
   check('Two main-Tab cycles preserve root depth and never replay an authentication skeleton')
-  await load('home_empty');await page.screenshot({path:path.join(output,'actual-browser-empty.png')});await click('home.exploreDiscover.click.1');await page.locator('.discover-header').waitFor();await page.getByRole('button',{name:'Home',exact:true}).click();await page.locator('.home-empty').waitFor();assert.equal(await page.locator('.connection').count(),0)
-  check('Real empty Home offers source CTAs without fabricated contacts and Explore replaces Discover')
+  await load('home_empty')
+  await page.screenshot({path:path.join(output,'actual-browser-empty.png')})
+  assert.equal(await page.locator('[data-interaction="home.exploreDiscover.click.1"]').count(), 0)
+  await page.getByRole('button', {name:'Discover',exact:true}).click()
+  await page.locator('.discover-header').waitFor()
+  await page.getByRole('button', {name:'Home',exact:true}).click()
+  await page.locator('.home-empty').waitFor()
+  assert.equal(await page.locator('.connection').count(),0)
+  check('Empty Home offers matching and the Discover tab opens the people page')
   await load('request_accepted');assert.equal(await page.locator('#connection-user_grace .connection-status').innerText(),'Connected');await page.reload();await page.locator('#connection-user_grace').waitFor();assert.equal(await page.locator('#connection-user_grace .connection-status').innerText(),'Connected')
   await load('blocked');assert.equal(await page.locator('#connection-user_chloe').count(),0);check('Accepted requests aggregate into one connected card; block filtering and refresh use the same facts')
   for(const status of ['searching','paused','found','waiting']){const fixture=await load(`match_${status}`),bytes=await saved();assert.equal(await page.locator('.match-status').getAttribute('data-target'),`/pages/auto-match/${status}?match_id=match_liam`);await page.reload();await page.locator('.match-status').waitFor();assert.equal(await saved(),bytes);assert.equal(JSON.parse(bytes).data.match_sessions[0].expires_at,fixture.match_sessions[0].expires_at);await freeze();await page.locator('.match-status').scrollIntoViewIfNeeded();await page.screenshot({path:path.join(output,`actual-browser-match-${status}.png`)})}

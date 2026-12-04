@@ -31,7 +31,7 @@ test('source fixtures and independent UI scenarios have valid references and can
   const inventory = JSON.parse(fs.readFileSync('docs/cimoa-page-inventory.json'))
   for (const page of inventory) assert.equal(validate_data(create_source_scenario(page.source_query, now).data), true, page.source_query)
   const { store } = fixture()
-  assert.deepEqual(store.home_connections.map((row) => [row.user.user_name, row.user.university, row.kind]), [['Chloe Lin', 'HKUST', 'connected'], ['Liam Park', 'Stanford', 'auto_match'], ['Grace Miller', 'HKUST', 'invite']])
+  assert.deepEqual(store.home_connections.map((row) => [row.user.user_name, row.user.university, row.kind]), [['Chloe Lin', 'HKUST', 'connected'], ['Liam Park', 'Stanford', 'auto_match'], ['Grace Miller', 'PolyU', 'invite']])
   assert.equal(store.coin_balance, 260); assert.equal(store.free_matches_remaining, 3)
   assert.equal(store.can_chat(HOME_REQUEST_USER_ID), false); assert.equal(store.can_chat('user_liam'), false)
   const multi = fixture('three_chats').store

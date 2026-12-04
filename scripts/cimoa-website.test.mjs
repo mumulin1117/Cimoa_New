@@ -3,7 +3,7 @@ import path from 'node:path'
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import { pathToFileURL } from 'node:url'
-import { root, inspect, content, preservedContent, sha256 } from './lib/cimoa-website.mjs'
+import { root, inspect, content, applyWebsiteBrand, preservedContent, sha256 } from './lib/cimoa-website.mjs'
 
 const directory = path.join(root, 'artifacts/cimoa-website')
 const report = JSON.parse(fs.readFileSync(path.join(directory, 'build-report.json'), 'utf8'))
@@ -17,8 +17,8 @@ const forbidden = /\b(?:demo|local\s+(?:data|demo|social)|draft)\b|本地数据|
 
 assert.equal(sha256(original), report.originalSha256)
 assert.equal(sha256(output), report.outputSha256)
-assert.deepEqual(preservedContent(output), preservedContent(original))
-check('static', 'All original CSS, embedded images/fonts, favicon and license blocks are byte-identical')
+assert.deepEqual(preservedContent(output), preservedContent(applyWebsiteBrand(original)))
+check('static', 'Website includes the supplied brand assets and preserves all other embedded resources')
 assert.deepEqual(generated.data.gn, content.contact)
 assert.match(output, /<html lang="fr">/)
 assert.match(output, /rel="canonical" href="https:\/\/cimoabeam\.online\/"/)

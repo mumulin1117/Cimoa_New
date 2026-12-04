@@ -65,7 +65,7 @@ try {
   check('Save failure retains unaccepted state; retry shows 500ms custom Loading above EULA and commits once despite repeated clicks')
   await page.reload(); await page.locator('.welcome-page').waitFor(); assert.equal(await page.locator('.eula-dialog:visible').count(), 0)
   assert.equal(await page.locator('.welcome-consent-toggle').getAttribute('aria-checked'), 'true')
-  for (const [id, target, back] of [['welcome.goAge.click.1', '.age-page', 'age.goBack.click.1'], ['welcome.goLogin.click.1', '.login-page', 'login.goBack.click.1'], ['welcome.openTerms.click.1', '.legal-terms-page', 'isLegalDoc.goBack.click.1'], ['welcome.openPrivacy.click.1', '.legal-privacy-page', 'isLegalDoc.goBack.click.1']]) {
+  for (const [id, target, back] of [['welcome.goAge.click.1', '.age-page', 'age.goBack.click.1'], ['welcome.goLogin.click.1', '.login-page', 'login.goBack.click.1'], ['welcome.consent.openTerms.click.1', '.legal-terms-page', 'isLegalDoc.goBack.click.1'], ['welcome.consent.openPrivacy.click.1', '.legal-privacy-page', 'isLegalDoc.goBack.click.1']]) {
     await click(page, id); await page.locator(target).waitFor(); await page.getByRole('button', { name: 'Back', exact: true }).click(); await page.locator('.welcome-page').waitFor()
     assert.equal(await page.locator('.welcome-consent-toggle').getAttribute('aria-checked'), 'true'); assert.deepEqual(await read(page), accepted)
   }

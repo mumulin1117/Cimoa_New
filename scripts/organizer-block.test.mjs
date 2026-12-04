@@ -22,7 +22,9 @@ test('organizer blocking filters all recommendation tabs by institution ID, not 
   assert.equal(store.block_organizer(organizer).success, true)
   for (const tab of ['Today', 'This week']) {
     assert.equal(store.select_event_tab(tab).success, true)
-    assert.ok(store.event_feed.length > 0); assert.ok(store.event_feed.every(e => e.organizer_id === 'organizer_other'))
+    assert.ok(store.event_feed.some(e => e.organizer_id === 'organizer_other'))
+    assert.ok(store.event_feed.some(e => e.organizer_id === 'organizer_hkbu'))
+    assert.ok(store.event_feed.every(e => e.organizer_id !== organizer))
   }
   assert.deepEqual(store.data.blocked_users, personal); assert.deepEqual(store.visible_people, people)
   assert.equal(store.event_detail('event_picnic').organizer_blocked, true)
@@ -75,10 +77,18 @@ test('persistence failures roll back block and unblock atomically', () => {
   f.fail(false); f.store.block_organizer(organizer); const blocked = clone_data(f.store.data); f.fail(true)
   assert.equal(f.store.unblock_organizer(organizer).success, false); assert.deepEqual(f.store.data, blocked); assert.deepEqual(f.snapshot(), blocked)
 })
-test('old saves default to an empty block set without writes or resetting existing filters and reminder preferences', () => {
-  const f = fixture(data => { delete data.event_preferences[0].blocked_organizer_ids; data.event_preferences[0].filters.category = 'Music'; data.event_preferences[0].reminder_by_event = { event_picnic: true } })
-  assert.deepEqual(f.store.data.event_preferences[0].blocked_organizer_ids, []); assert.equal(f.store.data.event_preferences[0].filters.category, 'Music')
-  assert.equal(f.store.data.event_preferences[0].reminder_by_event.event_picnic, true); assert.equal(f.writes(), 0)
+test('旧存档升级主办方时保留提醒，已下线的分类筛选仍被移除', () => {
+  const f = fixture(data => {
+    const prefs = data.event_preferences[0]
+    delete prefs.blocked_organizer_ids
+    prefs.filters = { category: 'Music' }
+    prefs.reminder_by_event = { event_picnic: true }
+  })
+  const prefs = f.store.data.event_preferences[0]
+  assert.deepEqual(prefs.blocked_organizer_ids, [])
+  assert.equal(prefs.filters, undefined)
+  assert.equal(prefs.reminder_by_event.event_picnic, true)
+  assert.equal(f.writes(), 0)
 })
 test('malformed explicit organizer IDs fail hydration without overwriting saved data', () => {
   for (const ids of [null, 'organizer_hkust', ['missing'], [organizer, organizer], [42]]) {

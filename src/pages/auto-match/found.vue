@@ -9,15 +9,10 @@ import RequestAudioPlayer from '@/components/RequestAudioPlayer.vue'
 import UserAvatar from '@/components/UserAvatar.vue'
 import { computed, ref } from 'vue'
 import CampusAlbum from '@/components/CampusAlbum.vue'
-import { has_listened, listened_seconds, reveal_progress } from '@/utils/voiceListening.js'
+import { profile_reveal_progress } from '@/utils/voiceListening.js'
 const {store,frame,c,error,modal,query,busy,is_loading,loading_label,guard,action,reply_ready,motion_style}=use_auto_match_page('found')
 const player = ref(null), seconds = ref(0)
-const progress = computed(() => {
-  const voice = c.value.voice_entry
-  if (!voice) return 0
-  if (has_listened(voice.user_id, voice.question_id, voice.audio_id, store)) return 1
-  return reveal_progress(Math.max(seconds.value, listened_seconds(voice.user_id, voice.question_id, voice.audio_id, store)), voice.duration_ms)
-})
+const progress = computed(() => profile_reveal_progress(c.value.candidate?.user_id, c.value.voice_entry, seconds.value, store))
 function connect(event) {
   if (busy.value) return
   if (reply_ready.value) { action('connectAsk', event); return }
@@ -132,7 +127,7 @@ function connect(event) {
 .am-1709-3 { width: 41.985rpx; flex: none; height: 41.985rpx; flex: none; }
 .am-1711-5 { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3.817rpx; }
 .am-1712-6 { width: 49.619rpx; flex: none; height: 34.352rpx; flex: none; }
-.am-1713-10 { font-size: 56rpx; font-weight: 800; letter-spacing: -0.01em; line-height: 1.15; }
+.am-1713-10 { font-size: var(--app-navigation-title-size); font-weight: 800; letter-spacing: -0.01em; line-height: 1.15; }
 .am-1715-11 {
   display: flex;
   align-items: center;

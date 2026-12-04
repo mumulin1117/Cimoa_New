@@ -16,7 +16,7 @@ import { use_stack_surface } from '@/composables/useStackSurface.js'
 import { frame_scope_attributes } from '@/utils/frameScope.js'
 
 defineOptions({ inheritAttrs: false })
-const props = defineProps({ route: { type: String, required: true }, headerOwnsSafeArea: Boolean, scrollLocked: Boolean, eagerContent: Boolean, scrollAnchor: String, pullToRefresh: Boolean, refreshing: Boolean, refreshEnabled: { type: Boolean, default: true } })
+const props = defineProps({ route: { type: String, required: true }, headerOwnsSafeArea: Boolean, scrollLocked: Boolean, eagerContent: Boolean, scrollAnchor: String, pullToRefresh: Boolean, refreshInteraction: { type: String, default: 'home.refresh.pull.1' }, refreshing: Boolean, refreshEnabled: { type: Boolean, default: true } })
 const emit = defineEmits(['scroll', 'refresh', 'content-loading'])
 const store = use_app_store(), transition = ref(null), scroll_region = ref(null), root = ref(null), instance = getCurrentInstance()
 const stack = use_stack_surface({ element: () => root.value?.$el || root.value })
@@ -29,11 +29,12 @@ watch(() => props.refreshing, value => { refresher_triggered.value = value; if (
 const refresh_threshold = uni.upx2px(122.137)
 const can_refresh = computed(() => props.pullToRefresh && props.refreshEnabled && !props.scrollLocked && !skeleton.value)
 let pull_generation = 0
-let cancel_generation = 0, restoring_cancel = false, refresh_cancelled = false, refresh_emitted = false
+let cancel_generation = 0, restoring_cancel = false, pull_status = 'ready', refresh_emitted = false
 const reset_pull = () => { pull_generation++; pull_progress.value = 0 }
-const stop_pull = () => { cancel_generation++; restoring_cancel = false; refresh_cancelled = true; refresh_emitted = false; refresher_triggered.value = false; reset_pull() }
+const stop_pull = () => { cancel_generation++; restoring_cancel = false; pull_status = 'stopped'; refresh_emitted = false; refresher_triggered.value = false; reset_pull() }
 const cancel_pull = async () => {
-  refresh_cancelled = true
+  if (pull_status === 'stopped') return
+  pull_status = 'cancelled'
   reset_pull()
   if (props.refreshing || !can_refresh.value) return
   const token = ++cancel_generation
@@ -48,7 +49,7 @@ const cancel_pull = async () => {
   if (token === cancel_generation) restoring_cancel = false
 }
 const pulling = async () => {
-  if (restoring_cancel || refresh_cancelled) return
+  if (restoring_cancel || pull_status !== 'ready') return
   const token = ++pull_generation
   emit('scroll')
   await nextTick()
@@ -61,7 +62,9 @@ const pulling = async () => {
   }).exec()
 }
 const refresh = () => {
-  if (restoring_cancel || refresh_cancelled || refresh_emitted || !can_refresh.value || props.refreshing) return
+  if (restoring_cancel || pull_status === 'stopped' || refresh_emitted || !can_refresh.value || props.refreshing) return
+  // 横滑或取消后的 touchend 仍可能触发 uni 的刷新态，此时只收起指示器。
+  if (pull_status === 'cancelled') return cancel_pull()
   refresh_emitted = true; pull_generation++; pull_progress.value = 1; refresher_triggered.value = true; emit('refresh')
   // A parent can reject a refresh before entering its busy state. Re-arm only
   // after its prop update has had a chance to render, never in this input turn.
@@ -73,7 +76,8 @@ const pull_gesture = create_pointer_gesture({
   can_start: () => can_refresh.value && !props.refreshing && !refresh_emitted,
   capture: false,
   prevent_move: false,
-  start: () => { refresh_cancelled = false; refresh_emitted = false },
+  start: () => { pull_status = 'ready'; refresh_emitted = false },
+  move: ({ axis }) => { if (axis === 'horizontal') pull_status = 'cancelled' },
   cancel: cancel_pull,
 })
 watch(scroll_region, () => {
@@ -109,7 +113,7 @@ defineExpose({ get $el() { return root.value?.$el || root.value }, navigate_forw
     <PageTransition ref="transition" :home="route === 'pages/home/index'" :duration="route === 'pages/discover/index' ? MOTION.discover : route === 'pages/events/index' ? MOTION.events : null">
       <view v-if="setup_required" class="main-setup-guard"><text role="alert">{{ guard_error || (store.session.is_authenticated ? 'Complete your account setup to continue.' : 'Please sign in to continue.') }}</text><view role="button" tabindex="0" @click="continue_setup" @keydown.enter="continue_setup">{{ store.session.is_authenticated ? 'Continue account setup' : 'Sign in' }}</view></view>
       <template v-else><view class="main-tab-header"><slot name="header" /></view>
-      <scroll-view ref="scroll_region" class="main-tab-scroll" :data-interaction="pullToRefresh ? 'home.refresh.pull.1' : undefined" :scroll-y="!scrollLocked" :scroll-into-view="scrollAnchor" :show-scrollbar="false" :refresher-enabled="can_refresh" :refresher-triggered="refresher_triggered" :refresher-threshold="refresh_threshold" refresher-default-style="none" refresher-background="var(--cimoa-surface-transparent)" @refresherpulling="pulling" @refresherrefresh="refresh" @refresherrestore="reset_pull" @refresherabort="reset_pull" @touchcancel="cancel_pull" @scroll="$emit('scroll')">
+      <scroll-view ref="scroll_region" class="main-tab-scroll" :data-interaction="pullToRefresh ? refreshInteraction : undefined" :scroll-y="!scrollLocked" :scroll-into-view="scrollAnchor" :show-scrollbar="false" :refresher-enabled="can_refresh" :refresher-triggered="refresher_triggered" :refresher-threshold="refresh_threshold" refresher-default-style="none" refresher-background="var(--cimoa-surface-transparent)" @refresherpulling="pulling" @refresherrefresh="refresh" @refresherrestore="reset_pull" @refresherabort="reset_pull" @touchcancel="cancel_pull" @scroll="$emit('scroll')">
         <template v-if="pullToRefresh" #refresher><BrandRefresh :refreshing="refreshing" :progress="pull_progress" /></template>
         <MainTabSkeleton v-if="skeleton && !eagerContent" :route="route" />
         <slot v-else :ready="!skeleton" />
@@ -125,6 +129,8 @@ defineExpose({ get $el() { return root.value?.$el || root.value }, navigate_forw
 
 <style scoped>
 .main-tab-frame {
+  --tab-section-title-size: 36rpx;
+  --tab-section-subtitle-size: 31.489rpx;
   display: flex;
   flex-direction: column;
   height: 100vh;

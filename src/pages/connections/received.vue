@@ -3,7 +3,7 @@ import { computed, onUnmounted, ref } from 'vue'
 import { onHide, onLoad } from '@dcloudio/uni-app'
 import { use_app_store } from '@/stores/store.js'
 import { voice_feed } from '@/stores/voiceFeed.js'
-import { can_reply } from '@/utils/voiceListening.js'
+import { can_reply, can_reply_to_profile } from '@/utils/voiceListening.js'
 import { use_write_loading } from '@/composables/useWriteLoading.js'
 import SecondaryPageFrame from '@/components/SecondaryPageFrame.vue'
 import ConnectionPageHeader from '@/components/ConnectionPageHeader.vue'
@@ -18,6 +18,7 @@ import EventActionLoading from '@/components/EventActionLoading.vue'
 
 const store = use_app_store(), frame = ref(null), request_id = ref(''), match_id = ref(''), error = ref(''), decision = ref(''), navigating = ref(false)
 const incoming_player = ref(null)
+const listen_notice = ref('')
 const sheet = ref(''), pending_action = ref('')
 const gallery_index = ref(0)
 const { is_loading, run_with_loading, cancel_loading } = use_write_loading()
@@ -32,6 +33,7 @@ const incoming_voice = computed(() => {
 })
 const accept_ready = computed(() => {
   if (request.value?.kind === 'text') return true
+  if (request.value?.kind === 'match') return can_reply_to_profile(person.value?.user_id, store)
   const voice = incoming_voice.value
   return voice && can_reply(voice.user_id, voice.question_id, voice.audio_id, store)
 })
@@ -54,7 +56,27 @@ const resolve = async () => {
   } catch (cause) { error.value = cause.message } finally { navigating.value = false }
 }
 const return_home = async () => { if (is_loading.value || navigating.value || sheet.value) return; try { await frame.value.navigate_relaunch('/pages/home/index') } catch (cause) { error.value = cause.message } }
-const choose = value => { if (value === 'accept' && !accept_ready.value) { incoming_player.value?.play(); return }; if (!is_loading.value && !navigating.value && !access_error.value) { sheet.value = ''; decision.value = value } }
+const choose = value => {
+  if (is_loading.value || navigating.value || access_error.value) return
+  listen_notice.value = ''
+  if (value === 'accept' && !accept_ready.value) {
+    if (!incoming_voice.value) {
+      error.value = 'This voice recording is unavailable. Please try again.'
+      return
+    }
+    if (!store.my_voice_intro) {
+      error.value = 'Add your introduction in Profile to accept this invitation.'
+      return
+    }
+    error.value = ''
+    listen_notice.value = 'Take a moment to listen, then tap Accept again.'
+    incoming_player.value?.play()
+    return
+  }
+  error.value = ''
+  sheet.value = ''
+  decision.value = value
+}
 const report = async () => { if (is_loading.value || !person.value) return; sheet.value = ''; try { await frame.value.navigate_forward(`/pages/safety/report-user?target_user_id=${encodeURIComponent(person.value.user_id)}&context_id=${encodeURIComponent(request_id.value || match_id.value)}`) } catch (cause) { error.value = cause.message } }
 const block = async () => {
   if (is_loading.value || !person.value) return
@@ -78,6 +100,7 @@ onHide(() => { decision.value = ''; sheet.value = ''; navigating.value = false; 
         <view class="received-actions"><view class="connection-secondary" role="button" tabindex="0" :aria-disabled="is_loading || navigating" data-interaction="reqReceived.notNow.click.1" @click="choose('decline')" @keydown.enter="choose('decline')">Decline</view><view class="connection-primary" role="button" tabindex="0" :aria-disabled="is_loading || navigating" data-interaction="reqReceived.accept.click.1" @click="choose('accept')" @keydown.enter="choose('accept')">Accept</view></view>
       </view>
       <FeedbackToast v-if="error && !sheet" :message="error" @dismiss="error = String()" />
+      <FeedbackToast v-else-if="listen_notice && !sheet" :message="listen_notice" tone="info" @dismiss="listen_notice = String()" />
     </template>
     <template #overlays>
       <SafetyActionsMiniSheet :open="['safety','block'].includes(sheet)" :mode="sheet === 'block' ? 'block' : 'menu'" :user-name="person?.user_name" :busy="is_loading" :error="error" @close="!is_loading && (sheet = '')" @report="report" @open-block="sheet = 'block'" @confirm-block="block"><template #actions><view class="received-decline" role="button" tabindex="0" data-interaction="reqReceived.openDecline.click.1" @click="choose('decline')" @keydown.enter="choose('decline')">Decline introduction</view></template></SafetyActionsMiniSheet>
@@ -92,7 +115,7 @@ onHide(() => { decision.value = ''; sheet.value = ''; navigating.value = false; 
 @import './connections.css';
 .received-name {
   overflow: hidden;
-  font-size: 40rpx;
+  font-size: var(--app-navigation-title-size);
   font-weight: 700;
   letter-spacing: -0.01em;
   text-overflow: ellipsis;

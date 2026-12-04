@@ -115,8 +115,22 @@ test('refresher emits once even before the parent async busy prop has rendered',
 })
 test('cancelled refresh ignores a late scroll-view refresh event until a fresh deliberate contact', async () => {
   const { state, events } = refresh_fixture()
-  await state.cancel_pull(); state.refresh(); assert.deepEqual(events, [])
+  await state.cancel_pull(); await state.refresh(); assert.deepEqual(events, [])
   state.pull_gesture.start(point()); state.refresh(); state.refresh()
+  assert.deepEqual(events, [['refresh']])
+})
+test('横滑越过下拉阈值只收起刷新提示，下一次纵向下拉仍有效', async () => {
+  const { state, events } = refresh_fixture()
+  state.pull_gesture.start(point())
+  state.pull_gesture.move(point(1, 265, 190))
+  state.pull_gesture.end(point(1, 265, 190))
+  await state.refresh()
+  assert.deepEqual(events, [])
+  assert.equal(state.refresher_triggered.value, false)
+  state.pull_gesture.start(point())
+  state.pull_gesture.move(point(1, 105, 210))
+  state.pull_gesture.end(point(1, 105, 210))
+  state.refresh()
   assert.deepEqual(events, [['refresh']])
 })
 test('page hide/unmount suppresses stale refresher completion and returns to rest', async () => {

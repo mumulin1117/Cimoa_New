@@ -1,0 +1,460 @@
+{
+  "inputSha256": "bc63c2900f7f533181fc926025708cdd6e5a34eaa9b249215c62fa8c70104ebb",
+  "images": [
+    {
+      "file": "assets/images/avatar-01.jpg",
+      "mime": "image/jpeg",
+      "bytes": 28964,
+      "sha256": "bb10fec06de3995d9e38a9a791399a98910bfc7dac17c5f511af0dcefeeca3f2"
+    },
+    {
+      "file": "assets/images/avatar-02.jpg",
+      "mime": "image/jpeg",
+      "bytes": 30306,
+      "sha256": "79c27653ec8d63935e1942011a42f4d700f063e766570125fb0e73386d80f53e"
+    },
+    {
+      "file": "assets/images/avatar-03.jpg",
+      "mime": "image/jpeg",
+      "bytes": 28649,
+      "sha256": "1feb1c718d58dc6b7b7cbd5d99b7e67912a260531c362c2aeeaf6917d4e079a3"
+    },
+    {
+      "file": "assets/images/avatar-04.jpg",
+      "mime": "image/jpeg",
+      "bytes": 18351,
+      "sha256": "356e761fa228fdc79bc7b4c6421466d9e5ed4882f26a30bc9a0c70b4c4aea052"
+    },
+    {
+      "file": "assets/images/avatar-05.jpg",
+      "mime": "image/jpeg",
+      "bytes": 24151,
+      "sha256": "4ec57492346df1f31f561602e5e4df6751ec8d82765f2cbc107b7e66dafd0b81"
+    },
+    {
+      "file": "assets/images/avatar-06.jpg",
+      "mime": "image/jpeg",
+      "bytes": 24580,
+      "sha256": "eeabf95958187369b55060ffa0bfedba05081fcd006fcb63dedf7f2ebf5e9c6a"
+    },
+    {
+      "file": "assets/images/avatar-07.jpg",
+      "mime": "image/jpeg",
+      "bytes": 42136,
+      "sha256": "696418766b3eb228c3cd62a383381785aa212157dd8bd8e3b74293b9abe67b77"
+    },
+    {
+      "file": "assets/images/avatar-08.jpg",
+      "mime": "image/jpeg",
+      "bytes": 23934,
+      "sha256": "ccee8353fb407f4d6f818e48819de78ed7918ea0f34b2a1237d9e606a277a87f"
+    },
+    {
+      "file": "assets/images/avatar-09.jpg",
+      "mime": "image/jpeg",
+      "bytes": 39609,
+      "sha256": "8a591cd0f243ed9f583c6a218998fca8a04ccfe73f274ecc5138dd077d719e69"
+    },
+    {
+      "file": "assets/images/avatar-10.jpg",
+      "mime": "image/jpeg",
+      "bytes": 32387,
+      "sha256": "862ed53b80f1ea3019c6e45a83e963f33032f779c39a4ff1d111d04c6c031d6e"
+    },
+    {
+      "file": "assets/images/avatar-11.jpg",
+      "mime": "image/jpeg",
+      "bytes": 25569,
+      "sha256": "81635a9aff261eb11760fe664a99c7e0dae3632ef62d784451aa9b13d1c4866e"
+    },
+    {
+      "file": "assets/images/avatar-12.jpg",
+      "mime": "image/jpeg",
+      "bytes": 28990,
+      "sha256": "f32d6f559db3f1a38e21592de9658f231d733481b8a7e91889b802ce4d801960"
+    },
+    {
+      "file": "assets/images/avatar-13.jpg",
+      "mime": "image/jpeg",
+      "bytes": 42863,
+      "sha256": "aa8f8417560ca9112dc9284170a2799eb1356caeb51180dd4ca8ef844cefe0be"
+    },
+    {
+      "file": "assets/images/avatar-14.jpg",
+      "mime": "image/jpeg",
+      "bytes": 14899,
+      "sha256": "a3f8ed1bc6584415a325ceec36516f895e166f72b5ba5d48394c651c232b888c"
+    },
+    {
+      "file": "assets/images/avatar-15.jpg",
+      "mime": "image/jpeg",
+      "bytes": 36366,
+      "sha256": "ea9f6863185c362ffd0b8fb922b53531fc0a5e9d589ce799fe9f1cde61d70532"
+    },
+    {
+      "file": "assets/images/avatar-16.jpg",
+      "mime": "image/jpeg",
+      "bytes": 18630,
+      "sha256": "e159d1901a53e8ebda077776ba9c788f818d09bef612eaceb8094b49fa37d76d"
+    },
+    {
+      "file": "assets/images/avatar-17.jpg",
+      "mime": "image/jpeg",
+      "bytes": 24606,
+      "sha256": "df406cf0faac4287cf9a14fc31b0c28b5cf865f04f05daf6cf7503f3052a17c5"
+    },
+    {
+      "file": "assets/images/avatar-18.jpg",
+      "mime": "image/jpeg",
+      "bytes": 23409,
+      "sha256": "11b5767c691edd4a4c34af4497d3b31ba525642131d520917bb2721d210790c4"
+    },
+    {
+      "file": "assets/images/avatar-19.jpg",
+      "mime": "image/jpeg",
+      "bytes": 27536,
+      "sha256": "2196ce282f82f3b71c1c53754051626131255c2a86d7ce6feb20f7190212cd3b"
+    },
+    {
+      "file": "assets/images/avatar-20.jpg",
+      "mime": "image/jpeg",
+      "bytes": 33615,
+      "sha256": "c82aff24105360ee20b6228ba873a8105a3cc236ee9154aa1cec917473421983"
+    },
+    {
+      "file": "assets/images/avatar-21.jpg",
+      "mime": "image/jpeg",
+      "bytes": 27683,
+      "sha256": "fdd3b2cda1f60ef1cb5bf2f46b8adc554e2d98b1050e8aa7494e99bbede402a4"
+    },
+    {
+      "file": "assets/images/avatar-22.jpg",
+      "mime": "image/jpeg",
+      "bytes": 34196,
+      "sha256": "93da89cdfd5c586b44e5d6b1930b491acd1c28714dcc9f625010ad240c6cd306"
+    },
+    {
+      "file": "assets/images/avatar-23.jpg",
+      "mime": "image/jpeg",
+      "bytes": 36999,
+      "sha256": "9439bc46ef1fbf5c607c635ced19ec84ebe6ae70bbd850329d4c4e1edc75bfb1"
+    },
+    {
+      "file": "assets/images/avatar-24.jpg",
+      "mime": "image/jpeg",
+      "bytes": 31434,
+      "sha256": "ae9b97c5616258e2dd0a86fe7a62da42d6d3c2a5ce9e8814266fe2144cd06746"
+    },
+    {
+      "file": "assets/images/avatar-25.jpg",
+      "mime": "image/jpeg",
+      "bytes": 33693,
+      "sha256": "e82318013d2bb9f935406d6bccc2eac711363093234c5e8446af189efd53066c"
+    },
+    {
+      "file": "assets/images/avatar-26.jpg",
+      "mime": "image/jpeg",
+      "bytes": 40662,
+      "sha256": "19a5fa934d7ff6f724c52ee650048c151db8fcfac24fea34ab7ee290bb308a0a"
+    },
+    {
+      "file": "assets/images/avatar-27.jpg",
+      "mime": "image/jpeg",
+      "bytes": 27277,
+      "sha256": "567c65484ed6c4c537467778e3e545c61c020d8fee3a4d1e076cad6ebadb13da"
+    },
+    {
+      "file": "assets/images/avatar-28.jpg",
+      "mime": "image/jpeg",
+      "bytes": 31146,
+      "sha256": "bb729922800393e97e879af98efa78475a49257768e8f0f54ceadd75405c6fa5"
+    },
+    {
+      "file": "assets/images/avatar-29.jpg",
+      "mime": "image/jpeg",
+      "bytes": 31555,
+      "sha256": "125d41d57a6677c71e32860e606e0e80e35d837001d33ae127a43a88f44d1dec"
+    },
+    {
+      "file": "assets/images/avatar-30.jpg",
+      "mime": "image/jpeg",
+      "bytes": 25305,
+      "sha256": "fb727e6bc3d1483d5ee6d1215efbfe3e90224004f423e4c785e319a5b06fd662"
+    },
+    {
+      "file": "assets/images/avatar-31.jpg",
+      "mime": "image/jpeg",
+      "bytes": 39586,
+      "sha256": "70931dcf2f12e1c21511eebd3a1e3952b542215cf7ffe7ac049e807b1f51842c"
+    },
+    {
+      "file": "assets/images/avatar-32.jpg",
+      "mime": "image/jpeg",
+      "bytes": 17426,
+      "sha256": "a432726de27246c6fe27c0a5c054fe5e9df02dac9539445b691e500dba692eca"
+    },
+    {
+      "file": "assets/images/avatar-33.jpg",
+      "mime": "image/jpeg",
+      "bytes": 22411,
+      "sha256": "679d20cd129e241ced42e9e8d81866369c8e8688c0f00cf3b53e08368a4fcacf"
+    },
+    {
+      "file": "assets/images/avatar-34.jpg",
+      "mime": "image/jpeg",
+      "bytes": 33952,
+      "sha256": "6c6d816b02bffa709ec3d8cb5c62f0ca6aea0e44d88937c47866caf0b5bad3bb"
+    },
+    {
+      "file": "assets/images/avatar-35.jpg",
+      "mime": "image/jpeg",
+      "bytes": 26552,
+      "sha256": "797ceaddde10c725660cba82dd0450aba63633d795f68a2c5a56b30fc0fc928c"
+    },
+    {
+      "file": "assets/images/avatar-36.jpg",
+      "mime": "image/jpeg",
+      "bytes": 37335,
+      "sha256": "fa3c90a19dafc2a8a73f253e205bbd0654480d32fdeda618f0895537bf8b28a3"
+    },
+    {
+      "file": "assets/images/avatar-37.jpg",
+      "mime": "image/jpeg",
+      "bytes": 31386,
+      "sha256": "03c9184fe12fddd7a1a00f4d5cd16fa4c36d4d634431c291984fb7f4ad6f20d3"
+    },
+    {
+      "file": "assets/images/avatar-38.jpg",
+      "mime": "image/jpeg",
+      "bytes": 17452,
+      "sha256": "2d0ce019fac0805a92fb5c1aa9e1607b490d8978c6ea02be69b324ff715c799a"
+    },
+    {
+      "file": "assets/images/avatar-39.jpg",
+      "mime": "image/jpeg",
+      "bytes": 38029,
+      "sha256": "40f93a816f5503f84189e7619421723f919e81dbbbc8f4f9a5adb5c6d90df804"
+    },
+    {
+      "file": "assets/images/avatar-40.jpg",
+      "mime": "image/jpeg",
+      "bytes": 40591,
+      "sha256": "f5b0f7d91a9db8506171e52f05bac0626a94d3c030ef55029e75c13aed9ece11"
+    },
+    {
+      "file": "assets/images/avatar-41.jpg",
+      "mime": "image/jpeg",
+      "bytes": 28627,
+      "sha256": "5aa465bd82a3fd5dcc3346e613d8e6155c5d57a155df3fb2925497624a1230ef"
+    },
+    {
+      "file": "assets/images/avatar-42.jpg",
+      "mime": "image/jpeg",
+      "bytes": 30565,
+      "sha256": "fb8e67d5df6dc2e76fa88358b6b79779db6f057a544e84dc950466bbc318878f"
+    },
+    {
+      "file": "assets/images/brand-spectrum.jpg",
+      "mime": "image/jpeg",
+      "bytes": 123050,
+      "sha256": "b572842f0f731779cb215121e0bc7bb2104be1e18f4bbadfc7c48dfc491c455c"
+    },
+    {
+      "file": "assets/images/campus-background.jpg",
+      "mime": "image/jpeg",
+      "bytes": 359888,
+      "sha256": "a77f4f2022d82b772c729f4de13bff6166fa9319335f99c50b900d113c0eae9d"
+    },
+    {
+      "file": "assets/images/discover.png",
+      "mime": "image/png",
+      "bytes": 1997079,
+      "sha256": "baa22d80556a6415bd292cf6d2b1e41c9922c2e642d7e97ed73dc9becdcc3fc0"
+    },
+    {
+      "file": "assets/images/events.png",
+      "mime": "image/png",
+      "bytes": 2286033,
+      "sha256": "d4d41bea3dbffef0fd597a80d68ac475d55a89bd804bc4ed1e3b61bcbabf5995"
+    },
+    {
+      "file": "assets/images/friends.png",
+      "mime": "image/png",
+      "bytes": 1877988,
+      "sha256": "093620add70ca06f5f14cbcf396115f7282103ed013e0936935080979b41404c"
+    },
+    {
+      "file": "assets/images/icebreaker.png",
+      "mime": "image/png",
+      "bytes": 1753629,
+      "sha256": "24b41c05364152889a52f8c4a94590b621f7132d9bdd6277f8749a77d13d3e88"
+    },
+    {
+      "file": "assets/images/logo.png",
+      "mime": "image/png",
+      "bytes": 1027670,
+      "sha256": "234a3955f7d2e88926d600beb809613f1287d8ccb8a9a9253fa4bcf74e082f3f"
+    },
+    {
+      "file": "assets/images/profile.png",
+      "mime": "image/png",
+      "bytes": 2042922,
+      "sha256": "db24a016e3682e67f7bf6c2aa15bc8f221e4b2051d5a30b842068e2ee22bfb8d"
+    },
+    {
+      "file": "assets/images/friends-fr.png",
+      "mime": "image/png",
+      "bytes": 767740,
+      "sha256": "809d35aee17efd77d9060ace91c36459f87d7504f783ff7a83a579c3fa4ff02f"
+    },
+    {
+      "file": "assets/images/discover-fr.png",
+      "mime": "image/png",
+      "bytes": 606248,
+      "sha256": "dc2452f79e170e54de0053cbe0a80de33549e13c3cdaf284da7a2f201089850b"
+    },
+    {
+      "file": "assets/images/profile-fr.png",
+      "mime": "image/png",
+      "bytes": 2045514,
+      "sha256": "af4aecbe451ce06c57d0b1f057903821619046546feea3ad53788304325390a0"
+    },
+    {
+      "file": "assets/images/icebreaker-fr.png",
+      "mime": "image/png",
+      "bytes": 516579,
+      "sha256": "b6d92c9810d63763412b46a08db8d51c7fca7213079af2ac8bc84a59a708cb42"
+    },
+    {
+      "file": "assets/images/events-fr.png",
+      "mime": "image/png",
+      "bytes": 1361472,
+      "sha256": "20ba8a5a8d85618d1a696f5d5d39eeb1c5f05ead3148695ee16084d96c2215d9"
+    },
+    {
+      "file": "assets/images/campus-listen.webp",
+      "mime": "image/webp",
+      "bytes": 259730,
+      "sha256": "20fb666be9ce43d9d6146a0b7dea66f42f999248fa9800e95eedc6fe1b555abb"
+    },
+    {
+      "file": "assets/images/campus-listen-fr.webp",
+      "mime": "image/webp",
+      "bytes": 260876,
+      "sha256": "565024a7d16f9c89b898fab39dc906be26bb158505300e6ae64690146893797c"
+    },
+    {
+      "file": "assets/images/campus-home.webp",
+      "mime": "image/webp",
+      "bytes": 160934,
+      "sha256": "d5e1eaa2a522672da496ce778c65268aaab05be61f69c77086d3f8b43f6a7fab"
+    },
+    {
+      "file": "assets/images/campus-home-fr.webp",
+      "mime": "image/webp",
+      "bytes": 166844,
+      "sha256": "c9028081e5ce57ef17308393115f8b5e7602911c26205e39bea44f22f4f77431"
+    },
+    {
+      "file": "assets/images/campus-reply.webp",
+      "mime": "image/webp",
+      "bytes": 143772,
+      "sha256": "967443bae91bbcc326520b60c982c32c2a1dd514f43ed578640c3fe9f9030d7c"
+    },
+    {
+      "file": "assets/images/campus-reply-fr.webp",
+      "mime": "image/webp",
+      "bytes": 163082,
+      "sha256": "52f0d8baced4012e30ef1e24ae26b6ee4dd9984493213ab275b30060f474cfb8"
+    },
+    {
+      "file": "assets/images/campus-intro.webp",
+      "mime": "image/webp",
+      "bytes": 172062,
+      "sha256": "244e32ae9d85f446ca559d4c2cb29691f8a0d6dd77bb385fe37de85b5eb0dc36"
+    },
+    {
+      "file": "assets/images/campus-intro-fr.webp",
+      "mime": "image/webp",
+      "bytes": 178224,
+      "sha256": "86e936e6c244b10bed50050166106c4e7d5a1803cf2341d1a4e316c09c3370a1"
+    },
+    {
+      "file": "assets/images/campus-events.webp",
+      "mime": "image/webp",
+      "bytes": 132434,
+      "sha256": "af9f8c9809afebbef2bec4ee9600a08a43a882cb3e6d67a3e483550d0ed0859a"
+    },
+    {
+      "file": "assets/images/campus-events-fr.webp",
+      "mime": "image/webp",
+      "bytes": 153458,
+      "sha256": "436b2598473341519a712e8940f2b77cb53fb2d3bbbd7e51c49bec5154099563"
+    }
+  ],
+  "fonts": [
+    {
+      "file": "assets/fonts/font-c2ea45ea05ff5c7d.woff2",
+      "mime": "font/woff2",
+      "bytes": 147380,
+      "sha256": "c2ea45ea05ff5c7df1936770c104725f2a68f43fd343f35f3da23a30b27de32a"
+    },
+    {
+      "file": "assets/fonts/font-b0ae3e89a7d3ef2b.ttf",
+      "mime": "font/ttf",
+      "bytes": 48280,
+      "sha256": "b0ae3e89a7d3ef2b1838bb4b1ceb0b17cc3435af061eee809d76aa623ff116e9"
+    },
+    {
+      "file": "assets/fonts/font-376427b5322148d8.ttf",
+      "mime": "font/ttf",
+      "bytes": 48308,
+      "sha256": "376427b5322148d8de1e03f263bcca4935a2d60ba71d9f94f4947ab664c711ae"
+    },
+    {
+      "file": "assets/fonts/font-b79a2ea7a38f33fd.ttf",
+      "mime": "font/ttf",
+      "bytes": 48280,
+      "sha256": "b79a2ea7a38f33fd96a282fadb9ce97626bb0724a44d21075859f0e50239993a"
+    },
+    {
+      "file": "assets/fonts/font-2a8e7f713ee79fbc.ttf",
+      "mime": "font/ttf",
+      "bytes": 48200,
+      "sha256": "2a8e7f713ee79fbccdef3cef5c787aff47580299f7da60144961e7db2ec08211"
+    },
+    {
+      "file": "assets/fonts/font-9a9f465776e653cd.ttf",
+      "mime": "font/ttf",
+      "bytes": 47800,
+      "sha256": "9a9f465776e653cd6175661d844555e08684d432518f1d2c621bcb3006598f9c"
+    },
+    {
+      "file": "assets/fonts/font-8900df5726b5a6f2.ttf",
+      "mime": "font/ttf",
+      "bytes": 48456,
+      "sha256": "8900df5726b5a6f23e723594f11d5ea27e695bd85c884f18d88ed080544fe205"
+    },
+    {
+      "file": "assets/fonts/font-49dcdf653a004a25.ttf",
+      "mime": "font/ttf",
+      "bytes": 48340,
+      "sha256": "49dcdf653a004a2575b3de649f5e4c549d774fecddf317812330edd0ad70685a"
+    },
+    {
+      "file": "assets/fonts/font-27147c0353ecafbb.ttf",
+      "mime": "font/ttf",
+      "bytes": 48272,
+      "sha256": "27147c0353ecafbb8e69fe02da56680f7d12bdc2764c8346012ec031374036d6"
+    }
+  ],
+  "licenses": [
+    "dm-sans.txt",
+    "outfit.txt",
+    "phosphor-icons.txt",
+    "react-dom.txt",
+    "react.txt"
+  ],
+  "originalDesignPreserved": false,
+  "deployed": false
+}

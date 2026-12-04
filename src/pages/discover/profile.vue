@@ -4,17 +4,17 @@ import { onHide, onLoad, onShow } from '@dcloudio/uni-app'
 import { use_app_store } from '@/stores/store.js'
 import { use_write_loading } from '@/composables/useWriteLoading.js'
 import { use_account_scope } from '@/composables/useAccountScope.js'
-import { discover_destination, require_discover_destination_ready } from '@/utils/discoverNavigation.js'
+import { discover_destination, profile_greeting_action, require_discover_destination_ready } from '@/utils/discoverNavigation.js'
 import SecondaryPageFrame from '@/components/SecondaryPageFrame.vue'
 import SourceIcon from '@/components/SourceIcon.vue'
 import ProfilePhoto from '@/components/ProfilePhoto.vue'
 import EventConfirmDialog from '@/components/EventConfirmDialog.vue'
 import EventActionLoading from '@/components/EventActionLoading.vue'
 import SafetyActionsMiniSheet from '@/components/SafetyActionsMiniSheet.vue'
+import { show_toast, toast } from '@/utils/toast.js'
 import { voice_feed } from '@/stores/voiceFeed.js'
-import { can_reply, has_listened, listened_seconds, reveal_progress } from '@/utils/voiceListening.js'
+import { profile_reveal_progress, photo_reveal_style } from '@/utils/voiceListening.js'
 import ProfileVoiceIntro from '@/components/ProfileVoiceIntro.vue'
-import { create_profile_photo_carousel } from '@/utils/profilePhotoCarousel.js'
 import { use_entity_skeleton } from '@/composables/useEntitySkeleton.js'
 import { use_discover_guide } from '@/composables/useDiscoverGuide.js'
 import ContentSkeleton from '@/components/ContentSkeleton.vue'
@@ -27,6 +27,7 @@ const origin_conversation_id = ref('')
 const photo_index = ref(0)
 const sheet = ref('')
 const error = ref('')
+let listen_notice_id = null
 const active = ref(true)
 const document_visible = ref(typeof document === 'undefined' || document.visibilityState !== 'hidden')
 const navigating = ref(false)
@@ -44,10 +45,9 @@ const photo = computed(() => photos.value[photo_index.value] || null)
 const is_self = computed(() => user_id.value === store.session.current_user_id)
 const request_context = computed(() => store.introduction_context(user_id.value))
 const voice = computed(() => voice_feed(store.data, store.clock_ms, { mine: is_self.value }).find(row => row.user_id === user_id.value))
-const locked = computed(() => request_context.value.primary?.kind === 'introduction' && (!voice.value || !can_reply(user_id.value, voice.value.question_id, voice.value.audio_id, store)))
 const voice_player = ref(null), played_seconds = ref(0)
-const reveal = computed(() => is_self.value ? 1 : voice.value && has_listened(user_id.value, voice.value.question_id, voice.value.audio_id, store) ? 1 : reveal_progress(Math.max(played_seconds.value, voice.value ? listened_seconds(user_id.value, voice.value.question_id, voice.value.audio_id, store) : 0), voice.value?.duration_ms))
-const photo_reveal = computed(() => ({ filter: `blur(${12 * (1 - reveal.value)}px)`, opacity: 0.55 + 0.45 * reveal.value }))
+const reveal = computed(() => profile_reveal_progress(user_id.value, voice.value, played_seconds.value, store))
+const photo_reveal = computed(() => photo_reveal_style(reveal.value))
 const primary_label = computed(() => is_self.value ? 'This is you' : request_context.value.primary?.label || 'Say hi')
 const access_error = computed(() => store.hydration_status !== 'ready'
   ? 'Your data is unavailable. Please return and retry.'
@@ -82,21 +82,25 @@ onLoad(options => {
   origin_conversation_id.value = String(options?.origin_conversation_id || '')
   was_available.value = !!store.user_by_id(user_id.value)
 })
-const carousel = create_profile_photo_carousel({
-  can_advance: () => active.value && document_visible.value && !skeleton.value && !access_error.value && !sheet.value && !is_loading.value && !navigating.value && photos.value.length > 1,
-  advance: () => { photo_index.value = (photo_index.value + 1) % photos.value.length },
+const leave = () => {
+  active.value = false
+  if (listen_notice_id) toast.dismiss(listen_notice_id)
+  listen_notice_id = null
+  guide_presented.value = false
+  navigating.value = false
+  cancel_loading()
+  sheet.value = ''
+}
+watch(() => photos.value.length, count => {
+  if (photo_index.value >= count) photo_index.value = 0
 })
-const leave = () => { active.value = false; guide_presented.value = false; carousel.stop(); navigating.value = false; cancel_loading(); sheet.value = '' }
-watch(() => photos.value.map(row => row.photo_id || row.media_url).join('|'), () => { photo_index.value = photos.value.length ? photo_index.value % photos.value.length : 0; carousel.restart() })
-watch([active, document_visible, access_error, sheet, is_loading, navigating, skeleton], () => carousel.restart())
 const visibility_changed = () => { document_visible.value = document.visibilityState !== 'hidden' }
-onMounted(() => { if (typeof document !== 'undefined') document.addEventListener('visibilitychange', visibility_changed); carousel.restart() })
+onMounted(() => { if (typeof document !== 'undefined') document.addEventListener('visibilitychange', visibility_changed) })
 onHide(leave)
 onUnmounted(() => { leave(); if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', visibility_changed) })
 onShow(async () => {
   active.value = true
   if (typeof document !== 'undefined') visibility_changed()
-  carousel.restart()
   error.value = ''
   if (account_scope.is_current() && was_available.value && store.hydration_status === 'ready' && !person.value) {
     try { await frame.value.navigate_relaunch('/pages/discover/index') } catch (cause) { error.value = cause.message }
@@ -115,29 +119,29 @@ const back = async () => {
 const change_photo = delta => {
   if (photos.value.length < 2) return
   photo_index.value = (photo_index.value + delta + photos.value.length) % photos.value.length
-  carousel.restart()
   error.value = ''
 }
 const open_gallery = () => { if (!is_self.value && reveal.value < 1) { voice_player.value?.play(); return }; if (photo.value && !is_loading.value) { sheet.value = 'gallery'; error.value = '' } }
 const say_hi = async () => {
   if (skeleton.value || is_loading.value || navigating.value || sheet.value || access_error.value || is_self.value || request_context.value.primary?.disabled) return
-  if (locked.value) {
-    if (voice.value && has_listened(user_id.value, voice.value.question_id, voice.value.audio_id, store)) await frame.value.navigate_forward('/pages/profile/voice-intro')
-    else await voice_player.value?.play()
+  const action = profile_greeting_action(store, request_context.value, voice.value)
+  if (action.notice) {
+    listen_notice_id = show_toast(action.notice)
+    return
+  }
+  if (action.error) {
+    error.value = action.error
     return
   }
   navigating.value = true
   error.value = ''
   try {
-    const primary = request_context.value.primary
-    if (request_context.value.error || primary?.error || !primary?.destination) throw Error(request_context.value.error || primary?.error || 'This profile is unavailable.')
-    if (primary.kind === 'chat') {
-      const route = primary.destination
-      if (conversation.value.conversation_id === origin_conversation_id.value) await frame.value.navigate_back(route)
-      else await frame.value.navigate_forward(route)
-      return
+    const route = require_discover_destination_ready(action.destination)
+    if (action.kind === 'chat' && conversation.value?.conversation_id === origin_conversation_id.value) {
+      await frame.value.navigate_back(route)
+    } else {
+      await frame.value.navigate_forward(route)
     }
-    await frame.value.navigate_forward(require_discover_destination_ready(primary.destination))
   } catch (cause) { error.value = cause.message } finally { navigating.value = false }
 }
 const open_report = async () => {
@@ -235,7 +239,7 @@ const confirm_block = async () => {
   min-width: 0;
   overflow: hidden;
   color: var(--cimoa-text-title);
-  font-size: 43.893rpx;
+  font-size: var(--app-navigation-title-size);
   font-weight: 600;
   letter-spacing: -0.01em;
   text-overflow: ellipsis;
@@ -244,14 +248,22 @@ const confirm_block = async () => {
 .expanded-verified { flex: none; width: 38.168rpx; height: 38.168rpx; }
 .expanded-content { padding: 22.901rpx 38.168rpx 190.84rpx; }
 .expanded-photo-card {
+  --photo-radius: 32rpx;
   position: relative;
   width: 100%;
   aspect-ratio: 3 / 4;
   overflow: hidden;
-  border-radius: 32rpx;
+  border-radius: var(--photo-radius);
   box-shadow: var(--cimoa-shadow-discover-photo);
 }
 .expanded-photo { position: absolute; inset: 0; cursor: pointer; }
+/* 裁切固定在照片外层，内层模糊程度变化时四角仍贴合画框。 */
+.expanded-photo, .expanded-gallery {
+  overflow: hidden;
+  border-radius: var(--photo-radius);
+  -webkit-clip-path: inset(0 round var(--photo-radius));
+  clip-path: inset(0 round var(--photo-radius));
+}
 .expanded-photo-hit {
   position: absolute;
   top: 0;
@@ -359,7 +371,7 @@ const confirm_block = async () => {
   font-size: 30.534rpx;
   line-height: 1.5;
 }
-.expanded-gallery { position: relative; height: 763.359rpx; margin-top: 30.534rpx; overflow: hidden; border-radius: 38.168rpx; }
+.expanded-gallery { --photo-radius: 38.168rpx; position: relative; height: 763.359rpx; margin-top: 30.534rpx; }
 .expanded-gallery-actions { display: flex; gap: 15.267rpx; margin-top: 22.901rpx; }
 .expanded-gallery-actions view {
   flex: 1;

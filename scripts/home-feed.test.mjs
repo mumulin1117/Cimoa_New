@@ -16,9 +16,29 @@ function fixture(scenario = 'default', change = () => {}) {
   return { store, get writes() { return writes }, fail(value) { fail = value }, tick(value) { now = value; store.tick() }, reload() { store.hydration_status = 'idle'; assert.equal(store.hydrate().success,true) } }
 }
 const row = (store,id) => store.home_feed.cards.find(card => card.user_id === id)
+test('今日校园只取最早的可见活动，与参加者语音及活动页筛选无关', () => {
+  const f = fixture('default', data => {
+    data.event_preferences[0].active_tab = 'Joined'
+    for (const event of data.events) {
+      event.starts_at = epoch - 7200000
+      event.ends_at = epoch - 3600000
+    }
+    const run = data.events.find(event => event.event_id === 'event_run')
+    const picnic = data.events.find(event => event.event_id === 'event_picnic')
+    Object.assign(run, { starts_at: epoch, ends_at: epoch + 3600000 })
+    Object.assign(picnic, { starts_at: epoch + 1800000, ends_at: epoch + 5400000 })
+    data.memberships = data.memberships.filter(member => member.event_id !== run.event_id)
+  })
+  assert.equal(f.store.today_campus_event.event_id, 'event_run')
+  f.tick(epoch + 3600000)
+  assert.equal(f.store.today_campus_event.event_id, 'event_picnic')
+  f.tick(epoch + 5400000)
+  assert.equal(f.store.today_campus_event, null)
+  assert.equal(f.writes, 0)
+})
 test('one canonical read projection provides source card order, IDs, goals, statistics and routes without writes', () => {
   const f=fixture(),{store}=f,before=JSON.stringify(store.data),feed=store.home_feed
-  assert.deepEqual(feed.cards.map(x=>[x.user.user_name,x.user.university,x.kind]),[['Chloe Lin','HKUST','connected'],['Liam Park','Stanford','auto_match'],['Grace Miller','HKUST','invite']])
+  assert.deepEqual(feed.cards.map(x=>[x.user.user_name,x.user.university,x.kind]),[['Chloe Lin','HKUST','connected'],['Liam Park','Stanford','auto_match'],['Grace Miller','PolyU','invite']])
   assert.equal(feed.cards[0].connection_id,store.connection_by_user('user_chloe').connection_id)
   assert.equal(feed.cards[0].conversation_id,store.direct_conversation('conversation_chloe').conversation_id)
   assert.deepEqual(feed.cards[2].goals,store.goals_for_user(HOME_REQUEST_USER_ID))

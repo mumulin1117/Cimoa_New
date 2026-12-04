@@ -1,6 +1,6 @@
 .event-body { display: flex; flex-direction: column; flex: 1; min-width: 0; padding: 26.718rpx 30.534rpx 30.534rpx; }
 .event-title {
-  font-size: 43.893rpx;
+  font-size: 39.893rpx;
   font-weight: 600;
   letter-spacing: -0.01em;
   white-space: nowrap;
@@ -8,7 +8,7 @@
   text-overflow: ellipsis;
   cursor: pointer;
 }
-.event-info { display: flex; align-items: center; gap: 17.176rpx; margin-top: 15.267rpx; font-size: 32.443rpx; }
+.event-info { display: flex; align-items: center; gap: 17.176rpx; margin-top: 15.267rpx; font-size: 28.443rpx; }
 .event-info text { min-width: 0; overflow-wrap: anywhere; }
 .event-count {
   min-width: 0;

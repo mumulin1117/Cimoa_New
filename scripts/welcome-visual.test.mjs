@@ -90,7 +90,7 @@ async function freeze_welcome(page) {
       viewport: { width: innerWidth, height: innerHeight },
       root: box('.welcome-page'), photo: box('.welcome-photo-region'), copy: box('.welcome-copy'),
       brand: box('.welcome-brand'), title: box('.welcome-title'), description: box('.welcome-description'),
-      create: box('.welcome-create'), login: box('.welcome-login'), legal: box('.welcome-legal'),
+      create: box('.welcome-create'), login: box('.welcome-login'),
       consent: box('.welcome-consent'), checkbox: box('.welcome-consent-toggle'), consent_copy: box('.welcome-consent-copy'),
       consent_text: document.querySelector('.welcome-consent-copy').textContent,
       consent_font: getComputedStyle(document.querySelector('.welcome-consent-copy')).fontSize,
@@ -100,12 +100,11 @@ async function freeze_welcome(page) {
       image_status_visible: !!document.querySelector('.welcome-photo-status'),
       copy_visibility,
       copy_text: {
-        brand: document.querySelector('.welcome-brand').textContent,
+        brand: document.querySelector('.welcome-brand .brand-logo').getAttribute('aria-label'),
         title: document.querySelector('.welcome-title').textContent,
         description: document.querySelector('.welcome-description').textContent,
         create: document.querySelector('.welcome-create').textContent.trim(),
         login: document.querySelector('.welcome-login').textContent.trim(),
-        legal: document.querySelector('.welcome-legal').textContent.replace(/\s+/g, ' ').trim(),
       },
     }
   })
@@ -160,13 +159,13 @@ try {
   report.geometry = await freeze_welcome(page)
   assert.deepEqual(report.geometry.viewport, { width: 393, height: 852 }); assert.deepEqual(report.geometry.safe, [44, 0])
   assert.ok(close(report.geometry.photo.x, 4)); assert.ok(close(report.geometry.photo.y, 44)); assert.ok(close(report.geometry.photo.width, 385)); assert.ok(close(report.geometry.photo.height, 360))
-  assert.ok(close(report.geometry.copy.y, 448)); assert.ok(close(report.geometry.create.x, 20)); assert.ok(close(report.geometry.create.height, 60)); assert.ok(close(report.geometry.login.height, 56)); assert.ok(close(report.geometry.legal.bottom, 822, 2))
-  assert.ok(close(report.geometry.checkbox.width, 24)); assert.ok(close(report.geometry.checkbox.height, 24)); assert.ok(close(report.geometry.consent.y - report.geometry.login.bottom, 12)); assert.ok(close(report.geometry.consent_copy.x - report.geometry.checkbox.right, 12)); assert.ok(close(parseFloat(report.geometry.consent_font), revision.geometry_css_px.consent_font, .1)); assert.equal(report.geometry.consent_text, revision.copy.consent)
+  assert.ok(close(report.geometry.copy.y, 448)); assert.ok(close(report.geometry.create.x, 20)); assert.ok(close(report.geometry.create.height, 60)); assert.ok(close(report.geometry.login.height, 56)); assert.equal(await page.getByText(/By continuing, you agree/).count(), 0)
+  assert.ok(close(report.geometry.checkbox.width, 24)); assert.ok(close(report.geometry.checkbox.height, 24)); assert.ok(close(report.geometry.consent.y - report.geometry.login.bottom, 42)); assert.ok(close(report.geometry.consent_copy.x - report.geometry.checkbox.right, 12)); assert.ok(close(parseFloat(report.geometry.consent_font), revision.geometry_css_px.consent_font, .1)); assert.equal(report.geometry.consent_text, revision.copy.consent)
   assert.ok(['50% 0%', 'center top'].includes(report.geometry.image_object_position)); assert.equal(report.geometry.image_status_visible, false)
   for (const row of report.geometry.copy_visibility) { assert.deepEqual(row.clips, []); assert.equal(row.above_create && row.inside_viewport && row.hit_visible, true) }
   assert.deepEqual(report.geometry.copy_text, {
     brand: 'Cimoa', title: contract.copy.title.copy, description: contract.copy.description.copy,
-    create: contract.footer.create_account.copy, login: contract.footer.login.copy, legal: contract.footer.legal.copy,
+    create: contract.footer.create_account.copy, login: contract.footer.login.copy,
   })
   await page.screenshot({ path: path.join(output, 'actual-browser.png') }); await visual.close()
   check('393x852 actual restores source geometry, copy, local media, center-top crop and finished cRise frame')
@@ -203,7 +202,7 @@ try {
     await matrix_page.setViewportSize({ width, height }); await matrix_page.goto(`${origin}/?welcomeViewport=${width}-${height}-${top}#/pages/auth/welcome`); await matrix_page.locator('.welcome-photo-status').waitFor({ state: 'detached' }); await set_safe_area(matrix_page, top, bottom)
     const geometry = await freeze_welcome(matrix_page)
     for (const row of geometry.copy_visibility) { assert.deepEqual(row.clips, [], `${width}x${height} ${row.selector}`); assert.equal(row.above_create && row.inside_viewport && row.hit_visible, true) }
-    assert.ok(geometry.photo.height > 0); assert.ok(geometry.legal.bottom <= height - bottom); assert.equal(await matrix_page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
+    assert.ok(geometry.photo.height > 0); assert.ok(geometry.consent.bottom <= height - bottom); assert.equal(await matrix_page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
     report.viewport_matrix.push({ width, height, safe: [top, bottom], photo_height: geometry.photo.height, visibility: geometry.copy_visibility })
     await matrix_page.screenshot({ path: path.join(output, `actual-${width}x${height}-${top}-${bottom}.png`) })
   }
@@ -217,16 +216,16 @@ try {
   for (const id of auth_entries) { const entry = flow_page.locator(`[data-interaction="${id}"]`); assert.equal(await entry.getAttribute('aria-disabled'), 'true'); await entry.evaluate(e => e.click()); await flow_page.getByRole('alert').waitFor(); assert.match(flow_page.url(), /#\/pages\/auth\/welcome$/) }
   assert.equal(await flow_page.evaluate(() => localStorage.getItem('cimoa_app_state_v2')), null)
   check('Unchecked Welcome blocks both auth entries with explicit validation and no business writes')
-  for (const [id, destination] of [['welcome.consent.openTerms.click.1', '.legal-terms-page'], ['welcome.consent.openPrivacy.click.1', '.legal-privacy-page'], ['welcome.openTerms.click.1', '.legal-terms-page'], ['welcome.openPrivacy.click.1', '.legal-privacy-page']]) {
+  for (const [id, destination] of [['welcome.consent.openTerms.click.1', '.legal-terms-page'], ['welcome.consent.openPrivacy.click.1', '.legal-privacy-page']]) {
     await flow_page.locator(`[data-interaction="${id}"]`).click(); await flow_page.locator(destination).waitFor(); await flow_page.getByRole('button', { name: 'Back', exact: true }).click(); await flow_page.locator('.welcome-page').waitFor(); assert.equal(await checkbox.getAttribute('aria-checked'), 'false')
   }
-  check('All four policy links work while unchecked and never infer or toggle consent')
+  check('Both policy links work while unchecked and never infer or toggle consent')
   await checkbox.focus(); await checkbox.press('Space'); assert.equal(await checkbox.getAttribute('aria-checked'), 'true'); assert.equal(await flow_page.getByRole('alert').count(), 0)
   await checkbox.press('Enter'); assert.equal(await checkbox.getAttribute('aria-checked'), 'false'); await checkbox.press('Space')
   check('Space and Enter toggle one shared consent choice immediately and clear validation without Loading')
   const routes = [
     ['welcome.goAge.click.1', '.age-page', true], ['welcome.goLogin.click.1', '.login-page', false],
-    ['welcome.openTerms.click.1', '.legal-terms-page', false], ['welcome.openPrivacy.click.1', '.legal-privacy-page', false],
+    ['welcome.consent.openTerms.click.1', '.legal-terms-page', false], ['welcome.consent.openPrivacy.click.1', '.legal-privacy-page', false],
   ]
   for (const [interaction, destination, double] of routes) {
     const entry = flow_page.locator(`[data-interaction="${interaction}"]`)

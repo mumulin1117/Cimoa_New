@@ -7,8 +7,7 @@ import RequestAudioPlayer from '@/components/RequestAudioPlayer.vue'
 import SecondaryPageFrame from '@/components/SecondaryPageFrame.vue'
 import EventActionLoading from '@/components/EventActionLoading.vue'
 import AutoMatchConfirmDialog from '@/components/AutoMatchConfirmDialog.vue'
-import UserAvatar from '@/components/UserAvatar.vue'
-import ProfilePhoto from '@/components/ProfilePhoto.vue'
+import SourceIcon from '@/components/SourceIcon.vue'
 import AutoMatchGuide from '@/components/AutoMatchGuide.vue'
 import ActionLoading from '@/components/ActionLoading.vue'
 import {use_auto_match_guide} from '@/composables/useAutoMatchGuide.js'
@@ -42,14 +41,41 @@ onReady(()=>{if(!surface.surface_mode.value)land_match_ignition_for_entry(store.
 <Teleport to="#cimoa-auto-match-surface-target" :disabled="!surface.borrowed.value">
 <Teleport to="#cimoa-match-preferences-surface-source" :disabled="!prefs_source.borrowed.value">
 <SecondaryPageFrame ref="frame" class="auto-match-page auto-match-index" :surface-motion="surface.surface_mode.value" :style="surface.style.value" :aria-busy="busy" :inert="surface.busy.value || returning ? '' : undefined" :scroll-locked="!!modal || guide_open" @presented="guide_ready=true">
-<template #header><view data-source-line="1462" class="am-1462-1"><view data-source-line="1463" class="am-1463-2" data-interaction="amEntry.goBack.click.1" @click="action('goBack',$event)" role="button" tabindex="0" :aria-disabled="busy" @keydown.enter="action('goBack',$event)" aria-label="Back"><svg data-source-line="1464" class="am-1464-3" viewBox="0 0 24 24" fill="none" stroke="var(--cimoa-icon-primary)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path data-source-line="1464" d="M15 5l-7 7 7 7"></path></svg></view><view data-source-line="1466" class="am-1466-5"></view><view class="am-history-entry" data-interaction="amEntry.openHistory.click.1" role="button" tabindex="0" :aria-disabled="busy" @click="action('openHistory')" @keydown.enter="action('openHistory')">History</view><view data-source-line="1466" class="am-1466-6">Meet someone new</view></view><FeedbackToast v-if="error" :message="error" @dismiss="error = String()" /></template>
+<template #header>
+  <view data-source-line="1462" class="am-1462-1">
+    <view class="entry-icon-button" data-interaction="amEntry.goBack.click.1" role="button" tabindex="0" aria-label="Back" :aria-disabled="busy"
+      @click="action('goBack')" @keydown.enter.prevent="action('goBack')" @keydown.space.prevent="action('goBack')">
+      <SourceIcon class="entry-icon" name="back" />
+    </view>
+    <view data-source-line="1466" class="am-1466-6" role="heading" aria-level="1">Find your people</view>
+    <view class="entry-icon-button" data-interaction="amEntry.openHistory.click.1" role="button" tabindex="0" aria-label="History" :aria-disabled="busy"
+      @click="action('openHistory')" @keydown.enter.prevent="action('openHistory')" @keydown.space.prevent="action('openHistory')">
+      <SourceIcon class="entry-icon" name="history" />
+    </view>
+  </view>
+  <FeedbackToast v-if="error" :message="error" @dismiss="error = String()" />
+</template>
 <view v-if="guard" class="am-error" role="alert">{{ guard }}<view role="button" tabindex="0" data-interaction="amEntry.returnHome.error.click.1" @click="action('returnHome')" @keydown.enter="action('returnHome')">Return Home</view></view>
-<template v-else><view data-source-line="1468" class="am-1468-7"><view data-source-line="1469" class="am-1469-8">Meet someone new</view><view data-source-line="1470" class="am-1470-9">We'll introduce you to someone from your campus — same classes, same events, same interests. Take your time getting to know them.</view><view data-source-line="1471" class="am-1471-10"><svg data-source-line="1472" class="am-1472-11" viewBox="0 0 24 24" fill="none"><circle data-source-line="1472" cx="12" cy="12" r="11" fill="var(--cimoa-status-verified)"></circle><path data-source-line="1472" d="m7.5 12.4 3 3 6-6.4" stroke="var(--cimoa-surface-card)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg><view data-source-line="1473" class="am-1473-14">Verified students only</view></view><view data-source-line="1475" class="am-1475-15"><view data-source-line="1476" class="am-1476-16"><view data-source-line="1477" class="am-1477-17">1</view><view data-source-line="1478" class="am-1478-18">Introduce yourself</view></view><view data-source-line="1480" class="am-1480-19"><view data-source-line="1481" class="am-1481-20">2</view><view data-source-line="1482" class="am-1482-21">Meet someone new</view></view><view data-source-line="1484" class="am-1484-22"><view data-source-line="1485" class="am-1485-23">3</view><view data-source-line="1486" class="am-1486-24">You both decide</view></view></view><view data-source-line="1489" class="am-1489-25"><view data-source-line="1490" class="am-1490-26"><view data-source-line="1491" class="am-1491-27"><svg data-source-line="1491" class="am-1491-28" viewBox="0 0 24 24" fill="none" stroke="var(--cimoa-text-link)" stroke-width="2" stroke-linecap="round"><circle data-source-line="1491" cx="12" cy="12" r="9"></circle><path data-source-line="1491" d="M12 7.5V12l3 2"></path></svg></view><view data-source-line="1492" class="am-1492-31"><view data-source-line="1492" class="am-1492-32">Estimated wait</view><view data-source-line="1492" class="am-1492-33">{{ c.entry_wait }}</view></view></view><view data-source-line="1494" class="am-1494-34"><view data-source-line="1495" class="am-1495-35"><svg data-source-line="1495" class="am-1495-36" viewBox="0 0 24 24" fill="none" stroke="var(--cimoa-brand-purple)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle data-source-line="1495" cx="9" cy="8" r="3.4"></circle><path data-source-line="1495" d="M3.5 20a5.5 5.5 0 0 1 11 0M16 5.2a3.4 3.4 0 0 1 0 5.6M17.5 20a5.6 5.6 0 0 0-2.2-4.4"></path></svg></view><view data-source-line="1496" class="am-1496-39"><view data-source-line="1496" class="am-1496-40">Available now</view><view data-source-line="1496" class="am-1496-41">{{ c.available_now }}</view></view></view></view><view data-source-line="1499" class="am-1499-42"><view data-source-line="1500" class="am-1500-43">{{ c.am_cost_note }} You can pause or leave at any time. Chat is available when you both accept.</view></view></view></template>
+<template v-else><view data-source-line="1468" class="am-1468-7"><view data-source-line="1470" class="am-1470-9">We'll introduce you to someone from your campus — same classes, same events, same interests. Take your time getting to know them.</view><view data-source-line="1471" class="am-1471-10"><svg data-source-line="1472" class="am-1472-11" viewBox="0 0 24 24" fill="none"><circle data-source-line="1472" cx="12" cy="12" r="11" fill="var(--cimoa-status-verified)"></circle><path data-source-line="1472" d="m7.5 12.4 3 3 6-6.4" stroke="var(--cimoa-surface-card)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg><view data-source-line="1473" class="am-1473-14">Verified students only</view></view><view data-source-line="1475" class="am-1475-15"><view data-source-line="1476" class="am-1476-16"><view data-source-line="1477" class="am-1477-17">1</view><view data-source-line="1478" class="am-1478-18">Introduce yourself</view></view><view data-source-line="1480" class="am-1480-19"><view data-source-line="1481" class="am-1481-20">2</view><view data-source-line="1482" class="am-1482-21">Listen to their introduction</view></view><view data-source-line="1484" class="am-1484-22"><view data-source-line="1485" class="am-1485-23">3</view><view data-source-line="1486" class="am-1486-24">You both decide</view></view></view><view data-source-line="1489" class="am-1489-25"><view data-source-line="1490" class="am-1490-26"><view data-source-line="1491" class="am-1491-27"><svg data-source-line="1491" class="am-1491-28" viewBox="0 0 24 24" fill="none" stroke="var(--cimoa-text-link)" stroke-width="2" stroke-linecap="round"><circle data-source-line="1491" cx="12" cy="12" r="9"></circle><path data-source-line="1491" d="M12 7.5V12l3 2"></path></svg></view><view data-source-line="1492" class="am-1492-31"><view data-source-line="1492" class="am-1492-32">Estimated wait</view><view data-source-line="1492" class="am-1492-33">{{ c.entry_wait }}</view></view></view><view data-source-line="1494" class="am-1494-34"><view data-source-line="1495" class="am-1495-35"><svg data-source-line="1495" class="am-1495-36" viewBox="0 0 24 24" fill="none" stroke="var(--cimoa-brand-purple)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle data-source-line="1495" cx="9" cy="8" r="3.4"></circle><path data-source-line="1495" d="M3.5 20a5.5 5.5 0 0 1 11 0M16 5.2a3.4 3.4 0 0 1 0 5.6M17.5 20a5.6 5.6 0 0 0-2.2-4.4"></path></svg></view><view data-source-line="1496" class="am-1496-39"><view data-source-line="1496" class="am-1496-40">Available now</view><view data-source-line="1496" class="am-1496-41">{{ c.available_now }}</view></view></view></view><view data-source-line="1499" class="am-1499-42"><view data-source-line="1500" class="am-1500-43">{{ c.am_cost_note }} You can pause or leave at any time. Chat is available when you both accept.</view></view></view></template>
 <view v-if="!guard" class="my-voice"><text class="intro-title">Your introduction</text>
   <template v-if="c.my_voice_ready"><text>{{ c.my_voice_question_text }}</text><RequestAudioPlayer feed :src="c.my_voice_audio_url" :duration="c.my_voice.duration_ms" /></template>
   <text v-else>Introduce yourself to meet people on campus</text>
 <view class="intro-edit" role="button" tabindex="0" data-interaction="amEntry.introduction.edit" @click="action('editVoice')" @keydown.enter="action('editVoice')">{{ c.my_voice_ready ? 'Re-record' : 'Record' }}</view></view>
-<template #footer><template v-if="!guard"><view data-source-line="1503" class="am-footer am-1503-44"><view data-source-line="1504" class="am-1504-45" data-interaction="amEntry.joinPool.click.1" @click="action('joinPool',$event)" role="button" tabindex="0" :aria-disabled="busy" :style="{ opacity: c.my_voice_ready ? 1 : 0.55 }" @keydown.enter="action('joinPool',$event)"><view data-source-line="1504" class="am-1504-46"><view data-source-line="1504" class="am-1504-47">{{ c.join_pool_label }}</view><view data-source-line="1504" class="am-1504-48">{{ c.join_pool_tag }}</view></view></view><view data-source-line="1505" class="am-1505-49" data-interaction="amEntry.openPrefs.click.1" @click="action('openPrefs',$event)" role="button" tabindex="0" :aria-disabled="busy" @keydown.enter="action('openPrefs',$event)">Match Preferences</view></view></template></template>
+<template #footer>
+  <view v-if="!guard" class="entry-actions">
+    <view class="entry-join" data-interaction="amEntry.joinPool.click.1" role="button" tabindex="0"
+      :aria-disabled="busy" :class="{ 'entry-join--muted': !c.my_voice_ready }"
+      @click="action('joinPool',$event)" @keydown.enter.prevent="action('joinPool',$event)" @keydown.space.prevent="action('joinPool',$event)">
+      <text class="entry-join-label">{{ c.join_pool_label }}</text>
+      <text class="entry-join-tag">{{ c.join_pool_tag }}</text>
+    </view>
+    <view class="entry-icon-button entry-preferences" data-interaction="amEntry.openPrefs.click.1" role="button" tabindex="0"
+      aria-label="Match Preferences" :aria-disabled="busy"
+      @click="action('openPrefs',$event)" @keydown.enter.prevent="action('openPrefs',$event)" @keydown.space.prevent="action('openPrefs',$event)">
+      <SourceIcon class="entry-icon" name="filter" />
+    </view>
+  </view>
+</template>
 <template #overlays><AutoMatchConfirmDialog :modal="modal" :context="c" :busy="busy" @action="action" /><EventActionLoading :visible="is_loading" :label="loading_label" /><AutoMatchGuide :open="guide_open" :step="guide_step" :busy="guide_busy" :error="guide_error" @next="guide_next" @back="guide_back" @skip="guide_skip" /><ActionLoading :visible="guide_loading" label="Finishing your guide…" scope="auto-match-guide" /></template>
 </SecondaryPageFrame>
 </Teleport>
@@ -75,7 +101,6 @@ onReady(()=>{if(!surface.surface_mode.value)land_match_ignition_for_entry(store.
   font-size: 28rpx;
   font-weight: 600;
 }
-.am-1504-45[aria-disabled="true"] { opacity: .45; }
 .auto-match-page { -webkit-font-smoothing: antialiased; line-height: normal; }
 .am-error {
   display: block;
@@ -85,7 +110,6 @@ onReady(()=>{if(!surface.surface_mode.value)land_match_ignition_for_entry(store.
   color: var(--cimoa-status-danger);
   overflow-wrap: anywhere;
 }
-.am-footer { position: relative; }
 .am-shared { display: flex; flex-wrap: wrap; gap: 19.083rpx; margin-top: 26.717rpx; }
 .am-interest {
   display: flex;
@@ -100,60 +124,39 @@ onReady(()=>{if(!surface.surface_mode.value)land_match_ignition_for_entry(store.
 }
 .am-emoji { font-size: 36.259rpx; line-height: 1; flex: none; }
 .am-1462-1 {
-  height: 91.603rpx;
-  display: flex;
+  min-height: 91.603rpx;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 22.9rpx;
   z-index: 20;
   position: relative;
   margin: 7.633rpx 38.167rpx 22.9rpx;
 }
-.am-1463-2 {
-  width: 87.786rpx;
-  height: 87.786rpx;
-  border-radius: 43.893rpx;
-  background: var(--cimoa-surface-card);
-  box-shadow: var(--cimoa-shadow-header);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
+.entry-icon-button {
+  --entry-icon-button-size: max(88rpx, var(--app-touch-target));
+  width: var(--entry-icon-button-size);
+  height: var(--entry-icon-button-size);
   flex: none;
-}
-.am-1464-3 { width: 41.984rpx; flex: none; height: 41.984rpx; flex: none; }
-.am-history-entry {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 72.519rpx;
-  padding: 0 26.717rpx;
-  border-radius: 36.26rpx;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
   background: var(--cimoa-surface-card);
-  color: var(--cimoa-text-title);
+  color: var(--cimoa-icon-primary);
   box-shadow: var(--cimoa-shadow-header);
-  font-size: 28.625rpx;
-  font-weight: 600;
   cursor: pointer;
 }
-.am-1466-5 { flex: 1; }
+.entry-icon-button .entry-icon { width: 42rpx; height: 42rpx; }
 .am-1466-6 {
-  position: absolute;
-  left: 110.687rpx;
-  right: 110.687rpx;
-  top: 0;
-  bottom: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  min-width: 0;
   text-align: center;
   line-height: 1.15;
   pointer-events: none;
-  font-size: 28rpx;
+  font-size: var(--app-navigation-title-size);
   font-weight: 600;
   letter-spacing: -0.01em;
 }
 .am-1468-7 { padding: 0 38.167rpx 45.801rpx; box-sizing: border-box; }
-.am-1469-8 { font-size: 56rpx; font-weight: 800; letter-spacing: -0.01em; line-height: 1.15; margin-top: 11.45rpx; }
 .am-1470-9 { font-size: 32.442rpx; color: var(--cimoa-text-secondary); margin-top: 19.083rpx; line-height: 1.45; text-wrap: pretty; }
 .am-1471-10 {
   display: flex;
@@ -272,44 +275,43 @@ onReady(()=>{if(!surface.surface_mode.value)land_match_ignition_for_entry(store.
 .am-1496-41 { font-size: 34.351rpx; font-weight: 600; letter-spacing: -0.02em; margin-top: 1.908rpx; }
 .am-1499-42 { margin-top: 34.351rpx; padding: 34.351rpx; border-radius: 41.984rpx; background: var(--cimoa-auto-match-match-note); }
 .am-1500-43 { font-size: 29.58rpx; color: var(--cimoa-text-connection-status); line-height: 1.5; text-wrap: pretty; }
-.am-1503-44 {
-  display: flex;
-  flex-direction: column;
-  gap: 11.45rpx;
-  z-index: 20;
-  padding: 0 38.167rpx 57.251rpx;
+.entry-actions {
+  --entry-action-size: max(100rpx, var(--app-touch-target));
   flex: none;
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 12rpx 32rpx 16rpx;
 }
-.am-1504-45 {
-  height: 100rpx;
-  border-radius: 57.251rpx;
+.entry-join {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--entry-action-size);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+  padding: 8rpx 16rpx;
+  border-radius: 100rpx;
   background: var(--cimoa-gradient-primary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  box-shadow: var(--cimoa-shadow-connection-action);
-}
-.am-1504-46 { display: flex; align-items: center; gap: 15.267rpx; }
-.am-1504-47 { font-size: 34rpx; font-weight: 600; color: var(--cimoa-text-inverse); }
-.am-1504-48 {
-  font-size: 28.625rpx;
-  font-weight: 600;
   color: var(--cimoa-text-inverse);
-  padding: 7.633rpx 19.083rpx;
-  border-radius: 22.9rpx;
-  background: var(--cimoa-auto-match-match-cost-tag);
-}
-.am-1505-49 {
-  height: 87.786rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  font-size: 34rpx;
+  box-shadow: var(--cimoa-shadow-connection-action);
   font-weight: 600;
-  color: var(--cimoa-text-connection-audio);
+  text-align: center;
+  cursor: pointer;
 }
+.entry-join--muted { opacity: .55; }
+.entry-join[aria-disabled="true"] { opacity: .45; }
+.entry-join-label { min-width: 0; font-size: 34rpx; line-height: 1.15; }
+.entry-join-tag {
+  flex: none;
+  padding: 6rpx 14rpx;
+  border-radius: 100rpx;
+  background: var(--cimoa-auto-match-match-cost-tag);
+  font-size: 28rpx;
+  line-height: 1.2;
+}
+.entry-preferences { --entry-icon-button-size: var(--entry-action-size); }
 @keyframes cPulse {
   0%,100% { transform: scale(0.94); opacity: 0.16; }
   50% { transform: scale(1.04); opacity: 0.3; }

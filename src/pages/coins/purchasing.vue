@@ -143,7 +143,7 @@ watch(() => request.value?.status, status => { if (ready && active && status && 
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 56rpx;
+  font-size: var(--app-navigation-title-size);
   font-weight: 800;
   letter-spacing: -0.01em;
   pointer-events: none;

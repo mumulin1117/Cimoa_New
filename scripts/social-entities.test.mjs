@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import crypto from 'node:crypto'
 import { createPinia } from 'pinia'
 import { use_app_store, configure_store_runtime } from '../src/stores/store.js'
-import { create_seed, clone_data, DISCOVER_PROFILE_IDS, HOME_REQUEST_ID, HOME_REQUEST_USER_ID } from '../src/stores/seed.js'
+import { create_seed, clone_data, DISCOVER_PROFILE_IDS, HOME_REQUEST_ID, HOME_REQUEST_USER_ID, HOME_REQUEST_AUDIO } from '../src/stores/seed.js'
 import { AVATAR_PROFILE_IDS } from '../src/stores/peopleCatalog.js'
 import { upgrade_additive_data } from '../src/stores/migration.js'
 import { validate_data } from '../src/stores/selectors.js'
@@ -81,15 +81,40 @@ test('additive upgrade preserves profile edits, all relationships, sessions and 
   assert.equal(next.users.find(row => row.user_id === 'user_noah').bio, 'Edited portrait profile.')
   assert.equal(next.memberships.some(row => row.user_id === 'user_noah'), false)
 })
-test('additive upgrade moves the legacy fixture invitation to Grace without changing its stable route ID', () => {
-  const old = create_seed(epoch), request = old.requests.find(row => row.request_id === HOME_REQUEST_ID)
-  request.sender_id = 'user_lina'
-  const { store, writes } = fixture(old), upgraded = store.data.requests.find(row => row.request_id === HOME_REQUEST_ID)
-  assert.equal(writes(), 0)
-  assert.equal(upgraded.sender_id, HOME_REQUEST_USER_ID)
-  assert.equal(store.home_connections.find(row => row.kind === 'invite').user_id, HOME_REQUEST_USER_ID)
-  assert.equal(store.user_by_id(HOME_REQUEST_USER_ID).avatar_url, '/static/assets/people/avatar-05.jpg')
-  assert.deepEqual(upgrade_additive_data(store.data), clone_data(store.data))
+test('首页新旧测试邀请都有发送者自己的录音，接受后同一录音成为私聊首条消息', () => {
+  for (const sender of [null, 'user_lina', HOME_REQUEST_USER_ID]) {
+    const disk = create_seed(epoch)
+    const request = disk.requests.find(row => row.request_id === HOME_REQUEST_ID)
+    if (sender) {
+      disk.media_files = disk.media_files.filter(row => row.media_id !== request.audio_id)
+      Object.assign(request, { sender_id: sender, audio_id: null, fixture_media_unavailable: true })
+    }
+    const { store, writes } = fixture(disk)
+    const detail = store.request_detail(HOME_REQUEST_ID)
+    assert.equal(writes(), 0)
+    assert.equal(detail.status, 'pending')
+    assert.equal(detail.sender_id, HOME_REQUEST_USER_ID)
+    assert.equal(store.home_connections.find(row => row.kind === 'invite').user_id, HOME_REQUEST_USER_ID)
+    assert.equal(store.user_by_id(HOME_REQUEST_USER_ID).avatar_url, '/static/assets/people/avatar-05.jpg')
+    assert.equal(detail.audio.owner_user_id, detail.sender_id)
+    assert.equal(detail.audio.media_id, HOME_REQUEST_AUDIO.media_id)
+    assert.equal(fs.statSync('.' + detail.audio.media_url).size, detail.audio.byte_size)
+    assert.deepEqual(upgrade_additive_data(store.data), clone_data(store.data))
+    assert.equal(store.accept_request(detail.request_id).success, true)
+    const accepted = store.request_detail(detail.request_id)
+    const messages = store.messages_for_conversation(accepted.conversation_id)
+    assert.equal(messages.length, 1)
+    assert.equal(messages[0].media_id, detail.audio.media_id)
+  }
+})
+test('已拒绝的旧测试邀请保留原状态和聊天历史', () => {
+  const disk = create_seed(epoch)
+  const request = disk.requests.find(row => row.request_id === HOME_REQUEST_ID)
+  disk.media_files = disk.media_files.filter(row => row.media_id !== request.audio_id)
+  Object.assign(request, { status: 'declined', resolved_at: epoch, audio_id: null, fixture_media_unavailable: true })
+  const { store } = fixture(disk)
+  assert.deepEqual(clone_data(store.data.requests), disk.requests)
+  assert.deepEqual(clone_data(store.data.messages), disk.messages)
 })
 test('two real local registrations share requests, friendship, introduction and chat while retaining account isolation across reload', async () => {
   const f = fixture(), { store } = f

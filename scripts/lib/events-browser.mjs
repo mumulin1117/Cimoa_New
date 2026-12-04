@@ -71,7 +71,7 @@ export async function test_events({ page, origin, evidence, check }) {
   assert.equal(await picnic().locator('.event-join').textContent(), 'Joined')
   await shot('my-campus-joined'); check('Joined shows only the account’s joined event and restores the same entity after refresh')
 
-  await entry('events.manageAttendance.click.1').click(); await page.locator('.event-detail-page').waitFor()
+  await picnic().locator('.event-detail-link').click(); await page.locator('.event-detail-page').waitFor()
   await page.locator('[data-interaction="evDetail.manageAttendance.click.1"]:visible').click(); await open_settled(); await shot('cancel-confirm')
   const joined_disk = await storage()
   await page.getByRole('button', { name: 'Keep my spot', exact: true }).click(); await page.locator('.event-dialog:visible').waitFor({ state: 'hidden' }); assert.equal(await storage(), joined_disk)
@@ -85,7 +85,8 @@ export async function test_events({ page, origin, evidence, check }) {
   assert.equal((await data()).memberships.find(m => m.event_id === 'event_picnic' && m.user_id === 'user_cimoa').status, 'left')
   await shot('my-campus-empty')
   await page.getByRole('button', { name: 'Today', exact: true }).click(); await settle(); await picnic().waitFor()
-  assert.equal(await picnic().locator('.event-join').textContent(), 'Join event'); assert.equal(await picnic().locator('.event-manage').count(), 0)
+  assert.equal(await picnic().locator('.event-join').textContent(), 'Join event')
+  assert.equal(await picnic().locator('.event-detail-link').innerText(), 'View Detail ->')
   assert.match(await picnic().locator('.event-count').textContent(), /3 going · 17 spaces/)
   check('keep spot is read-only; cancellation removes Joined card through refresh and restores recommendation capacity/group access state')
 

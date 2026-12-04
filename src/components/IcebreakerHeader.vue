@@ -35,14 +35,14 @@ defineEmits(['back', 'menu'])
   text-align: center;
   line-height: 1.15;
   pointer-events: none;
-  font-size: 56rpx;
+  font-size: var(--app-navigation-title-size);
   font-weight: 800;
   letter-spacing: -0.01em;
 }
 .ice-header--voice { height: 87.786rpx; }
 .ice-header--voice .ice-header-title { font-weight: 800; letter-spacing: -0.01em; line-height: 1.15; }
 .ice-header--text { height: 87.786rpx; margin-bottom: 30.534rpx; }
-.ice-header--text .ice-header-title { font-size: 56rpx; font-weight: 800; line-height: 1.15; letter-spacing: -0.01em; }
+.ice-header--text .ice-header-title { font-weight: 800; line-height: 1.15; letter-spacing: -0.01em; }
 .ice-menu { margin-left: auto; }
 .ice-menu > view { width: 38.168rpx; height: 38.168rpx; }
 </style>

@@ -4,7 +4,8 @@ import { createPinia } from 'pinia'
 import { create_seed } from '../src/stores/seed.js'
 import { use_app_store, configure_store_runtime } from '../src/stores/store.js'
 import { voice_feed } from '../src/stores/voiceFeed.js'
-import { can_reply, listened_seconds, reveal_progress } from '../src/utils/voiceListening.js'
+import { can_reply, has_listened, listened_seconds, profile_reveal_progress, reveal_progress } from '../src/utils/voiceListening.js'
+import { profile_greeting_action } from '../src/utils/discoverNavigation.js'
 
 function fixture(seed = create_seed(), fail = false) {
   const store = use_app_store(createPinia())
@@ -39,4 +40,51 @@ test('九位种子用户的头像与三张相册分离', () => {
     assert.ok(user.avatar_url.endsWith('/avatar.jpg'))
     assert.ok(photos.every(row => row.media_url !== user.avatar_url))
   }
+})
+
+test('互关人物无需录音即可看图和聊天，单向关系不解锁', () => {
+  const { store } = fixture()
+  const id = 'user_chloe'
+  assert.equal(profile_reveal_progress(id, null, 0, store), 1)
+  assert.equal(profile_greeting_action(store, store.introduction_context(id), null).kind, 'chat')
+  store.data.relationships = store.data.relationships.filter(row => row.from_user_id !== id)
+  assert.equal(profile_reveal_progress(id, null, 0, store), 0)
+})
+
+test('曾听过自我介绍的人更换录音、换题或撤下介绍后，照片和打招呼仍然解锁', () => {
+  const { store, disk } = fixture()
+  const id = 'user_zane'
+  const voice = store.discover_voices.find(row => row.user_id === id)
+  const key = JSON.stringify([store.auth_context, id, voice.question_id, voice.audio_id])
+  const duration = voice.duration_ms / 1000
+  assert.ok(store.remember_voice_listen(key, store.auth_context, { seconds: duration * 0.4, duration }).success)
+  assert.equal(profile_reveal_progress(id, voice, 0, store), 0.5)
+  assert.equal(store.profile_is_unlocked(id), false)
+  assert.ok(store.remember_voice_listen(key, store.auth_context, { seconds: duration, duration }).success)
+  const restored = fixture(disk()).store
+  const replacement = { ...voice, question_id: 'new-question', audio_id: 'new-recording' }
+  const context = restored.introduction_context(id)
+  for (const intro of [replacement, null]) {
+    assert.equal(profile_reveal_progress(id, intro, 0, restored), 1)
+    assert.equal(profile_greeting_action(restored, context, intro).destination, context.primary.destination)
+  }
+  assert.equal(has_listened(id, replacement.question_id, replacement.audio_id, restored), false)
+  assert.equal(restored.profile_is_unlocked('user_linden'), false)
+  assert.ok(restored.block_user(id).success)
+  assert.equal(restored.profile_is_unlocked(id), false)
+})
+
+test('别的账号的回执和单条私信语音都不能解锁对方资料', () => {
+  const seed = create_seed()
+  const id = 'user_zane'
+  const voice = seed.users.find(row => row.user_id === id).voice_intro
+  const other_settings = { ...seed.settings[0], owner_user_id: 'user_linden',
+    heard_voices: [JSON.stringify(['older-session', id, voice.question_id, voice.audio_id])] }
+  seed.settings.push(other_settings)
+  const { store } = fixture(seed)
+  const own_question = store.current_user.icebreaker_ids[0]
+  const key = JSON.stringify([store.auth_context, id, own_question, 'private-answer'])
+  assert.ok(store.remember_voice_listen(key, store.auth_context).success)
+  assert.equal(has_listened(id, own_question, 'private-answer', store), true)
+  assert.equal(store.profile_is_unlocked(id), false)
 })

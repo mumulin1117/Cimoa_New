@@ -78,7 +78,7 @@ const {frame,c,error,modal,query,busy,is_loading,loading_label,guard,action,moti
   text-align: center;
   line-height: 1.15;
   pointer-events: none;
-  font-size: 56rpx;
+  font-size: var(--app-navigation-title-size);
   font-weight: 800;
   letter-spacing: -0.01em;
 }

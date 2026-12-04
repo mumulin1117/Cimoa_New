@@ -28,7 +28,7 @@ test('category feedback belongs to the existing business content, never the fixe
   assert.match(page.slice(filter, page.indexOf('/>', filter)), /:visible="is_loading\s*&&\s*(?:!!)?pending_tab"/)
   assert.match(page.slice(filter, page.indexOf('/>', filter)), /:category="pending_tab"/)
   assert.doesNotMatch(page.slice(overlays, page.indexOf('</MainTabFrame>', overlays)), /EventFilterLoading/)
-  assert.match(page, /<EventActionLoading\b[^>]*:visible="is_loading\s*&&\s*!pending_tab"/)
+  assert.match(page.slice(overlays), /<EventActionLoading\b[^>]*:visible="attendance_loading"/)
   // Existing data remains in the ordinary content branches rather than becoming skeletons.
   assert.ok(template.length > 0)
   assert.match(page, /<scroll-view\s+v-else[^>]*class="events-carousel"/)
@@ -37,7 +37,7 @@ test('category feedback belongs to the existing business content, never the fixe
 
 test('category selection keeps the write operation, account guard, busy guard and stale-result generation', () => {
   const page = read('src/pages/events/index.vue')
-  const select = block(page, 'const select_tab =', 'const submit =')
+  const select = block(page, 'const select_tab =', 'const reset_transient =')
   assert.match(page, /pending_tab\s*=\s*ref\(['"]['"]\)/)
   assert.match(page, /filter_generation\s*=\s*0/)
   assert.match(page, /use_write_loading\(\)/)
@@ -104,11 +104,13 @@ test('category loading colors, gradients, shadow and motion have semantic centra
 
 test('join and cancellation retain their existing confirmation and action-loading contract', () => {
   const page = read('src/pages/events/index.vue')
-  assert.match(page, /<EvJoinConfirmDialog\b[^>]*:busy="is_loading"/)
-  assert.match(page, /<EvCancelConfirmDialog\b[^>]*:busy="is_loading"/)
-  const submit = block(page, 'const submit =', 'const reset_transient =')
-  assert.match(submit, /await write\(kind === 'join' \? 'Joining event…' : 'Cancelling attendance…'/)
-  assert.match(submit, /store\.join_event\(id\)\s*:\s*store\.leave_event\(id\)/)
+  assert.match(page, /<EvJoinConfirmDialog\b[^>]*:busy="attendance_loading"[^>]*@confirm="submit"/)
+  const detail = read('src/pages/events/detail.vue')
+  assert.match(detail, /<EvCancelConfirmDialog\b[^>]*:busy="is_loading"[^>]*@confirm="attendance"/)
+  assert.match(page, /attendance: submit, is_loading: attendance_loading.*use_event_page\(frame/)
+  const shared = read('src/composables/useEventPage.js')
+  assert.match(shared, /const write = action => run\(/)
+  assert.match(shared, /await write\(\(\) => kind === 'join' \? store\.join_event\(event_id.value\) : store\.leave_event\(event_id.value\)\)/)
   const loading = read('src/components/EventActionLoading.vue')
   assert.match(loading, /import ActionLoading from/)
   assert.match(loading, /<ActionLoading :visible="visible" :label="label" scope="event"/)

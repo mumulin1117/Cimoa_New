@@ -2,17 +2,6 @@ import { use_app_store } from './store.js'
 import { authenticated, owner_id, visible, privacy_for, joined } from './selectors.js'
 import { event_join_blocker } from './eventSelectors.js'
 
-export const discovery_choices = {
-  campus: ['All', 'My university'],
-  event: ['All', 'Going to the same event'],
-  sort: ['Same campus first', 'Same event first', 'Newest']
-}
-
-export function discovery_filters(data) {
-  const saved = data.settings.find(row => row.owner_user_id === owner_id(data))?.discover_filters
-  return { campus: 'All', event: 'All', sort: 'Same campus first', ...saved }
-}
-
 // 静态录音使用固定发布时间，旧安装升级时沿用同一排序。
 function published_time(data, person) {
   if (person.bio_audio_id) {
@@ -26,7 +15,7 @@ function published_time(data, person) {
   return 0
 }
 
-export function order_discovery(data, rows, filters) {
+export function order_discovery(data, rows) {
   const owner = owner_id(data)
   const me = data.users.find(person => person.user_id === owner)
   const shared_events = new Set(data.memberships.filter(row => row.user_id === owner && row.status === 'joined').map(row => row.event_id))
@@ -36,15 +25,11 @@ export function order_discovery(data, rows, filters) {
     const campus = !!me.university && me.university === person.university
     const event = privacy_for(data, person.user_id).event_visible !== false && data.memberships.some(member =>
       member.user_id === person.user_id && member.status === 'joined' && shared_events.has(member.event_id))
-    if (filters.campus === 'My university' && !campus) continue
-    if (filters.event === 'Going to the same event' && !event) continue
     const date = row.published_at ?? published_time(data, person)
     const interests = person.interest_ids.filter(id => me.interest_ids.includes(id)).length
     ranked.push({ row, campus, event, date, interests })
   }
   ranked.sort((a, b) => {
-    if (filters.sort === 'Newest' && a.date !== b.date) return b.date - a.date
-    if (filters.sort === 'Same event first' && a.event !== b.event) return b.event - a.event
     const group = b.campus - a.campus || b.event - a.event || b.date - a.date
     if (group) return group
     if (Number.isInteger(a.row.discover_order) && Number.isInteger(b.row.discover_order)) return a.row.discover_order - b.row.discover_order
@@ -53,7 +38,7 @@ export function order_discovery(data, rows, filters) {
   return ranked.map(item => item.row)
 }
 
-export function voice_feed(auth, now = Date.now(), { mine = false, discover = false, invitation_id = null } = {}) {
+export function voice_feed(auth, now = Date.now(), { mine = false, invitation_id = null } = {}) {
   if (!authenticated(auth, now)) return []
   const owner = owner_id(auth)
   const me = auth.users.find(person => person.user_id === owner)
@@ -85,7 +70,7 @@ export function voice_feed(auth, now = Date.now(), { mine = false, discover = fa
     rows.push(row)
   }
   if (mine) return rows
-  return order_discovery(auth, rows, discover ? discovery_filters(auth) : { sort: 'Same campus first' })
+  return order_discovery(auth, rows)
 }
 
 export function event_voice_feed(event_id, store = use_app_store()) {

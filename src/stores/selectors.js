@@ -1,6 +1,6 @@
 import { ONBOARDING_FLOW } from '../utils/onboardingFlow.js'
 import { effective_match_status } from './matchState.js'
-import { clone_data, ETHAN_INTRO } from './seed.js'
+import { clone_data, ETHAN_INTRO, HOME_REQUEST_AUDIO } from './seed.js'
 export const owner_id = (data) => data.session.current_user_id
 export const authenticated = (data, now = Date.now()) => data.session.expires_at > now && data.accounts.some((account) => account.account_id === data.session.account_id && account.user_id === owner_id(data) && account.status === 'active')
 export const blocked = (data, user_id, owner = owner_id(data)) => data.blocked_users.some((row) => row.owner_user_id === owner && row.user_id === user_id)
@@ -100,7 +100,12 @@ export function validate_data(data) {
   }
   for (const row of data.icebreakers) ensure(has('users', row.user_id) && typeof row.text === 'string' && row.text.trim(), 'Invalid question.')
   for (const row of data.profile_photos) ensure(has('users', row.user_id) && typeof row.media_url === 'string' && row.media_url && (row.focal_point === undefined || /^\d{1,3}% \d{1,3}%$/.test(row.focal_point)), 'Invalid photo.')
-  for (const row of data.media_files) ensure(has('users', row.owner_user_id) && ['image', 'audio'].includes(row.kind) && (row.media_url === `indexeddb://${row.media_id}` || (row.media_id === ETHAN_INTRO.media_id && row.owner_user_id === ETHAN_INTRO.owner_user_id && row.media_url === ETHAN_INTRO.media_url && row.synthetic === true && row.kind === 'audio')) && row.byte_size > 0 && row.mime.startsWith(`${row.kind}/`), 'Invalid media.')
+  for (const row of data.media_files) {
+    const bundled_audio = row.kind === 'audio' && row.synthetic === true && [ETHAN_INTRO, HOME_REQUEST_AUDIO].some(sample =>
+      row.media_id === sample.media_id && row.owner_user_id === sample.owner_user_id && row.media_url === sample.media_url)
+    const valid_source = row.media_url === `indexeddb://${row.media_id}` || bundled_audio
+    ensure(has('users', row.owner_user_id) && ['image', 'audio'].includes(row.kind) && valid_source && row.byte_size > 0 && row.mime.startsWith(`${row.kind}/`), 'Invalid media.')
+  }
   for (const row of data.relationships) ensure(has('users', row.from_user_id) && has('users', row.to_user_id) && row.from_user_id !== row.to_user_id && Number.isFinite(row.created_at), 'Invalid relationship.')
   ensure(unique(data.relationships, (row) => `${row.from_user_id}:${row.to_user_id}`), 'Duplicate relationship.')
   for (const row of data.relationships) {

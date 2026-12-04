@@ -450,8 +450,8 @@ function safe_geometry(layout, input) {
   } else assert.deepEqual(mask, [{ left: 0, top: 0, width: input.width, height: input.height }])
 }
 
-test('guide target registry follows Home lightning, preferences, real Join control and an unanchored final explanation', () => {
-  assert.deepEqual(AUTO_MATCH_GUIDE_TARGETS, ['.home-match', '.am-1505-49', '.am-1504-45', ''])
+test('guide target registry follows the campus recommendation, preferences, introduction and an unanchored final explanation', () => {
+  assert.deepEqual(AUTO_MATCH_GUIDE_TARGETS, ['.today', '[data-interaction="amEntry.openPrefs.click.1"]', '.my-voice', ''])
   assert.equal(Object.isFrozen(AUTO_MATCH_GUIDE_TARGETS), true)
 })
 

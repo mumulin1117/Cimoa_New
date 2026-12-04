@@ -48,7 +48,7 @@ const edit = () => go('/pages/profile/edit')
   align-items: center;
   justify-content: center;
   gap: 13.359rpx;
-  font-size: 40rpx;
+  font-size: var(--app-navigation-title-size);
   font-weight: 700;
   letter-spacing: -0.01em;
 }

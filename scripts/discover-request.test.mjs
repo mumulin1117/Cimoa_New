@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import { createPinia, setActivePinia } from 'pinia'
 import { use_app_store, configure_store_runtime } from '../src/stores/store.js'
 import { create_seed } from '../src/stores/seed.js'
-import { discover_destination } from '../src/utils/discoverNavigation.js'
+import { discover_destination, profile_greeting_action } from '../src/utils/discoverNavigation.js'
+import { voice_feed } from '../src/stores/voiceFeed.js'
 import { coin_source_route, coin_center_route } from '../src/utils/coinReturnContext.js'
 import { ACTIVE_COIN_PACKAGES } from '../src/stores/coinPackages.js'
 const make = change => {
@@ -15,13 +16,26 @@ const make = change => {
 }
 test('deck/profile next action is one canonical read-only decision for unconnected, pending and connected', async () => {
   const store = make(), original = JSON.stringify(store.data), context = store.introduction_context('user_zane')
-  assert.equal(context.user.user_name, 'Zane'); assert.equal(context.questions.length, 3); assert.equal(context.primary.label, 'Reply with your voice')
+  assert.equal(context.user.user_name, 'Zane'); assert.equal(context.questions.length, 3); assert.equal(context.primary.label, 'Say hi')
   assert.equal(discover_destination(store,'primary','user_zane'), '/pages/discover/icebreaker/select?user_id=user_zane')
   assert.equal(JSON.stringify(store.data),original)
   const sent = await store.send_introduction({ user_id:'user_zane', question_id:context.questions[0].question_id, text:'What is your favourite campus court?', operation_id:'deck-request' })
   assert.ok(sent.success); assert.equal(store.introduction_context('user_zane').primary.label,'Waiting for reply'); assert.equal(store.introduction_context('user_zane').primary.disabled,true)
   assert.equal(discover_destination(store,'primary','user_zane'),`/pages/connections/sent?request_id=${sent.data}`)
   assert.equal(store.introduction_context('user_chloe').primary.label,'Chat'); assert.match(discover_destination(store,'primary','user_chloe'),/conversation_chloe/)
+})
+test('人物卡和他人主页共用实听、本人介绍和已有关系的打招呼规则', async () => {
+  const store = make()
+  const voice = voice_feed(store.data, store.clock_ms).find(row => row.user_id === 'user_zane')
+  const context = store.introduction_context(voice.user_id)
+  assert.equal(profile_greeting_action(store, context, voice).notice, 'Take a moment to listen, then decide.')
+  const receipt = JSON.stringify([store.auth_context, voice.user_id, voice.question_id, voice.audio_id])
+  assert.ok(store.remember_voice_listen(receipt, store.auth_context).success)
+  assert.equal(profile_greeting_action(store, context, voice).destination, context.primary.destination)
+  assert.ok((await store.save_my_voice_intro({ audio_id: null })).success)
+  assert.equal(profile_greeting_action(store, context, voice).destination, '/pages/profile/voice-intro')
+  const contact = store.introduction_context('user_chloe')
+  assert.equal(profile_greeting_action(store, contact, null).destination, contact.primary.destination)
 })
 test('missing chat, account isolation, blocked/expired/error states do not leak a private destination', () => {
   assert.equal(make(d=>{d.conversations=d.conversations.filter(r=>r.conversation_id!=='conversation_chloe');d.messages=d.messages.filter(r=>r.conversation_id!=='conversation_chloe')}).introduction_context('user_chloe').primary.destination,'')

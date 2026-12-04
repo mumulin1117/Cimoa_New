@@ -1,4 +1,4 @@
-import { can_reply } from '../utils/voiceListening.js'
+import { can_reply_to_profile } from '../utils/voiceListening.js'
 import {computed,nextTick,onUnmounted,ref,watch} from 'vue'
 import {onHide,onLoad,onShow,onReady,onUnload} from '@dcloudio/uni-app'
 import {use_app_store,make_operation_id} from '@/stores/store.js'
@@ -17,7 +17,6 @@ export function use_auto_match_page(page) {
   const loading_label=ref('Preparing your match…')
   const action_labels={savePrefs:'Updating matching preferences…',joinPool:'Joining the matching pool…',pauseQueue:'Pausing your search…',resumeQueue:'Resuming your search…',confirmLeave:'Leaving the matching pool…',confirmBoost:'Preparing Priority Match…',findAnother:'Finding another match…',passMatch:'Moving to the next person…',confirmConnect:'Sending your connection request…',confirmCancel:'Cancelling your request…',getCoins:'Preparing coin options…'}
   let visible=true,ready=false,unloaded=false
-  const range_end={age:'min',height:'min'}
   onLoad(o=>{match_id.value=String(o?.match_id||'');options_view.value=o?.view==='options';if(page==='preferences'){draft.value=store.match_preferences?structuredCloneSafe(store.match_preferences):null;prefs_target.enter()}})
   const c=computed(()=>store.match_presentation(match_id.value,draft.value,query.value)),busy=computed(()=>is_loading.value||navigating.value||!!prefs_source?.busy.value||!!prefs_target?.busy.value)
   const guard=computed(()=>c.value.error||(store.session.account_id!==owner?'Your session has ended. Please sign in again.':!['index','preferences','history'].includes(page)&&!c.value.match?'This match session is unavailable.':''))
@@ -40,19 +39,7 @@ export function use_auto_match_page(page) {
   const write=async(action,destination)=>{if(unloaded||!visible||busy.value||guard.value)return;error.value='';const result=await run_with_loading(scope=>action(scope));if(unloaded||!visible||result.reason==='cancelled')return;if(!result.success){error.value=result.message;modal.value='';await follow();return result}modal.value='';if(destination)await go(typeof destination==='function'?destination(result.data):destination,'replace');else if(destination!==false)await follow();return result}
   const change=status=>write(()=>store.transition_match(match_id.value,status),status==='left'?'/pages/home/index':null)
   const pick=row=>{if(busy.value||!draft.value)return;if(row.key==='interest_ids'){const ids=draft.value.interest_ids;if(ids.includes(row.value))draft.value.interest_ids=ids.filter(i=>i!==row.value);else if(ids.length<5)draft.value.interest_ids=[...ids,row.value];else error.value='Choose up to five interests.'}else{draft.value[row.key]=row.value;if(row.key==='university'){query.value='';modal.value=''}}}
-  const track=async(kind,event)=>{
-    if(busy.value||!draft.value)return
-    if(event.type==='keydown'){if(event.key==='Enter'&&kind!=='distance'){range_end[kind]=range_end[kind]==='min'?'max':'min';return}const increment=event.key==='ArrowLeft'?-1:event.key==='ArrowRight'?1:0;if(!increment)return;if(kind==='distance')draft.value.distance_max=Math.max(0,Math.min(100,draft.value.distance_max+increment));else{const upper=range_end[kind]==='max',key=kind+(upper?'_max':'_min'),limit=kind==='age'?[18,35]:[100,250];draft.value[key]=Math.max(upper?draft.value[kind+'_min']:limit[0],Math.min(upper?limit[1]:draft.value[kind+'_max'],draft.value[key]+increment))}return}
-    const target=event.currentTarget,rect=await new Promise(resolve=>{if(target?.getBoundingClientRect)resolve(target.getBoundingClientRect());else uni.createSelectorQuery().select(`[data-range="${kind}"]`).boundingClientRect(resolve).exec()})
-    if(!rect)return
-    const x=event.clientX??event.touches?.[0]?.clientX??event.detail?.x??rect.left,ratio=Math.max(0,Math.min(1,(x-rect.left-uni.upx2px(38.168))/(rect.width-uni.upx2px(76.336))))
-    if(kind==='distance')draft.value.distance_max=Math.round(ratio*100)
-    else{const [min,max]=kind==='age'?[18,35]:[100,250],value=Math.round(min+(max-min)*ratio),low=`${kind}_min`,high=`${kind}_max`;if(Math.abs(value-draft.value[low])<=Math.abs(value-draft.value[high]))draft.value[low]=Math.min(value,draft.value[high]);else draft.value[high]=Math.max(value,draft.value[low])}
-  }
-  const reply_ready = computed(() => {
-    const voice = c.value.voice_entry
-    return !!voice && can_reply(voice.user_id, voice.question_id, voice.audio_id, store)
-  })
+  const reply_ready = computed(() => can_reply_to_profile(c.value.candidate?.user_id, store))
   const action=async(name,event,row)=>{
     if(unloaded||!visible||busy.value)return
     if(action_labels[name])loading_label.value=action_labels[name]
@@ -68,8 +55,17 @@ export function use_auto_match_page(page) {
     if(name==='onUniSearch'){query.value=String(event.detail?.value??'');return}
     if(name==='clearInterests'){if(draft.value)draft.value.interest_ids=[];return}
     if(name==='pick'){pick(row);return}
-    if(name==='onAgeTrack'||name==='onHeightTrack'||name==='onDistanceTrack'){await track(name==='onAgeTrack'?'age':name==='onHeightTrack'?'height':'distance',event);return}
-    if(name==='savePrefs'){if(!draft.value)return;const patch=Object.fromEntries(Object.entries(draft.value).filter(([k])=>k!=='owner_user_id'));const result=await write(()=>store.update_match_preferences(patch));if(result?.success){const returned=await back();if(returned!==false&&!error.value)show_toast(FEEDBACK.preferences_updated,{tone:'success'})}return}
+    if (name === 'savePrefs') {
+      if (!draft.value) return
+      const {university, major, height_min, height_max, interest_ids, mbti, religion, drinking} = draft.value
+      const patch = {university, major, height_min, height_max, interest_ids, mbti, religion, drinking}
+      const result = await write(() => store.update_match_preferences(patch))
+      if (result?.success) {
+        const returned = await back()
+        if (returned !== false && !error.value) show_toast(FEEDBACK.preferences_updated, {tone: 'success'})
+      }
+      return
+    }
     if(name==='joinPool'){
       if (!c.value.my_voice_ready) return go('/pages/profile/voice-intro')
       if(c.value.active){await go(store.matching_context(c.value.active.match_id).route,'replace');return}

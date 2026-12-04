@@ -62,10 +62,10 @@ async function freeze_splash(page) {
       const rect = document.querySelector(selector).getBoundingClientRect()
       return { x: rect.x, y: rect.y, width: rect.width, height: rect.height, center_x: rect.x + rect.width / 2, center_y: rect.y + rect.height / 2 }
     }
-    const root = box('.splash-page'), content = box('.splash-content'), brand = box('.brand--splash'), arc = box('.brand-arc'), track = box('.splash-track')
+    const root = box('.splash-page'), content = box('.splash-content'), brand = box('.brand--splash'), logo = box('.brand-logo'), track = box('.splash-track')
     const fillStyle = getComputedStyle(document.querySelector('.splash-progress'))
     const safe = [...document.querySelectorAll('.splash-page > .safe-area')].map(element => element.getBoundingClientRect().height)
-    return { viewport: { width: innerWidth, height: innerHeight }, root, content, brand, arc, track,
+    return { viewport: { width: innerWidth, height: innerHeight }, root, content, brand, logo, track,
       fill_css: { width: Number.parseFloat(fillStyle.width), height: Number.parseFloat(fillStyle.height), border_radius: Number.parseFloat(fillStyle.borderRadius) }, safe,
       role: document.querySelector('.splash-page').getAttribute('role'), interaction: document.querySelector('.splash-page').dataset.interaction,
       content_padding: getComputedStyle(document.querySelector('.splash-content')).padding }
@@ -130,7 +130,7 @@ try {
   assert.equal(report.geometry.interaction, 'splash.goWelcome.click.1')
   assert.equal(report.geometry.content_padding, '0px')
   assert.ok(close(report.geometry.root.width, 393) && close(report.geometry.root.height, 852))
-  assert.ok(close(report.geometry.arc.width, 81) && close(report.geometry.arc.height, 22.8))
+  assert.ok(close(report.geometry.logo.width, 81) && close(report.geometry.logo.height, 81))
   assert.ok(close(report.geometry.track.width, 150) && close(report.geometry.track.height, 4))
   assert.ok(close(report.geometry.fill_css.width, 64) && close(report.geometry.fill_css.height, 4) && close(report.geometry.fill_css.border_radius, 2))
   await visual_page.screenshot({ path: path.join(output, 'actual-browser.png') })

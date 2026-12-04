@@ -12,7 +12,13 @@ import { create_write_operation } from '../src/utils/writeOperation.js'
 const epoch = Date.UTC(2026, 10, 3, 4)
 const receipt_for = (data, owner = TEST_USER_ID) => data.settings.find(row => row.owner_user_id === owner)?.discover_guide
 const succeed = result => assert.equal(result.success, true, result.message)
-function fixture(saved = create_seed(epoch), time = epoch) {
+function listened_seed() {
+  const data = create_seed(epoch)
+  const intro = data.users.find(row => row.user_id === 'user_zane').voice_intro
+  data.settings[0].heard_voices = [JSON.stringify(['prior-session', 'user_zane', intro.question_id, intro.audio_id])]
+  return data
+}
+function fixture(saved = listened_seed(), time = epoch) {
   const store = use_app_store(createPinia())
   let disk = clone_data(saved), now = time, writes = 0, fail_write = false
   configure_store_runtime(store, {
@@ -27,14 +33,15 @@ function fixture(saved = create_seed(epoch), time = epoch) {
     services: {},
   })
   const hydration = store.hydrate()
+  store.requested_voice = 'user_zane'
   return { store, hydration, saved: () => clone_data(disk), writes: () => writes, fail_write: value => { fail_write = value }, advance: ms => { now += ms; store.tick() } }
 }
 function begin(store) {
-  const context = store.auth_context, target_user_id = store.discover_people[store.discover_card_index]?.user_id
+  const context = store.auth_context, target_user_id = store.current_discover_voice?.user_id || ''
   succeed(store.begin_discover_guide(target_user_id, context))
   return { context, target_user_id }
 }
-const reach_end = (store, context) => { for (const step of [1, 2, 3, 4, 5, 6]) succeed(store.move_discover_guide(step, context)) }
+const reach_end = (store, context) => { for (let step = 1; step <= store.discover_guide_last_step; step++) succeed(store.move_discover_guide(step, context)) }
 function without_guide_metadata(value) {
   const data = clone_data(value)
   delete data.revision; delete data.updated_at
@@ -71,7 +78,7 @@ test('all seven steps are adjacent transient presentation state without requests
 
 test('the guide respects a retained current card rather than rotating to its own preferred person', () => {
   const f = fixture()
-  assert.equal(f.store.remember_discover_card('user_anna'), true)
+  f.store.requested_voice = 'user_anna'
   const cursor = clone_data(f.store.discover_cursor)
   assert.equal(f.store.discover_guide.target_user_id, 'user_anna')
   assert.equal(f.store.begin_discover_guide('user_zane', f.store.auth_context).success, false)
@@ -131,27 +138,42 @@ test('a completed local registration can guide without inventing student verific
 test('an unavailable current card is never replaced just to force an introduction tutorial', () => {
   for (const kind of ['incoming', 'outgoing', 'connected', 'no_questions', 'not_qualified']) {
     const data = create_seed(epoch), owner = TEST_USER_ID, target = 'user_zane'
-    if (['incoming', 'outgoing'].includes(kind)) data.requests.push({ ...clone_data(data.requests[0]), request_id: `guide_${kind}`, sender_id: kind === 'incoming' ? target : owner, recipient_id: kind === 'incoming' ? owner : target, question_id: data.users.find(row => row.user_id === (kind === 'incoming' ? owner : target)).icebreaker_ids[0], status: 'pending' })
+    if (['incoming', 'outgoing'].includes(kind)) data.requests.push({ ...clone_data(data.requests[0]), kind: 'text', text: 'Coffee after class?', audio_id: null, request_id: `guide_${kind}`, sender_id: kind === 'incoming' ? target : owner, recipient_id: kind === 'incoming' ? owner : target, question_id: data.users.find(row => row.user_id === (kind === 'incoming' ? owner : target)).icebreaker_ids[0], status: 'pending' })
     if (kind === 'connected') connect_users(data, target, epoch)
     if (kind === 'no_questions') data.users.find(row => row.user_id === target).icebreaker_ids = []
     if (kind === 'not_qualified') data.users.find(row => row.user_id === target).verification_status = 'pending'
     const f = fixture(data)
     succeed(f.hydration)
     const before = clone_data(f.store.data)
-    assert.equal(f.store.discover_people[f.store.discover_card_index].user_id, target)
+    const visible = f.store.current_discover_voice.user_id
+    assert.equal(f.store.discover_guide.target_user_id, visible)
     assert.equal(f.store.discover_guide.eligible, true, kind)
-    assert.equal(f.store.discover_guide.target_available, false, kind)
-    assert.equal(f.store.begin_discover_guide(target, f.store.auth_context).success, false, kind)
-    assert.equal(f.store.begin_discover_guide('user_linden', f.store.auth_context).success, false, kind)
+    succeed(f.store.begin_discover_guide(visible, f.store.auth_context))
+    assert.equal(f.store.discover_guide_last_step, 2, kind)
+    assert.equal(f.store.begin_discover_guide('someone-else', f.store.auth_context).success, false, kind)
     assert.equal(f.store.discover_cursor, null)
     assert.deepEqual(f.store.data, before)
     assert.equal(f.writes(), 0)
   }
 })
 
+test('删除自己的介绍会退出选题教学，仍能完成本次浏览引导', async () => {
+  const f = fixture()
+  const { context, target_user_id } = begin(f.store)
+  for (const step of [1, 2, 3]) succeed(f.store.move_discover_guide(step, context))
+  succeed(await f.store.save_my_voice_intro({ audio_id: null }))
+  assert.equal(f.store.discover_guide.started, false)
+  assert.equal(f.store.discover_guide_last_step, 2)
+  assert.equal(f.store.discover_guide_greeting.destination, '/pages/profile/voice-intro')
+  assert.equal(receipt_for(f.saved()), undefined)
+  succeed(f.store.begin_discover_guide(target_user_id, context))
+  reach_end(f.store, context)
+  succeed(f.store.finish_discover_guide('completed', context))
+})
+
 test('a fixed target cannot be swapped once the presentation session starts', () => {
   const f = fixture(), { context, target_user_id } = begin(f.store)
-  assert.equal(f.store.remember_discover_card('user_linden'), true)
+  f.store.requested_voice = 'user_linden'
   const session = clone_data(f.store.discover_guide_session)
   assert.equal(f.store.begin_discover_guide('user_linden', context).success, false)
   assert.deepEqual(f.store.discover_guide_session, session)
@@ -287,7 +309,7 @@ test('real request submission ends teaching without marking completion or alteri
   assert.equal(f.store.coin_balance, balance - 10)
   assert.equal(f.store.discover_guide_session, null)
   assert.equal(f.store.discover_guide.started, false)
-  assert.equal(f.store.discover_guide.target_available, false)
+  assert.equal(f.store.discover_guide_last_step, 2)
   assert.equal(f.store.finish_discover_guide('completed', context).success, false)
   assert.equal(receipt_for(f.store.data), undefined)
   assert.deepEqual(f.store.data, sent)
@@ -302,7 +324,7 @@ for (const kind of ['connection', 'incoming', 'block', 'reverse_block', 'privacy
     const writes = f.writes()
     succeed(transact(f.store, null, (data, now) => {
       if (kind === 'connection') connect_users(data, target_user_id, now)
-      if (kind === 'incoming') data.requests.push({ ...clone_data(data.requests[0]), request_id: 'guide_incoming_real', sender_id: target_user_id, recipient_id: TEST_USER_ID, question_id: data.users.find(row => row.user_id === TEST_USER_ID).icebreaker_ids[0], status: 'pending' })
+      if (kind === 'incoming') data.requests.push({ ...clone_data(data.requests[0]), kind: 'text', text: 'Coffee after class?', audio_id: null, request_id: 'guide_incoming_real', sender_id: target_user_id, recipient_id: TEST_USER_ID, question_id: data.users.find(row => row.user_id === TEST_USER_ID).icebreaker_ids[0], status: 'pending' })
       if (kind === 'block' || kind === 'reverse_block') data.blocked_users.push({ block_id: `guide_${kind}`, owner_user_id: kind === 'block' ? TEST_USER_ID : target_user_id, user_id: kind === 'block' ? target_user_id : TEST_USER_ID, created_at: now })
       if (kind === 'privacy') { ensure_account_defaults(data, target_user_id); data.settings.find(row => row.owner_user_id === target_user_id).privacy.discover_visible = false }
       if (kind === 'no_questions') data.users.find(row => row.user_id === target_user_id).icebreaker_ids = []

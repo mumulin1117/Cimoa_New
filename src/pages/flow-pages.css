@@ -5,7 +5,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 40.076rpx;
+  font-size: var(--app-navigation-title-size);
   font-weight: 800;
   text-align: center;
   pointer-events: none;

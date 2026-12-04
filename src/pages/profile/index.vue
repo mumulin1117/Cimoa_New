@@ -38,7 +38,7 @@ onHide(() => { navigation_error.value = '' })
 </script>
 
 <template>
-  <SecondaryPageFrame ref="frame">
+  <SecondaryPageFrame ref="frame" scroll-owns-bottom-safe-area>
     <template #header>
       <view class="profile-header">
         <view class="profile-toolbar">
@@ -54,10 +54,7 @@ onHide(() => { navigation_error.value = '' })
       <view v-else-if="store.hydration_status === 'error'" class="profile-state" role="alert"><text>Your profile couldn’t be loaded.</text><text>{{ store.hydration_error }}</text><view class="profile-retry" role="button" tabindex="0" data-interaction="profile.retry.click.1" @click="store.hydrate()" @keydown.enter="store.hydrate()" @keydown.space.prevent="store.hydrate()">Retry</view></view>
       <view v-else-if="access_error" class="profile-state" role="alert"><text>{{ access_error }}</text></view>
       <template v-else>
-        <view class="profile-reminders">
-          <view v-if="!intro" class="profile-reminder" role="button" tabindex="0" data-interaction="profile.introduction.reminder" @click="edit_voice" @keydown.enter="edit_voice">Record your intro to say hi to people →</view>
-          <view v-if="store.current_photos.length < 3" class="profile-reminder" role="button" tabindex="0" data-interaction="profile.album.reminder" @click="navigate('edit')" @keydown.enter="navigate('edit')">Add photos from your campus life →</view>
-        </view>
+        <view v-if="!intro" class="profile-reminder" role="button" tabindex="0" data-interaction="profile.introduction.reminder" @click="edit_voice" @keydown.enter="edit_voice">Record your intro to say hi to people →</view>
         <view class="profile-intro">
           <view class="profile-avatar"><ProfilePhoto :src="user.avatar_url" :name="user.user_name" portrait retry-interaction="profile.retryPhoto.click.1" /></view>
           <view class="profile-name-row"><text class="profile-name">{{ user.user_name }}{{ user.age ? `, ${user.age}` : '' }}</text><view v-if="user.verified" class="profile-verified" role="img" aria-label="Verified student"><SourceIcon name="verified" :stroke-width="2.6" /></view></view>
@@ -76,17 +73,15 @@ onHide(() => { navigation_error.value = '' })
         <view class="profile-card profile-link" role="button" tabindex="0" :aria-disabled="navigating" data-interaction="profile.openProfilePreview.click.1" :data-target="target('preview')" @click="navigate('preview')" @keydown.enter="navigate('preview')" @keydown.space.prevent="navigate('preview')"><view class="profile-preview-icon"><view><SourceIcon name="person" :stroke-width="1.9" /></view></view><text class="profile-preview-label">Preview my profile</text><view class="profile-chevron"><SourceIcon name="chevron" /></view></view>
       </template>
     </view>
-    <template #footer><view class="profile-bottom-space" aria-hidden="true" /></template>
   </SecondaryPageFrame>
 </template>
 
 <style scoped>
-.profile-reminders { display: flex; flex-wrap: wrap; gap: 16rpx; margin-bottom: 24rpx; }
 .profile-reminder {
   display: flex;
   align-items: center;
-  flex: 1 1 280rpx;
   min-height: 112rpx;
+  margin-bottom: 24rpx;
   padding: 16rpx 24rpx;
   border-radius: 28rpx;
   background: var(--cimoa-surface-tinted);
@@ -127,7 +122,7 @@ onHide(() => { navigation_error.value = '' })
   align-items: center;
   justify-content: center;
   text-align: center;
-  font-size: 56rpx;
+  font-size: var(--app-navigation-title-size);
   font-weight: 800;
   letter-spacing: -0.01em;
   line-height: 1.15;
@@ -141,7 +136,7 @@ onHide(() => { navigation_error.value = '' })
   color: var(--cimoa-status-danger);
   overflow-wrap: anywhere;
 }
-.profile-content { padding: 0 38.168rpx 76.336rpx; }
+.profile-content { padding: 0 38.168rpx 32rpx; }
 .profile-intro { display: flex; flex-direction: column; align-items: center; gap: 19.084rpx; }
 .profile-avatar {
   position: relative;
@@ -275,7 +270,6 @@ onHide(() => { navigation_error.value = '' })
 }
 .profile-preview-icon > view { width: 36.26rpx; height: 36.26rpx; }
 .profile-preview-label { flex: 1; min-width: 0; font-size: 34rpx; font-weight: 600; overflow-wrap: anywhere; }
-.profile-bottom-space { flex: none; height: 76.336rpx; }
 .profile-state {
   display: flex;
   flex-direction: column;

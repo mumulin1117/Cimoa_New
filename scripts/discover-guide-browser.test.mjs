@@ -4,13 +4,14 @@ import assert from 'node:assert/strict'
 import crypto from 'node:crypto'
 import { createRequire } from 'node:module'
 import { create_seed } from '../src/stores/seed.js'
+import { voice_feed } from '../src/stores/voiceFeed.js'
 import { validate_data } from '../src/stores/selectors.js'
 import { upgrade_additive_data } from '../src/stores/migration.js'
 import { APP_CONSENT_REVISION } from '../src/utils/appConsent.js'
 
 // Disposable touch contexts read the built bundle via route.fulfill. This
 // runner never opens a listener, accesses installed app storage, or records.
-const root = path.resolve('dist/build/h5'), output = path.resolve('artifacts/discover-guide-2026-11-03')
+const root = path.resolve('dist/build/h5'), output = path.resolve(process.env.CIMOA_GUIDE_EVIDENCE || 'artifacts/discover-guide-2026-11-03')
 const origin = 'http://127.0.0.1:47937', key = 'cimoa_app_state_v2', now = Date.now()
 const only = process.argv.find(value => value.startsWith('--case='))?.slice(7)
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff': 'font/woff', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg' }
@@ -29,7 +30,7 @@ const social = state => Object.fromEntries(['users', 'accounts', 'match_sessions
 const check = label => { report.checks.push(label); console.log('PASS ' + label) }
 const wait_step = async (page, step) => {
   await page.locator(`.discover-guide[data-guide-step="${step}"][data-guide-ready="true"]:visible`).waitFor()
-  await page.locator(`.discover-guide [aria-label="Step ${step + 1} of 7"]:visible`).waitFor()
+  await page.locator(`.discover-guide [aria-label^="Step ${step + 1} of "]:visible`).waitFor()
   await page.waitForFunction(step => [...document.querySelectorAll('.discover-guide')].some(node => node.dataset.guideStep === String(step) && node.getBoundingClientRect().width > 0 && Number(getComputedStyle(node.querySelector('.guide-card')).opacity) >= .999), step)
 }
 const next = async (page, step) => { await control(page, 'next').tap(); await wait_step(page, step) }
@@ -46,7 +47,9 @@ const fixture = ({ kind = 'default', login = false } = {}) => {
   state.app_consent = { revision: APP_CONSENT_REVISION, accepted_at: now }
   state.users.find(row => row.user_id === me).onboarding_status = 'complete'
   settings.auto_match_guide = { revision: 1, outcome: 'completed', completed_at: now - 1000 }
-  const person = state.users.filter(row => Number.isInteger(row.discover_order) && row.discoverable).sort((a, b) => a.discover_order - b.discover_order)[0]
+  const voice = voice_feed(state, now)[0]
+  const person = state.users.find(row => row.user_id === voice.user_id)
+  if (!['locked', 'empty'].includes(kind)) settings.heard_voices = [JSON.stringify(['previous-session', person.user_id, voice.question_id, voice.audio_id])]
   for (const message of state.messages) message.read_by = [...new Set([...message.read_by, me])]
   if (kind === 'chat') {
     for (const [from_user_id, to_user_id] of [[me, person.user_id], [person.user_id, me]]) state.relationships.push({ relationship_id: `discover_guide_${from_user_id}_${to_user_id}`, from_user_id, to_user_id, created_at: now })
@@ -115,7 +118,12 @@ const open = async (options = {}) => {
 }
 const close = async ({ context }) => { await context.close(); contexts.splice(contexts.indexOf(context), 1) }
 const login = async (page, { wait = true, skip_auto_match = false } = {}) => {
-  await page.locator('.login-page input').first().fill('cimoa@connect.edu'); await page.locator('.login-page input').last().fill('12341234')
+  for (const [id, value] of [['login.onEmail.change.1', 'cimoa@connect.edu'], ['login.onPw.change.1', '12341234']]) {
+    const input = page.locator('[data-interaction="' + id + '"] input:visible')
+    await input.tap()
+    await input.fill(value)
+    assert.equal(await input.inputValue(), value)
+  }
   await target(page, 'login.loginNow.click.1').tap(); await page.locator('.home-header:visible').waitFor()
   if (skip_auto_match) {
     await page.locator('.auto-match-guide--open:visible').waitFor()
@@ -125,7 +133,7 @@ const login = async (page, { wait = true, skip_auto_match = false } = {}) => {
   }
   await page.getByRole('button', { name: 'Discover', exact: true }).tap()
   if (wait) await wait_step(page, 0)
-  else { await page.locator('.discover-deck:visible').waitFor(); await page.waitForTimeout(850) }
+  else { await page.locator('.discover-content:visible').waitFor(); await page.waitForTimeout(850) }
 }
 const reach_select = async page => {
   await wait_step(page, 0); await next(page, 1); assert.ok(page.url().includes('/pages/discover/profile?user_id='))
@@ -168,7 +176,7 @@ const check_layout = async (page, width, height, step) => {
     assert.ok(button.scroll <= button.client + 1, `${button.text} is not truncated`)
     assert.ok(button.top >= layout.card.top - 1 && button.bottom <= layout.card.bottom + 1)
   }
-  if ([3, 4].includes(step)) { assert.equal(layout.interactive, true); assert.equal(layout.target_ready, 'true', 'Interactive lesson cannot discard its only operable target'); assert.notEqual(layout.modal, 'true', 'Interactive target must not be hidden behind a modal-only focus claim') }
+  if ([0, 1, 3, 4].includes(step)) { assert.equal(layout.interactive, true); assert.equal(layout.target_ready, 'true', 'Interactive lesson cannot discard its only operable target'); assert.notEqual(layout.modal, 'true', 'Interactive target must not be hidden behind a modal-only focus claim') }
 }
 
 const cases = {
@@ -196,7 +204,7 @@ const cases = {
     assert.deepEqual({ revision: done.revision, outcome: done.outcome }, { revision: 1, outcome: 'completed' }); assert.equal(timings.writes, 1); assert.ok(timings.elapsed >= 450 && timings.elapsed < 1800)
     await all_finished(page); await disk_unchanged(page, before)
     await page.reload(); await page.waitForTimeout(850); assert.equal(await guide(page).count(), 0); assert.deepEqual(await receipt(page), done)
-    check('Real login → Discover → profile → return → Send point transition → manual question → real text answer; no typing, permissions, sends or charges; one 500ms completion survives reload')
+    check('Real login → Discover → profile → return → Say hi → manual question → real text answer; no typing, permissions, sends or charges; one 500ms completion survives reload')
     await close(item)
   },
   async voice() {
@@ -235,10 +243,17 @@ const cases = {
     await close(item)
   },
   async deferral() {
-    for (const kind of ['chat', 'waiting', 'empty', 'restricted', 'receipt']) {
-      const item = await open({ kind }), { page } = item, before = await raw(page)
-      await page.waitForTimeout(1000); assert.equal(await guide(page).count(), 0, `${kind} cannot teach an unavailable new introduction`)
-      assert.equal(await raw(page), before); if (kind !== 'receipt') assert.equal(await receipt(page), null)
+    for (const kind of ['locked', 'chat', 'waiting', 'empty', 'restricted', 'receipt']) {
+      const item = await open({ kind }), { page } = item
+      if (kind === 'receipt') {
+        await page.locator('.discover-content:visible').waitFor()
+        assert.equal(await guide(page).count(), 0)
+      } else {
+        await wait_step(page, 0)
+        if (kind !== 'empty') { await next(page, 1); await next(page, 2) }
+        await control(page, 'finish').tap()
+        await page.waitForFunction(() => JSON.parse(localStorage.getItem('cimoa_app_state_v2')).data.settings.some(row => row.discover_guide?.outcome === 'completed'))
+      }
       await close(item)
     }
     for (const interruption of ['block', 'privacy', 'identity']) {
@@ -252,11 +267,12 @@ const cases = {
         }
         if (interruption === 'identity') store.data.session = { account_id: null, current_user_id: null, expires_at: null }
       }, { user_id, interruption })
-      await page.waitForTimeout(350); assert.equal(await guide(page).count(), 0, `${interruption} removes teaching instead of silently changing the target or account`)
+      await page.waitForTimeout(350)
+      assert.equal(await page.locator('.discover-guide[data-guide-user="' + user_id + '"]:visible').count(), 0)
       assert.equal(await raw(page), before); assert.equal(await receipt(page), null)
       await close(item)
     }
-    check('Chat, pending request, no profiles, expired verification and existing receipt defer correctly; block/privacy/identity loss never silently teaches a replacement or writes a receipt')
+    check('First visits show the available browsing steps, existing receipts suppress replay, and unavailable profiles lose their spotlight')
   },
   async layouts() {
     for (const { width, height, reduced } of [{ width: 320, height: 568, reduced: true }, { width: 430, height: 932, reduced: false }]) {

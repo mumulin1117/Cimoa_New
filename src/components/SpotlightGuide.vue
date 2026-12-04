@@ -43,7 +43,10 @@ const scrim_viewbox = computed(() => geometry.value ? `0 0 ${geometry.value.view
 const visible_control = (node, include_disabled = false) => (include_disabled || node.getAttribute('aria-disabled') !== 'true') && !node.closest?.('[inert]') && node.isConnected && node.getBoundingClientRect().height > 0
 const controls = (include_disabled = false) => {
   const card_controls = Array.from(native_node()?.querySelectorAll?.('[role="button"][tabindex="0"]') || [])
-  const target_controls = can_interact_target.value ? Array.from(target_node()?.querySelectorAll?.('[role="button"][tabindex="0"]') || []) : []
+  const target = can_interact_target.value ? target_node() : null
+  const selector = '[role="button"][tabindex="0"]'
+  const target_controls = Array.from(target?.querySelectorAll?.(selector) || [])
+  if (target?.matches?.(selector)) target_controls.unshift(target)
   return [...target_controls, ...card_controls].filter(node => visible_control(node, include_disabled))
 }
 const focus_primary = (include_disabled = false) => {
@@ -108,14 +111,17 @@ const measure = async token => {
   query.select('.guide-card').boundingClientRect()
   query.select('.guide-body').boundingClientRect()
   query.select('.guide-copy').boundingClientRect()
+  query.select('.guide-card-footer').boundingClientRect()
   query.select('.guide-safe-top').boundingClientRect()
   query.select('.guide-safe-bottom').boundingClientRect()
   query.exec(result => {
     if (disposed || token !== generation || !props.open) return
-    const [card, body, copy, safe_top, safe_bottom] = result || []
-    if (!card || !body || !copy) return
+    const [card, body, copy, footer, safe_top, safe_bottom] = result || []
+    if (!card || !body || !copy || !footer) return
     const info = uni.getWindowInfo(), width = info.windowWidth, height = info.windowHeight
-    const chrome_height = Math.max(0, card.height - body.height)
+    // 用实际页头、页脚与内边距计算固定高度，避免继承上一教学步骤的卡片高度。
+    const style = window.getComputedStyle(native_node())
+    const chrome_height = body.top - card.top + footer.height + parseFloat(style.paddingBottom) + parseFloat(style.borderBottomWidth)
     natural_body_height.value = copy.height
     geometry.value = auto_match_guide_layout({ width, height, safe_top: safe_top?.height || 0, safe_bottom: safe_bottom?.height || 0, anchor: measure_target(), card_height: chrome_height + copy.height, chrome_height, interactive_target: props.interactiveTarget })
     layout_ready.value = true
@@ -142,7 +148,12 @@ const begin = () => {
   if (!rendered.value && typeof document !== 'undefined' && !previous_focus) previous_focus = document.activeElement
   retained_step.value = Math.max(0, Math.min(Math.max(0, props.steps.length - 1), Math.trunc(props.step) || 0))
   rendered.value = true; showing.value = false; layout_ready.value = false; interaction_ready.value = false
-  measure(token)
+  // 先让当前教学指向的控件进入页面滚动区，再测量聚光位置。
+  nextTick(() => {
+    if (token !== generation || !props.open || disposed) return
+    target_node()?.scrollIntoView?.({ block: 'nearest', behavior: 'instant' })
+    measure(token)
+  })
 }
 const interrupt = () => {
   generation++; cancel_frames(); showing.value = false; rendered.value = false; layout_ready.value = false; interaction_ready.value = false

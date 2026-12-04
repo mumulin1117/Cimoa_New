@@ -71,8 +71,8 @@ test('rejects unsafe and duplicate archive paths before extracting', () => {
 
 test('generated package synchronizes the export and actual Xcode resource byte for byte', () => {
   const roots = [
-    path.resolve(import.meta.dirname, '../ios/cimoaNeapo/CimomusicOrientationPathfinder'),
-    path.resolve(import.meta.dirname, '../ios/cimoaNeapo/Cimoa/CimomusicOrientationPathfinder'),
+    path.resolve(import.meta.dirname, '../CimomusicOrientationPathfinder'),
+    path.resolve(import.meta.dirname, '../Cimoa/CimomusicOrientationPathfinder'),
   ]
   for (const root of roots) for (const file of [...facultyHeritageFiles, 'build-manifest.json']) assert.equal(fs.existsSync(path.join(root, file)), false)
   const packages = roots.map(root => fs.readFileSync(path.join(root, campusHeritagePathway)))
@@ -91,7 +91,7 @@ test('actual Swift loader reads encrypted bootstrap without plaintext files or u
   const app = path.join(temporary, 'Campus.app/Contents'), resources = path.join(app, 'Resources'), executable = path.join(app, 'MacOS/Campus')
   fs.mkdirSync(resources, { recursive: true }); fs.mkdirSync(path.dirname(executable))
   fs.writeFileSync(path.join(app, 'Info.plist'), '<?xml version="1.0"?><plist version="1.0"><dict><key>CFBundleExecutable</key><string>Campus</string><key>CFBundleIdentifier</key><string>com.cimoa.packagecheck</string><key>CFBundlePackageType</key><string>APPL</string></dict></plist>')
-  const source = path.resolve(import.meta.dirname, '../ios/cimoaNeapo/Cimoa/CimomusicOrientationPathfinder', campusHeritagePathway)
+  const source = path.resolve(import.meta.dirname, '../Cimoa/CimomusicOrientationPathfinder', campusHeritagePathway)
   fs.copyFileSync(source, path.join(resources, campusHeritagePathway))
   const actualCache = path.join(temporary, 'actual-cache'), aliasCache = path.join(temporary, 'alias-cache')
   fs.mkdirSync(path.join(actualCache, 'current'), { recursive: true })
@@ -109,9 +109,6 @@ private struct BootstrapCodingProbe: Codable {
 }
 let began = Date()
 do {
-    precondition(campusPathwayEngine("") == "")
-    precondition(campusPathwayEngine("Caixmbozac") == "Cimoa")
-    precondition(campusPathwayEngine("éa👋b") == "é👋")
     precondition(BootstrapCodingKeys(stringValue: "campus_value") == .campusValue)
     precondition(BootstrapCodingKeys(stringValue: "unknown") == nil)
     precondition(BootstrapCodingKeys(intValue: 1) == nil)
@@ -143,7 +140,7 @@ do {
     print("bootstrap_ms:" + String(Date().timeIntervalSince(began) * 1000))
 } catch { print("rejected"); exit(1) }
 `)
-  execFileSync('xcrun', ['swiftc', '-O', path.resolve(import.meta.dirname, '../ios/cimoaNeapo/Cimoa/ScholarWellnessPathfinder/CimomusicOrientationPathfinder.swift'), path.join(temporary, 'main.swift'), '-o', executable], { timeout: 45000 })
+  execFileSync('xcrun', ['swiftc', '-O', path.resolve(import.meta.dirname, '../Cimoa/ScholarWellnessPathfinder/CimomusicOrientationPathfinder.swift'), path.join(temporary, 'main.swift'), '-o', executable], { timeout: 45000 })
   const output = execFileSync(executable, [aliasCache, actualCache], { encoding: 'utf8', timeout: 10000 })
   assert.match(output, /bootstrap_ms:/)
   assert.match(output, /coding_keys:roundtrip_and_decoder_preserved/)

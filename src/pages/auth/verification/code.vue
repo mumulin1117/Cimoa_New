@@ -58,7 +58,7 @@ const verify = async () => {
 @import '../auth.css';
 </style>
 <style scoped>
-.verification-page :deep(.auth-header-title) { font-size: 30.534rpx; color: var(--cimoa-text-secondary); font-weight: 600; }
+.verification-page :deep(.auth-header-title) { color: var(--cimoa-text-secondary); font-weight: 600; }
 .verification-page :deep(.auth-footer) { padding-bottom: 64.885rpx; }
 .verification-page.verification-page--keyboard :deep(.auth-footer) { display: none; }
 .verification-hero { display: flex; justify-content: center; margin-top: 11.45rpx; }

@@ -19,8 +19,13 @@ defineProps({
 </script>
 
 <template>
-  <view class="profile-voice-intro" :class="{ inline: editable }" :data-audio-url="intro.audio_url">
-    <template v-if="entry"><text>{{ entry.question_text }}</text><RequestAudioPlayer ref="player" @progress="emit('progress', $event)" feed :entry="entry" :src="entry.audio_url" :duration="entry.duration_ms" /><view v-if="editable" class="intro-edit" role="button" tabindex="0" data-interaction="profile.introduction.edit" @click="$emit('edit')" @keydown.enter="$emit('edit')">Edit</view></template>
+  <view class="profile-voice-intro" :class="{ inline: editable, 'profile-voice-overlay': entry && !editable }" :data-audio-url="intro.audio_url">
+    <template v-if="entry">
+      <text v-if="editable">{{ entry.question_text }}</text>
+      <RequestAudioPlayer ref="player" feed :entry="entry" :src="entry.audio_url" :duration="entry.duration_ms"
+        :caption="editable ? '' : entry.question_text" @progress="emit('progress', $event)" />
+      <view v-if="editable" class="intro-edit" role="button" tabindex="0" data-interaction="profile.introduction.edit" @click="$emit('edit')" @keydown.enter="$emit('edit')">Edit</view>
+    </template>
     <EventAudio v-else :src="intro.audio_url" :duration="intro.duration_ms" interaction="expanded.voiceIntroPlay.click.1">
       <template #default="{ playing, pending, error, toggle }">
         <view class="profile-voice-bar" @click.stop>
@@ -58,6 +63,12 @@ defineProps({
   color: var(--cimoa-text-inverse);
   background: var(--cimoa-surface-profile-song);
   backdrop-filter: blur(26.718rpx);
+}
+.profile-voice-overlay {
+  box-sizing: border-box;
+  padding: 8rpx 24rpx 8rpx 12rpx;
+  border-radius: 28rpx;
+  background: var(--cimoa-surface-photo-tag);
 }
 .profile-voice-bar { display: flex; align-items: center; gap: 22.901rpx; height: 114.504rpx; padding: 15.267rpx; }
 .profile-voice-cover {

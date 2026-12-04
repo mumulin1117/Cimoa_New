@@ -2,7 +2,7 @@ import { createRequire } from 'node:module'
 
 const { parse } = createRequire(import.meta.resolve('@dcloudio/vite-plugin-uni'))('@vue/compiler-sfc')
 
-const attributes = new Set(['aria-label', 'placeholder', 'title', 'alt'])
+const attributes = new Set(['aria-label', 'aria-description', 'placeholder', 'title', 'alt'])
 const editable = new Set(['input', 'textarea', 'script', 'style'])
 const encode = value => JSON.stringify(value).replace(/</g, '\\u003c')
 const escape_attribute = value => value.replace(/&/g, '&amp;').replace(/"/g, '&quot;')

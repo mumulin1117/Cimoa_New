@@ -13,7 +13,7 @@ export const AVATAR_PROFILES = [
   ['oliver', 'Oliver Reed', 22, 'CityU', 'Economics', 'ISTJ', 'Man', 182, 'Year 3', 'Kowloon Tong', 'Debate Society', ['sports', 'films', 'study'], ['study', 'activity', 'friends'],
     'Economics by day, five-a-side football when the assignments allow it. I like plans that start with a quick coffee and somehow turn into a whole afternoon.',
     ['Which sport should every beginner try?', 'What film is worth watching twice?', 'Where is your most productive study spot?']],
-  ['grace', 'Grace Miller', 21, 'HKUST', 'Design', 'ISFP', 'Woman', 165, 'Year 3', 'Clear Water Bay', 'Art Society', ['art', 'photography', 'coffee'], ['coffee', 'campus', 'friends'],
+  ['grace', 'Grace Miller', 21, 'PolyU', 'Design', 'ISFP', 'Woman', 165, 'Year 3', 'Hung Hom', 'Art Society', ['art', 'photography', 'coffee'], ['coffee', 'campus', 'friends'],
     'My tote bag is mostly sketchbooks and forgotten receipts. I would love a museum buddy or someone happy to sit by the sea and draw badly together.',
     ['Which exhibition would you take a friend to?', 'What ordinary thing would you like to sketch?', 'Coffee outside or a quiet corner indoors?']],
   ['lucas', 'Lucas Morgan', 21, 'PolyU', 'Engineering', 'ESTP', 'Man', 183, 'Year 2', 'Hung Hom', 'Sports Team', ['sports', 'fitness', 'hiking'], ['activity', 'friends', 'food'],

@@ -4,6 +4,7 @@ import { createPinia } from 'pinia'
 import { use_app_store, configure_store_runtime } from '../src/stores/store.js'
 import { create_seed, clone_data, TEST_USER_ID } from '../src/stores/seed.js'
 import { ensure_account_defaults, session_for } from '../src/stores/accountDefaults.js'
+import { upgrade_additive_data } from '../src/stores/migration.js'
 import { events_destination, event_report_fallback, require_events_destination_ready, EVENTS_DEFERRED_ROUTES } from '../src/utils/eventsNavigation.js'
 
 const now = Date.UTC(2026, 9, 13, 1) // Tuesday 09:00 Hong Kong, deliberately not device-local time.
@@ -24,6 +25,38 @@ test('Events real date/attendance filters, source featured ordering and no read-
   assert.ok(!f.store.event_feed.some(e => e.event_id === 'event_study'))
   assert.equal(f.store.select_event_tab('Joined').success, true); assert.deepEqual(f.store.event_feed, [])
   f.store.data.users[0].university = 'Stanford'; assert.deepEqual(f.store.event_feed, [])
+})
+test('活动学校、列表地点与主办方在新装和旧存档中一致', () => {
+  const seed = create_seed(now)
+  const old = clone_data(seed)
+  old.organizers = old.organizers.filter(row => row.organizer_id === 'organizer_hkust')
+  for (const event of old.events) {
+    event.university = 'HKUST'
+    event.organizer_id = 'organizer_hkust'
+  }
+  const upgraded = upgrade_additive_data(old)
+  assert.deepEqual(upgraded, upgrade_additive_data(seed))
+  assert.deepEqual(upgrade_additive_data(upgraded), upgraded)
+  const { store } = make()
+  assert.equal(new Set(store.events.map(event => event.university)).size, 6)
+  assert.deepEqual(store.event_feed.slice(0, 3).map(event => event.university), ['HKUST', 'HKBU', 'PolyU'])
+  for (const card of store.events) {
+    const detail = store.event_detail(card.event_id)
+    assert.equal(card.location_label, card.university + ' · ' + card.location)
+    assert.equal(detail.location_label, card.location_label)
+    assert.equal(detail.organizer.name, card.university + ' Student Union')
+  }
+
+  old.events.find(event => event.event_id === 'event_mic').university = 'Custom campus'
+  old.events.find(event => event.event_id === 'event_study').location = 'Custom venue'
+  old.event_preferences[0].blocked_organizer_ids = ['organizer_hkust']
+  old.event_preferences[0].reminder_by_event = { event_sketch: true }
+  const saved = upgrade_additive_data(old)
+  assert.equal(saved.events.find(event => event.event_id === 'event_mic').university, 'Custom campus')
+  assert.equal(saved.events.find(event => event.event_id === 'event_study').location, 'Custom venue')
+  for (const field of ['event_preferences', 'memberships', 'conversations', 'messages']) {
+    assert.deepEqual(saved[field], old[field])
+  }
 })
 test('Joined reads only active own attendance and synchronizes join, leave and fresh hydration', () => {
   const f = make(), { store } = f

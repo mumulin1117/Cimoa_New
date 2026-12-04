@@ -2,7 +2,6 @@
 import { Teleport, ref, computed, watch, getCurrentInstance, onUnmounted, nextTick } from 'vue'
 import { onHide, onShow, onResize } from '@dcloudio/uni-app'
 import { use_app_store } from '@/stores/store.js'
-import { switch_tab_route } from '@/utils/routeTransition.js'
 import { home_destination, require_home_destination_ready } from '@/utils/homeNavigation.js'
 import MainTabFrame from '@/components/MainTabFrame.vue'
 import SourceIcon from '@/components/SourceIcon.vue'
@@ -21,6 +20,9 @@ import { auto_match_surface } from '@/utils/sendSurface.js'
 import { use_send_surface_source } from '@/composables/useSendSurface.js'
 import { connection_visual_revision, take_connection_visuals } from '@/utils/connectionVisuals.js'
 import { capture_avatar_relay, resume_home_avatar_relay, clear_avatar_relay } from '@/utils/avatarRelay.js'
+
+const match_entry_title = 'Find your people'
+const match_entry_caption = 'Maybe someone from campus shares your interests, goes to the same events, or takes the same classes.'
 
 const store = use_app_store(), instance = getCurrentInstance(), frame = ref(null)
 const match_header = ref(null), match_cta = ref(null)
@@ -82,23 +84,11 @@ const open_goals = (user_id) => {
   })
 }
 const target = (kind, id) => { try { return home_destination(store, kind, id) } catch { return '' } }
-const guide_requested = ref(false)
 const navigate = async (kind, id, event) => {
   if (navigating.value) return false
-  // 首屏先开放活动与试听；主动打开匹配时再展示原有引导。
-  if (kind === 'match' && store.auto_match_guide.eligible && !guide_requested.value) {
-    guide_requested.value = true
-    return true
-  }
   close_goals(); navigation_error.value = ''; navigating.value = true
   try {
     if (kind === 'event') return await frame.value.navigate_forward('/pages/events/detail?event_id=' + encodeURIComponent(id))
-    if (kind === 'voice') {
-      store.requested_voice = id
-      store.autoplay_voice = id
-      store.discover_mode = 'Voices'
-      return await switch_tab_route('/pages/discover/index?voice=' + encodeURIComponent(id))
-    }
     const url = require_home_destination_ready(home_destination(store, kind, id))
     if (kind === 'match') {
       const button = id === 'header' ? match_header.value : match_cta.value
@@ -110,20 +100,19 @@ const navigate = async (kind, id, event) => {
       const card = cards.value.find(row => row.user_id === id), node = event?.currentTarget?.$el || event?.currentTarget
       if (card?.kind === 'connected') capture_avatar_relay({ user_id: id, conversation_id: card.conversation_id, avatar_src: card.user.avatar_url, element: node?.querySelector?.('.connection-avatar') || document.getElementById(`connection-${id}`)?.querySelector('.connection-avatar'), auth_context: store.auth_context })
     }
-    if (kind === 'discover') await switch_tab_route(url)
-    else await frame.value.navigate_forward(url)
+    await frame.value.navigate_forward(url)
     return true
   } catch (error) { clear_avatar_relay(); clear_match_ignition(); navigation_error.value = error.message; return false } finally { navigating.value = false }
 }
 const { open: guide_open, step: guide_step, busy: guide_busy, error: guide_error, is_loading: guide_loading, next: guide_next, back: guide_back, skip: guide_skip } = use_auto_match_guide('home', {
-  ready: computed(() => guide_requested.value && !content_loading.value && ['ready', 'empty'].includes(home.value.status)),
+  ready: computed(() => !content_loading.value && ['ready', 'empty'].includes(home.value.status)),
   available: () => !refreshing.value && !navigating.value && !goal_user_id.value,
   open_entry: () => navigate('match', 'header'),
 })
 const card_id = (card) => card.kind === 'connected' ? 'home.openMaya.click.1' : card.kind === 'auto_match' ? 'home.openLiam.click.1' : card.kind === 'sent' ? 'home.openSentRequest.click.1' : card.kind === 'match_invite' ? 'home.openMatchInvitation.click.1' : 'home.openJordan.click.1'
 const goal_id = (card) => card.kind === 'connected' ? 'home.popMaya.click.1' : card.kind === 'auto_match' ? 'home.popLiam.click.1' : 'home.popJordan.click.1'
 watch(() => home.value.owner_user_id, () => { close_goals(); clear_highlights(); navigation_error.value = '' })
-watch(() => store.auth_context, () => { guide_requested.value = false; cancel_refresh() })
+watch(() => store.auth_context, cancel_refresh)
 watch(() => cards.value.some(card => card.user_id === goal_user_id.value), available => { if (goal_user_id.value && !available) close_goals() })
 onHide(close_goals)
 onHide(cancel_refresh)
@@ -140,9 +129,9 @@ onUnmounted(cancel_refresh)
       <view class="home-header">
         <view class="home-toolbar">
           <view class="home-profile" role="button" tabindex="0" aria-label="Open profile" :aria-disabled="navigating" data-interaction="home.openMe.click.1" :data-target="target('profile')" @click="navigate('profile')" @keydown.enter="navigate('profile')"><view class="profile-icon"><SourceIcon name="person" /></view></view>
-          <CimoaBrand />
-          <view ref="match_header" class="home-match" role="button" tabindex="0" aria-label="Meet someone new" :aria-disabled="navigating" :aria-busy="navigating" data-interaction="home.startAutoMatch.click.1" :data-target="target('match')" @click="navigate('match', 'header', $event)" @keydown.enter="navigate('match', 'header', $event)">
-            <view class="flash-icon"><SourceIcon name="mic" /></view>
+          <CimoaBrand wordmark tagline="Connecting to Reality" />
+          <view ref="match_header" class="home-match" role="button" tabindex="0" :aria-label="match_entry_title" :aria-disabled="navigating" :aria-busy="navigating" data-interaction="home.startAutoMatch.click.1" :data-target="target('match')" @click="navigate('match', 'header', $event)" @keydown.enter="navigate('match', 'header', $event)">
+            <view class="flash-icon"><SourceIcon name="lightning" /></view>
             <text v-if="home.quota?.remaining > 0" class="quota-badge" :aria-label="`${home.quota?.remaining} free matches remaining`">{{ home.quota?.remaining }}</text>
             <image v-else-if="home.quota?.is_paid" class="coin-badge" src="/static/assets/coins/home-coin-badge.png" mode="aspectFit" aria-label="Paid matching after daily free quota" />
           </view>
@@ -162,10 +151,9 @@ onUnmounted(cancel_refresh)
         <text class="home-title">People you’ve met</text>
         <text class="home-subtitle">Keep in touch and see what’s next.</text>
         <template v-if="!cards.length">
-          <view class="home-empty"><text class="empty-title">Your new connections will appear here.</text><text class="empty-copy">Join the matching pool or browse people on your campus to get started.</text></view>
+          <view class="home-empty"><text class="empty-title">Your new connections will appear here.</text><text class="empty-copy">Start a match to meet someone from your campus.</text></view>
           <view class="empty-actions">
-            <view ref="match_cta" class="home-primary" role="button" tabindex="0" :aria-disabled="navigating" :aria-busy="navigating" data-interaction="home.startAutoMatch.click.2" :data-target="target('match')" @click="navigate('match', 'cta', $event)" @keydown.enter="navigate('match', 'cta', $event)"><view class="empty-flash"><SourceIcon name="lightning" /></view><view class="match-entry-copy"><text>Meet someone new</text><text class="match-entry-caption">Someone from your campus — same classes, same events, same interests.</text></view></view>
-            <view class="home-secondary" role="button" tabindex="0" data-interaction="home.exploreDiscover.click.1" :data-target="target('discover')" @click="navigate('discover')" @keydown.enter="navigate('discover')">Explore People</view>
+            <view ref="match_cta" class="home-primary" role="button" tabindex="0" :aria-disabled="navigating" :aria-busy="navigating" data-interaction="home.startAutoMatch.click.2" :data-target="target('match')" @click="navigate('match', 'cta', $event)" @keydown.enter="navigate('match', 'cta', $event)"><view class="empty-flash"><SourceIcon name="lightning" /></view><view class="match-entry-copy"><text>{{ match_entry_title }}</text><text class="match-entry-caption">{{ match_entry_caption }}</text></view></view>
           </view>
         </template>
         <view v-else class="connections">
@@ -182,7 +170,7 @@ onUnmounted(cancel_refresh)
         </view>
         <view v-if="match_card" class="match-status" role="button" tabindex="0" data-interaction="home.amCardGo.click.1" :data-target="target('status')" @click="navigate('status')" @keydown.enter="navigate('status')"><view class="match-status-icon"><view><SourceIcon name="lightning" /></view></view><view class="match-status-copy"><text class="match-status-title">{{ match_card.title }}</text><text class="match-status-subtitle">{{ match_card.subtitle }}</text></view><text class="match-status-action">{{ match_card.action }}</text></view>
         <view v-if="cards.length" class="home-list-actions">
-          <view ref="match_cta" class="home-primary" role="button" tabindex="0" :aria-disabled="navigating" :aria-busy="navigating" data-interaction="home.startAutoMatch.click.3" :data-target="target('match')" @click="navigate('match', 'cta', $event)" @keydown.enter="navigate('match', 'cta', $event)"><view class="empty-flash"><SourceIcon name="lightning" /></view><view class="match-entry-copy"><text>Meet someone new</text><text class="match-entry-caption">Someone from your campus — same classes, same events, same interests.</text></view></view>
+          <view ref="match_cta" class="home-primary" role="button" tabindex="0" :aria-disabled="navigating" :aria-busy="navigating" data-interaction="home.startAutoMatch.click.3" :data-target="target('match')" @click="navigate('match', 'cta', $event)" @keydown.enter="navigate('match', 'cta', $event)"><view class="empty-flash"><SourceIcon name="lightning" /></view><view class="match-entry-copy"><text>{{ match_entry_title }}</text><text class="match-entry-caption">{{ match_entry_caption }}</text></view></view>
         </view>
       </template>
     </view>
@@ -196,7 +184,7 @@ onUnmounted(cancel_refresh)
 </template>
 
 <style scoped>
-.match-entry-copy { display: grid; gap: 4rpx; padding: 12rpx 0; }
+.match-entry-copy { display: grid; min-width: 0; gap: 4rpx; padding: 12rpx 0; }
 .match-entry-caption { font-size: 24rpx; font-weight: 400; line-height: 1.3; }
 .home-header { padding: 11.45rpx 38.168rpx 0; }
 .home-toolbar { display: flex; align-items: flex-start; justify-content: space-between; }
@@ -264,12 +252,13 @@ onUnmounted(cancel_refresh)
 .home-title {
   display: block;
   margin-top: 49.618rpx;
-  font-size: 56rpx;
+  font-size: var(--tab-section-title-size);
   font-weight: 800;
   line-height: 1.15;
   letter-spacing: -0.01em;
 }
-.home-subtitle { display: block; margin-top: 15.267rpx; font-size: 34.351rpx; color: var(--cimoa-text-secondary); letter-spacing: -0.01em; }
+.home-subtitle { display: block; margin-top: 15.267rpx; color: var(--cimoa-text-secondary); letter-spacing: -0.01em; }
+.home-subtitle, .empty-copy { font-size: var(--tab-section-subtitle-size); }
 .home-content { padding: 0 32rpx 48rpx; }
 .connections { display: flex; flex-direction: column; gap: 26.718rpx; padding-top: 41.985rpx; }
 .connection {
@@ -374,7 +363,7 @@ onUnmounted(cancel_refresh)
 .connection-name {
   flex: 1;
   min-width: 0;
-  font-size: 40rpx;
+  font-size: 36rpx;
   font-weight: 700;
   letter-spacing: -0.01em;
   overflow-wrap: anywhere;
@@ -397,7 +386,7 @@ onUnmounted(cancel_refresh)
 .home-empty { margin-top: 64.885rpx; padding: 57.252rpx 41.985rpx; border-radius: 32rpx; background: var(--cimoa-surface-empty); text-align: center; }
 .home-loading-mark { width: 61.069rpx; height: 61.069rpx; margin: 0 auto; }
 .empty-title { display: block; font-size: 38.168rpx; font-weight: 600; }
-.empty-copy { display: block; margin-top: 19.084rpx; font-size: 31.489rpx; line-height: 1.5; color: var(--cimoa-text-secondary); }
+.empty-copy { display: block; margin-top: 19.084rpx; line-height: 1.5; color: var(--cimoa-text-secondary); }
 .empty-actions { margin-top: 41.985rpx; }
 .home-list-actions { margin-top: 41.985rpx; }
 .home-primary, .home-secondary { display: flex; align-items: center; justify-content: center; }
@@ -406,7 +395,8 @@ onUnmounted(cancel_refresh)
   overflow: hidden;
   min-height: 100rpx;
   border-radius: 59.16rpx;
-  gap: 26.718rpx;
+  padding-inline: 30.534rpx;
+  gap: 11.45rpx;
   background: var(--cimoa-gradient-primary);
   color: var(--cimoa-text-inverse);
   box-shadow: var(--cimoa-shadow-primary);
@@ -430,7 +420,7 @@ onUnmounted(cancel_refresh)
 }
 .home-primary[data-touch-state='pressed'], .home-primary[data-touch-state='held'] { transform: scale(.985); box-shadow: var(--cimoa-shadow-main-action-active); transition-duration: var(--press-in); }
 .home-primary[data-touch-state='pressed']::after, .home-primary[data-touch-state='held']::after { animation: home-action-sheen calc(var(--press-out) * 2) ease-out both; }
-.empty-flash { width: 38.168rpx; height: 49.618rpx; }
+.empty-flash { flex: none; width: 38.168rpx; height: 49.618rpx; }
 .home-secondary {
   min-height: 106.87rpx;
   margin-top: 22.901rpx;

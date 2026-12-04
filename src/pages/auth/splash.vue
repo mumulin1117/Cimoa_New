@@ -52,7 +52,7 @@ onUnmounted(() => { active = false; shown.value = false; stop(); if (typeof docu
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 64.885rpx;
+  gap: 28.626rpx;
 }
 .splash-track { width: 286.26rpx; height: 7.634rpx; overflow: hidden; border-radius: 3.817rpx; background: var(--cimoa-surface-splash-track); }
 .splash-progress {

@@ -44,7 +44,12 @@ test('the whole cell owns detail navigation and Join retains its exact stopped c
   const primary_space = primary.props.find(prop => prop.type === 7 && prop.name === 'on' && prop.arg?.content === 'keydown' && modifiers(prop).includes('space'))
   assert.deepEqual(modifiers(primary_space), ['space', 'stop'])
   assert.equal(primary_space.exp, undefined)
-  for (const name of ['event-title', 'event-participants', 'event-manage-link']) for (const node of nodes.filter(node => attr(node, 'class') === name)) {
+  const detail_links = nodes.filter(node => attr(node, 'class') === 'event-detail-link')
+  assert.equal(detail_links.length, 1)
+  assert.equal(detail_links[0].children[0].content, 'View Detail ->')
+  assert.ok(!nodes.some(node => attr(node, 'data-interaction') === 'events.manageAttendance.click.1'))
+  for (const name of ['event-title', 'event-participants', 'event-detail-link']) {
+    const node = nodes.find(node => attr(node, 'class') === name)
     assert.equal(attr(node, 'role'), undefined)
     assert.equal(attr(node, 'tabindex'), undefined)
     assert.equal(directive(node, 'on'), undefined)

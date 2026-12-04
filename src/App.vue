@@ -77,7 +77,7 @@ onUnmounted(() => { clear_send_surface(); clear_auto_match_surface(); clear_matc
 @import './pages/events/event-pages.css';
 @import './pages/flow-pages.css';
 @import './styles/touch.css';
-:root { --app-safe-top: max(var(--status-bar-height, 0px), var(--native-safe-area-top, 0px), env(safe-area-inset-top, 0px)); --app-safe-bottom: max(var(--native-safe-area-bottom, 0px), env(safe-area-inset-bottom, 0px)); --app-main-tab-bar-height: 166rpx; }
+:root { --app-navigation-title-size: 40.076rpx; --app-safe-top: max(var(--status-bar-height, 0px), var(--native-safe-area-top, 0px), env(safe-area-inset-top, 0px)); --app-safe-bottom: max(var(--native-safe-area-bottom, 0px), env(safe-area-inset-bottom, 0px)); --app-main-tab-bar-height: 166rpx; }
 * { box-sizing: border-box; }
 html, body, #app, uni-app, uni-page, uni-page-wrapper, uni-page-body { height: 100%; overflow: hidden; }
 page { background: var(--cimoa-page); color: var(--cimoa-title); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; }

@@ -51,20 +51,22 @@ test('all guide components compile as Vue 3 script-setup with one shared visual 
 test('Auto Match preserves its four teaching steps, target mapping and default interaction IDs', () => {
   const source = read('AutoMatchGuide')
   assert.equal((source.match(/title: '/g) || []).length, 4)
-  assert.match(source, /Hear them first/)
-  assert.match(source, /Connect only after you’ve heard them/)
+  assert.match(source, /Today on campus/)
+  assert.match(source, /If you both accept/)
   assert.match(source, /:targets="AUTO_MATCH_GUIDE_TARGETS"/)
-  assert.deepEqual(AUTO_MATCH_GUIDE_TARGETS, ['.home-match', '.am-1505-49', '.am-1504-45', ''])
+  assert.deepEqual(AUTO_MATCH_GUIDE_TARGETS, ['.today', '[data-interaction="amEntry.openPrefs.click.1"]', '.my-voice', ''])
   const f = fixture({ interactionPrefix: 'autoMatchGuide', interactiveTarget: false })
   assert.equal(f.subject.interaction_id('finish'), 'autoMatchGuide.finish.click.1')
   assert.deepEqual(f.subject.controls().map(value => value.name), ['skip', 'back', 'next'])
   assert.equal(f.subject.can_interact_target.value, false)
 })
 
-test('Discover has seven steps, exposes only question/mode controls and describes actual cost and consent', () => {
+test('Discover offers an empty state or up to seven steps, highlights audio and question choices and describes actual cost and consent', () => {
   const source = read('DiscoverGuide')
-  assert.equal((source.match(/\{ title:/g) || []).length, 7)
-  assert.match(source, /:interactive-target="step === 3 \|\| step === 4"/)
+  assert.match(source, /Find people on campus/)
+  assert.match(source, /slice\(0, last_step.value \+ 1\)/)
+  assert.match(source, /step === 0 \|\| step === 1/)
+  assert.match(source, /step === 3 \|\| step === 4/)
   assert.match(source, /confirm the 10-coin cost before sending/)
   assert.match(source, /Chat opens only when you connect/)
   assert.match(source, /Waiting for reply/)

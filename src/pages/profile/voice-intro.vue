@@ -16,7 +16,7 @@ const store = use_app_store()
 </template>
 <style scoped>
 :deep(.voice-editor) { margin: 0 32rpx; }
-.voice-heading > text { font-size: 56rpx; font-weight: 800; line-height: 1.15; }
+.voice-heading > text { font-size: var(--app-navigation-title-size); font-weight: 800; line-height: 1.15; }
 .voice-heading { display: flex; align-items: center; gap: 24rpx; padding: 20rpx; font-weight: 600; }
 .back {
   display: grid;

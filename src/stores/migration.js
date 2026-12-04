@@ -1,10 +1,19 @@
-import { create_seed, clone_data, TEST_USER_ID, TEST_ACCOUNT_ID, TEST_EMAIL, DISCOVER_PROFILE_IDS, CAMPUS_PARTICIPANT_IDS, HOME_REQUEST_ID, HOME_REQUEST_USER_ID } from './seed.js'
+import { create_seed, clone_data, TEST_USER_ID, TEST_ACCOUNT_ID, TEST_EMAIL, DISCOVER_PROFILE_IDS, CAMPUS_PARTICIPANT_IDS, HOME_REQUEST_ID, HOME_REQUEST_USER_ID, HOME_REQUEST_AUDIO } from './seed.js'
 import { ensure, validate_data } from './selectors.js'
 import { AVATAR_PROFILE_IDS } from './peopleCatalog.js'
 import { ensure_account_defaults, registration_profile } from './accountDefaults.js'
 import { generated_match_distances } from './matchingCatalog.js'
 import { upgrade_event_covers } from './eventCovers.js'
 const LEGACY_TEST_EMAIL = 'cimoa@gmail.com'
+const previous_profile_campuses = {
+  user_jordan: { university: 'HKUST' },
+  user_alex: { university: 'HKUST' },
+  user_zoe: { university: 'HKUST' },
+  user_coco: { university: 'HKUST', location: 'Clear Water Bay' },
+  user_anna: { university: 'HKU', location: 'Pok Fu Lam' },
+  user_bella: { university: 'CUHK', location: 'Sha Tin' },
+  user_grace: { university: 'HKUST', location: 'Clear Water Bay' },
+}
 function upgrade_test_account_email(data) {
   const account = data.accounts?.find(row => row.account_id === TEST_ACCOUNT_ID && row.user_id === TEST_USER_ID && row.email === LEGACY_TEST_EMAIL)
   if (!account) return
@@ -18,9 +27,20 @@ function upgrade_test_account_email(data) {
   if (flow.email === LEGACY_TEST_EMAIL && (!flow_account_id || flow_account_id === account.account_id)) flow.email = TEST_EMAIL
   if (flow.password_reset?.account_id === account.account_id && flow.password_reset.email === LEGACY_TEST_EMAIL) flow.password_reset.email = TEST_EMAIL
 }
-function upgrade_fixture_request_person(data) {
-  const request = data.requests?.find(row => row.request_id === HOME_REQUEST_ID && row.sender_id === 'user_lina' && row.recipient_id === TEST_USER_ID && row.question_id === `${TEST_USER_ID}_q_0` && row.audio_id === null && row.fixture_media_unavailable === true)
+function upgrade_fixture_request(data) {
+  const request = data.requests?.find(row => row.request_id === HOME_REQUEST_ID && row.recipient_id === TEST_USER_ID && row.kind === 'voice' &&
+    ['user_lina', HOME_REQUEST_USER_ID].includes(row.sender_id) && row.question_id === `${TEST_USER_ID}_q_0` && row.audio_id === null && row.fixture_media_unavailable === true)
   if (!request || !data.users.some(row => row.user_id === HOME_REQUEST_USER_ID && !row.deleted)) return
+  if (request.status === 'pending') {
+    // 只补旧版留空的测试邀请，不改已处理邀请及其聊天历史。
+    const media = data.media_files.find(row => row.media_id === HOME_REQUEST_AUDIO.media_id)
+    if (!media || (media.owner_user_id === HOME_REQUEST_USER_ID && media.media_url === HOME_REQUEST_AUDIO.media_url)) {
+      if (!media) data.media_files.push({ ...HOME_REQUEST_AUDIO, created_at: request.created_at })
+      request.audio_id = HOME_REQUEST_AUDIO.media_id
+      delete request.fixture_media_unavailable
+    }
+  }
+  if (request.sender_id === HOME_REQUEST_USER_ID) return
   request.sender_id = HOME_REQUEST_USER_ID
   const consent = data.relationships.filter(row => row.source_request_id === request.request_id)
   for (const row of consent) {
@@ -52,6 +72,27 @@ export function upgrade_additive_data(value) {
   for (const row of data.requests || []) if (row.question_text === undefined) row.question_text = data.icebreakers.find(question => question.question_id === row.question_id)?.text || ''
   for (const settings of data.settings || []) if (settings.discover_filters?.sort === 'Newest voices') settings.discover_filters.sort = 'Newest'
   const catalog = create_seed(Number.isFinite(data.updated_at) ? data.updated_at : Date.now())
+  // 按原活动 ID 升级旧的统一主办方，同时保留报名、群聊及用户修改过的活动资料。
+  for (const event of data.events) {
+    if (event.university !== 'HKUST' || event.organizer_id !== 'organizer_hkust') continue
+    const baseline = catalog.events.find(row => row.event_id === event.event_id)
+    if (!baseline || baseline.university === 'HKUST') continue
+    if (!data.organizers.some(row => row.organizer_id === baseline.organizer_id)) {
+      const organizer = catalog.organizers.find(row => row.organizer_id === baseline.organizer_id)
+      data.organizers.push(clone_data(organizer))
+    }
+    event.university = baseline.university
+    event.organizer_id = baseline.organizer_id
+  }
+  // 只替换未被账号接管的样本旧值，保留已改过的学校与自填地点。
+  for (const [id, previous] of Object.entries(previous_profile_campuses)) {
+    const person = data.users.find(row => row.user_id === id)
+    if (!person || person.deleted || person.university !== previous.university) continue
+    if (data.accounts.some(account => account.user_id === id)) continue
+    const baseline = catalog.users.find(row => row.user_id === id)
+    person.university = baseline.university
+    if (previous.location && person.location === previous.location) person.location = baseline.location
+  }
   // 只更新受控种子资源；用户上传的 IndexedDB 照片和自定义头像保持原样。
   for (const slug of ['chloe', 'liam', 'lina', 'zane', 'linden', 'evan', 'coco', 'anna', 'bella']) {
     const user = data.users.find(row => row.user_id === `user_${slug}` && !row.deleted)
@@ -142,7 +183,7 @@ export function upgrade_additive_data(value) {
   for (const baseline of catalog.profile_photos.filter((row) => discover_ids.has(row.user_id))) if (data.users.some(user => user.user_id === baseline.user_id && user.photo_ids.includes(baseline.photo_id)) && !data.profile_photos.some(row => row.photo_id === baseline.photo_id)) data.profile_photos.push(clone_data(baseline))
   for (const baseline of catalog.icebreakers.filter((row) => discover_ids.has(row.user_id))) if ((data.users.some(user => user.user_id === baseline.user_id && user.icebreaker_ids.includes(baseline.question_id)) || data.requests.some(request => request.question_id === baseline.question_id)) && !data.icebreakers.some(row => row.question_id === baseline.question_id)) data.icebreakers.push(clone_data(baseline))
   for (const baseline of catalog.memberships.filter(row => added_user_ids.has(row.user_id))) if (!data.memberships.some(row => row.event_id === baseline.event_id && row.user_id === baseline.user_id) && data.events.some(row => row.event_id === baseline.event_id && row.capacity > data.memberships.filter(member => member.event_id === row.event_id && member.status === 'joined').length)) data.memberships.push(clone_data(baseline))
-  upgrade_fixture_request_person(data)
+  upgrade_fixture_request(data)
   for (const account of data.accounts || []) {
     if (account.status !== 'active') continue
     ensure_account_defaults(data, account.user_id)

@@ -45,11 +45,12 @@ export async function home_tail_match_regression({ kind = 'default', mode = 'ins
   check(cards.length === (empty ? 0 : cards.length) && (empty || cards.length > 0), 'The fixture uses real empty or populated Home entities')
   check(root.querySelectorAll('.main-tab-scroll').length === 1, 'Home retains its single main content scroll-view')
   const primary = empty ? root.querySelector('[data-interaction="home.startAutoMatch.click.2"]') : buttons[0]
-  check(!!primary && primary.querySelector('.match-entry-copy text, .match-entry-copy uni-text')?.textContent === 'Voice Match', 'The source primary action retains its visible English label')
+  check(!!primary && primary.querySelector('.match-entry-copy text, .match-entry-copy uni-text')?.textContent === 'Find your people', '首页匹配按钮显示新的英文标题')
+  check(primary.querySelector('.match-entry-caption')?.textContent === 'Maybe someone from campus shares your interests, goes to the same events, or takes the same classes.', 'The match action describes common interests, events and classes')
   check(primary.getAttribute('role') === 'button' && primary.getAttribute('tabindex') === '0', 'Start Auto Match remains a focusable semantic button')
   check(primary.dataset.target === '/pages/auto-match/index', 'The action targets the existing Auto Match entry')
   if (empty) {
-    check(root.querySelectorAll('.empty-actions').length === 1 && !!root.querySelector('[data-interaction="home.exploreDiscover.click.1"]'), 'The original empty-state actions remain available')
+    check(root.querySelectorAll('.empty-actions [role="button"]').length === 1 && primary.parentElement.classList.contains('empty-actions'), 'The empty state offers a single match action')
   } else {
     const actions = primary.parentElement, last = root.querySelector('.match-status') || cards.at(-1)
     check(actions.classList.contains('home-list-actions') && actions === content.lastElementChild, 'The CTA wrapper is the final item in the Home scroll content')

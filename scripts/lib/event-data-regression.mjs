@@ -24,7 +24,7 @@ export async function event_data_regression(covers) {
     photo.src = src
   })))
   assert(dimensions.length === 22 && new Set(dimensions.map(row => row.src)).size === 22 && dimensions.every(row => row.width >= 700 && row.height >= 450), 'All 22 distinct themed event covers decode from the offline bundle')
-  click('[data-interaction="events.manageAttendance.click.1"]')
+  click('.event-detail-link')
   await wait(() => !!find('.event-detail-page'))
   click('[data-interaction="evDetail.manageAttendance.click.1"]')
   await wait(() => !!find('.event-dialog--open'))

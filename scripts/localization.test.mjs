@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import path from 'node:path'
+import { createRequire } from 'node:module'
 import { detect_device_locale, get_locale, initialize_locale, locale_label, set_locale, t, format_number } from '../src/i18n/index.js'
 import { computed } from 'vue'
 import { create_seed } from '../src/stores/seed.js'
@@ -65,5 +68,54 @@ assert.equal(JSON.stringify(seed), before, 'display translation must not change 
 set_locale('en-US')
 assert.equal(rendered.value, 'People you’ve met', 'switching back must restore source English, not retain translated DOM copy')
 assert.equal(t('How would you spend your ideal weekend?'), 'How would you spend your ideal weekend?')
+
+const bilingual_copy = [
+  ['Listen to campus stories, take your time', 'Écoutez les histoires du campus à votre rythme'],
+  ['Take a moment to listen, then decide.', 'Prenez le temps d’écouter, puis décidez.'],
+  ['4 of 20 going', '4 participants sur 20'],
+  ['Optional reason: No reason selected', 'Motif facultatif : Aucun motif sélectionné'],
+  ['View Chloe Lin’s connection goals', 'Voir les objectifs de rencontre de Chloe Lin'],
+  ['Choose Coffee by Summer', 'Choisir « Coffee » de Summer'],
+  ['No photos yet', 'Aucune photo pour le moment'],
+  ['Choose your avatar', 'Choisissez votre photo de profil'],
+  ['12s voice introduction', 'Présentation vocale de 12 s'],
+]
+for (const [english, french] of bilingual_copy) {
+  set_locale('fr-FR')
+  assert.equal(t(english), french)
+  set_locale('en-US')
+  assert.equal(t(english), english)
+}
+
+// 检查随应用发布的文字，跳过开发注释和用户运行时输入的内容。
+const { parse, babelParse } = createRequire(import.meta.resolve('@dcloudio/vite-plugin-uni'))('@vue/compiler-sfc')
+const han = /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/u
+function check_literals(node, file) {
+  if (!node || typeof node !== 'object') return
+  if (node.type === 'StringLiteral') assert.doesNotMatch(node.value, han, file)
+  if (node.type === 'TemplateElement') assert.doesNotMatch(node.value.cooked || '', han, file)
+  for (const child of Object.values(node)) {
+    if (Array.isArray(child)) child.forEach(item => check_literals(item, file))
+    else if (child && typeof child === 'object') check_literals(child, file)
+  }
+}
+for (const name of fs.readdirSync('src', { recursive: true })) {
+  if (!/\.(vue|js|json)$/.test(name)) continue
+  const file = path.join('src', name)
+  const source = fs.readFileSync(file, 'utf8')
+  if (!han.test(source)) continue
+  if (name.endsWith('.json')) {
+    assert.doesNotMatch(JSON.stringify(JSON.parse(source)), han, file)
+  } else if (name.endsWith('.vue')) {
+    const { descriptor } = parse(source, { filename: file })
+    const markup = (descriptor.template?.content || '').replace(/<!--[\s\S]*?-->/g, '')
+    assert.doesNotMatch(markup, han, file)
+    for (const block of [descriptor.script, descriptor.scriptSetup]) {
+      if (block) check_literals(babelParse(block.content, { sourceType: 'module' }).program, file)
+    }
+  } else {
+    check_literals(babelParse(source, { sourceType: 'module' }).program, file)
+  }
+}
 
 console.log('localization tests passed')

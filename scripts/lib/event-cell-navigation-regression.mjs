@@ -56,8 +56,8 @@ export async function event_cell_navigation_regression({ mode = 'navigation', ev
   try {
     if (mode === 'navigation' || mode === 'joined') {
       const regions = mode === 'joined'
-        ? [['group text', '.event-manage > :first-child'], ['Manage text', '.event-manage > :last-child'], ['management blank', '.event-manage'], ['Joined primary', '.event-join']]
-        : [['cover', '.event-cover'], ['title', '.event-title'], ['time', '.event-info'], ['location', '.event-location'], ['participant avatars', '.event-avatars'], ['participant count', '.event-count'], ['body blank', '.event-body'], ['card blank', null]]
+        ? [['detail link', '.event-detail-link'], ['Joined primary', '.event-join']]
+        : [['detail link', '.event-detail-link'], ['cover', '.event-cover'], ['title', '.event-title'], ['time', '.event-info'], ['location', '.event-location'], ['participant avatars', '.event-avatars'], ['participant count', '.event-count'], ['body blank', '.event-body'], ['card blank', null]]
       for (const id of event_ids) {
         const card = card_for(id)
         check(card?.getAttribute('role') === 'button' && card.getAttribute('tabindex') === '0', `${id}: the whole cell is a focusable semantic detail entry`)

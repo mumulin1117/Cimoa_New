@@ -1,0 +1,1 @@
+import{br as a}from"./index-ZO8Tcmk5.js";const e=e=>Number.isFinite(e)?new Intl.DateTimeFormat(a(),{month:"short",day:"numeric",year:"numeric"}).format(new Date(e)):"Date unavailable",r=a=>"local_saved"===a?"Not delivered":"Unavailable";export{e as a,r};

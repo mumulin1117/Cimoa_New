@@ -75,23 +75,19 @@ watch(() => store.session.current_user_id, reset_transient)
     <view v-else-if="!events.length" class="events-state events-empty">{{ store.active_event_tab === 'Joined' ? 'You haven’t joined any upcoming events yet.' : 'No events match this filter. Try another option.' }}</view>
     <scroll-view v-else :key="store.active_event_tab" class="events-carousel" :scroll-x="!sheet_locked && !is_loading" :show-scrollbar="false">
       <view class="events-track">
-        <view v-for="(event, index) in events" :key="event.event_id" class="event-card" role="button" tabindex="0" :aria-label="`View ${event.title}`" :data-event-id="event.event_id" data-interaction="events.cell.open.click.1" :data-target="target('detail', event.event_id)" @click="navigate('detail', event.event_id)" @keydown.enter="navigate('detail', event.event_id)" @keydown.space.prevent="navigate('detail', event.event_id)">
+        <view v-for="(event, index) in events" :key="event.event_id" class="event-card" role="button" tabindex="0" :aria-label="`View event: ${event.title}`" :data-event-id="event.event_id" data-interaction="events.cell.open.click.1" :data-target="target('detail', event.event_id)" @click="navigate('detail', event.event_id)" @keydown.enter="navigate('detail', event.event_id)" @keydown.space.prevent="navigate('detail', event.event_id)">
           <view class="event-cover" :data-interaction="!index ? 'events.openEvent.click.1' : null" :data-target="target('detail', event.event_id)" @click.capture.stop="navigate('detail', event.event_id)" @keydown.enter.capture.stop="navigate('detail', event.event_id)" @keydown.space.capture.stop.prevent="navigate('detail', event.event_id)"><ProfilePhoto :src="event.image_url" :name="event.title" event-cover /></view>
           <view class="event-body">
             <text class="event-title" :data-interaction="!index ? 'events.openEvent.click.2' : null" :data-target="target('detail', event.event_id)">{{ event.title }}</text>
             <view class="event-info"><view class="events-icon"><SourceIcon name="events" :stroke-width="1.9" /></view><text>{{ event.date_label }}</text></view>
-            <view class="event-info event-location"><view class="events-icon"><SourceIcon name="location" /></view><text>{{ event.location }}</text></view>
+            <view class="event-info event-location"><view class="events-icon"><SourceIcon name="location" /></view><text>{{ event.location_label }}</text></view>
             <view class="event-participants" data-interaction="events.openParticipants.click.1" :data-target="target('detail', event.event_id)">
               <view v-if="event.participants.length" class="event-avatars"><view v-for="person in event.participants" :key="person.user_id" class="event-avatar"><UserAvatar :src="person.avatar_url" :name="person.user_name" /></view></view>
               <text class="event-count">{{ event.participant_count }} going · {{ event.available_count }} spaces left of {{ event.capacity }}</text>
             </view>
             <view class="event-actions">
               <view class="event-join" :class="{ 'event-join--joined': event.joined }" role="button" tabindex="0" :aria-disabled="event.join_disabled" :data-interaction="index ? 'events.m.join.click.1' : 'events.evJoinTap.click.1'" @click.stop="!event.join_disabled && open('join', event.event_id)" @keydown.enter.stop="!event.join_disabled && open('join', event.event_id)" @keydown.space.stop><text class="event-join-label">{{ event.join_label }}</text></view>
-              <view class="event-manage">
-                <view class="event-manage-link" data-interaction="events.openGroup.click.1" role="button" tabindex="0" @click.stop="navigate(event.joined ? 'group' : 'detail', event.event_id)" @keydown.enter.stop="navigate(event.joined ? 'group' : 'detail', event.event_id)">Event group chat</view>
-                <view class="event-manage-divider" />
-                <view class="event-manage-link" data-interaction="events.manageAttendance.click.1" role="button" tabindex="0" @click.stop="navigate(event.joined ? 'group' : 'detail', event.event_id)" @keydown.enter.stop="navigate(event.joined ? 'group' : 'detail', event.event_id)">Manage</view>
-              </view>
+              <text class="event-detail-link" data-interaction="events.openGroup.click.1" :data-target="target('detail', event.event_id)">View Detail -></text>
             </view>
           </view>
         </view>
@@ -166,12 +162,12 @@ watch(() => store.session.current_user_id, reset_transient)
 .events-title {
   display: block;
   margin-top: 26.718rpx;
-  font-size: 56rpx;
+  font-size: var(--tab-section-title-size);
   line-height: 1.15;
   font-weight: 800;
   letter-spacing: -0.01em;
 }
-.events-subtitle { display: block; margin-top: 15.267rpx; font-size: 32.443rpx; color: var(--cimoa-text-secondary); }
+.events-subtitle { display: block; margin-top: 15.267rpx; font-size: var(--tab-section-subtitle-size); color: var(--cimoa-text-secondary); }
 .events-tabs { display: flex; gap: 19.084rpx; margin-top: 34.351rpx; overflow-x: auto; overflow-y: hidden; }
 .events-chip {
   position: relative;
@@ -180,7 +176,7 @@ watch(() => store.session.current_user_id, reset_transient)
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  min-height: 99.237rpx;
+  min-height: 87.237rpx;
   padding: 0 38.168rpx;
   border-radius: 49.618rpx;
   background: var(--cimoa-surface-card);
@@ -298,18 +294,14 @@ watch(() => store.session.current_user_id, reset_transient)
 .event-join[data-touch-state='pressed']:not([aria-disabled='true'])::after, .event-join[data-touch-state='held']:not([aria-disabled='true'])::after { animation: events-action-sheen calc(var(--events-press-out) * 2) ease-out both; }
 .event-join--joined { color: var(--cimoa-status-event-joined-ink); background: var(--cimoa-status-connected-bg); box-shadow: none; }
 .event-join[aria-disabled='true'] { color: var(--cimoa-text-auth-placeholder); background: var(--cimoa-surface-splash-track); box-shadow: none; cursor: default; }
-.event-manage {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 22.901rpx;
+.event-detail-link {
+  display: block;
   margin-top: 22.901rpx;
-  font-size: 34rpx;
+  text-align: center;
+  color: var(--cimoa-text-secondary);
+  font-size: 28rpx;
   font-weight: 600;
 }
-.event-manage-link { color: var(--cimoa-text-event-link); }
-.event-manage-link:last-child { color: var(--cimoa-text-tertiary); }
-.event-manage-divider { width: 1px; height: 26.718rpx; background: var(--cimoa-surface-border); }
 .events-state {
   display: flex;
   flex-direction: column;

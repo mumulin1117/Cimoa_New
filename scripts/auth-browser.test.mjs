@@ -34,7 +34,7 @@ try {
   await page.locator('.page-transition').evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)))
   assert.equal(await saved(), null)
   assert.equal(await page.locator('.brand-tagline').count(), 0)
-  assert.ok(Math.abs((await page.locator('.brand-arc').boundingBox()).width - 81) < 1)
+  assert.ok(Math.abs((await page.locator('.brand-logo').boundingBox()).width - 81) < 1)
   await page.screenshot({ path: path.join(output, 'splash.png') })
   check('fresh launch renders source brand/progress without authenticating or writing storage')
   {

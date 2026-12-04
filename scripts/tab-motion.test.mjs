@@ -130,11 +130,12 @@ test('subscribers may mount/unmount across replacement and failures in presentat
   assert.equal(changes, 1); assert.equal(after.length, 1)
   assert.equal(after[0].busy, false)
 })
-test('the bar preserves the source capsule and safe area; the light is separate and aria-current follows the route', () => {
+test('导航栏保留安全区，三个按钮共用正方形选中态尺寸，当前项跟随路由', () => {
   const source = fs.readFileSync(new URL('../src/components/CustomTabBar.vue', import.meta.url), 'utf8')
-  assert.match(source, /height: 118\.321rpx/)
-  assert.match(source, /53\.435rpx \+ var\(--app-safe-bottom\)/)
-  assert.match(source, /width: 99\.237rpx; height: 99\.237rpx/)
+  assert.match(source, /height: 98rpx/)
+  assert.match(source, /padding: 0 38\.168rpx var\(--app-safe-bottom\)/)
+  assert.match(source, /--tab-selection-inset: 15\.267rpx/)
+  assert.match(source, /\.tab__light, \.tab__circle \{\s*height: calc\(100% - 2 \* var\(--tab-selection-inset\)\);\s*aspect-ratio: 1;/)
   assert.match(source, /class="tab__light-track" aria-hidden="true"/)
   assert.match(source, /:aria-current="active === tab\.path \? 'page' : undefined"/)
   assert.match(source, /active\.value = current_route\(\)/)

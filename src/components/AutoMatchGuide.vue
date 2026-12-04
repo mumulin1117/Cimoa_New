@@ -7,10 +7,10 @@ defineProps({ open: { type: Boolean, default: false }, step: { type: Number, def
 const emit = defineEmits(['next', 'back', 'skip', 'relayout'])
 const spotlight = ref(null)
 const steps = Object.freeze([
-  { title: 'Take your time', description: 'Meet someone from your campus, starting with how they introduce themselves.', action: 'Show me how', icon: 'mic' },
-  { title: 'Introduce yourself once', description: 'Say a little about you, in your own words.', action: 'Next', icon: 'mic' },
-  { title: 'You decide after listening', description: 'Their photo comes into focus as you listen.', action: 'Next', icon: 'people' },
-  { title: 'A match is only the beginning', description: 'You both decide whether to talk.', action: 'Got it', icon: 'people' },
+  { title: 'Today on campus', description: 'When there’s a campus event today, tap it for details. Your connections are just below. The lightning button opens matching.', action: 'Explore matching', icon: 'lightning' },
+  { title: 'Who would you like to meet?', description: 'Tap the filter at the bottom right to choose your match preferences.', action: 'Next', icon: 'people' },
+  { title: 'Let them hear your introduction', description: 'Record or review your introduction before joining the pool. When you meet someone, listen to their story to reveal their photos.', action: 'Next', icon: 'mic' },
+  { title: 'You both decide', description: 'After listening, decide whether you want to connect. If you both accept, you can chat from Home.', action: 'Got it', icon: 'message' },
 ])
 defineExpose({ remeasure: () => spotlight.value?.remeasure() })
 </script>

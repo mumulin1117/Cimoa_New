@@ -1,0 +1,64 @@
+/* Packaging/progressive-enhancement additions; original design declarations stay intact. */
+[hidden] { display: none !important; }
+.support-actions { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 24px; }
+.support-actions a { text-decoration: underline; text-underline-offset: 4px; }
+@media print {
+  .header, footer, .info-back, .meet-motion, dialog { display: none !important; }
+  .legal-layout { display: block; }
+  .legal-contents { display: none; }
+  .info-page { max-width: none; padding: 0; }
+}
+
+.meet-copy .campus-lead {
+  max-width: 39ch;
+  margin: 0.8em auto 0;
+  font-size: clamp(1rem, 1.5vw, 1.25rem);
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+/* 首屏用实际的三阶段相册画面，给双语长标题留出独立的排版空间。 */
+#meet.meet-section {
+  display: grid;
+  grid-template-columns: minmax(0, 35rem) minmax(0, 20rem);
+  align-items: center;
+  justify-content: center;
+  gap: clamp(2rem, 7vw, 8rem);
+  height: auto;
+  margin-top: 0;
+  padding: clamp(2.5rem, 5vw, 5rem) max(6vw, 1.25rem);
+  color: #f8f6ff;
+  background: radial-gradient(ellipse at 82% 42%, #44226a 0%, transparent 56%), #110d24;
+}
+#meet .meet-copy { padding: 0; text-align: start; }
+#meet .meet-copy h1 { margin: 0; max-width: 12ch; font-size: clamp(2.7rem, 5.4vw, 5.4rem); line-height: 1.02; }
+#meet .campus-lead { margin: 1.25rem 0 0; line-height: 1.55; color: #e9e2f9; }
+#meet .meet-stores { justify-content: flex-start; margin-top: 1.5rem; }
+#meet .campus-cover {
+  display: block;
+  width: 100%;
+  max-width: 18.5rem;
+  height: auto;
+  justify-self: center;
+  border-radius: 1.1rem;
+  box-shadow: 0 1.25rem 4rem #08051199;
+}
+.feature-panel .feature-visual, .student-section .student-visual {
+  height: auto;
+  padding: 1.5rem;
+  overflow: visible;
+  background: #efedf9;
+}
+.feature-visual > img[src*="campus-"], .student-visual > img[src*="campus-"] {
+  width: min(100%, 16rem);
+  height: auto;
+  border: 0;
+  border-radius: .75rem;
+}
+.student-section .student-visual { display: grid; justify-items: center; gap: 1rem; }
+.student-section .student-caption { position: static; transform: none; max-width: 100%; }
+@media (max-width: 44rem) {
+  #meet.meet-section { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; padding: 2.25rem 1.25rem; }
+  #meet .meet-copy { max-width: 30rem; justify-self: center; }
+  #meet .campus-cover { max-width: 16rem; }
+}

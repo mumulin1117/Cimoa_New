@@ -2768,6 +2768,8 @@
       "voice.feed.retry",
       "voice.card.primary",
       "voice.card.profile",
+      "discover.person.next",
+      "discover.person.next.pull",
       "discover.voices.events",
       "photo.browse.drag.1",
       "photo.openMe.click.1",

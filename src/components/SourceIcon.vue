@@ -35,6 +35,7 @@ defineProps({ name: { type: String, required: true }, strokeWidth: { type: Numbe
       <template v-else-if="name === 'university'"><path d="M2 8.5l10-4.5 10 4.5-10 4.5zM6 10.8v4.4c0 1.4 2.7 2.8 6 2.8s6-1.4 6-2.8v-4.4M22 8.5v5" :stroke-width="strokeWidth || 1.9" /></template>
       <template v-else-if="name === 'goal-search'"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 20 20" /></template>
       <template v-else-if="name === 'filter'"><path d="M4 7h16M7 12h10M10 17h4" /></template>
+      <template v-else-if="name === 'history'"><path d="M3 4v5h5M3.8 8a8.5 8.5 0 1 1 .2 8M12 7.5V12l3.5 2" /></template>
       <template v-else-if="name === 'book'"><path d="M2.5 5.5c3.2-1 6.3-.7 9.5 1.2 3.2-1.9 6.3-2.2 9.5-1.2v13c-3.2-1-6.3-.7-9.5 1.2-3.2-1.9-6.3-2.2-9.5-1.2zM12 6.7v13" :stroke-width="strokeWidth || 1.9" /></template>
       <template v-else-if="name === 'puzzle'"><path d="M9.2 3.8a2.3 2.3 0 0 1 4.6 0V5H17a1 1 0 0 1 1 1v3.3h1.2a2.3 2.3 0 0 1 0 4.6H18V18a1 1 0 0 1-1 1h-3.3v-1.2a2.3 2.3 0 0 0-4.6 0V19H6a1 1 0 0 1-1-1v-3.4h1.2a2.3 2.3 0 0 0 0-4.6H5V6a1 1 0 0 1 1-1h3.2z" :stroke-width="strokeWidth || 1.9" /></template>
       <template v-if="name === 'more'"><circle cx="5" cy="12" r="1.9" fill="currentColor" stroke="none" /><circle cx="12" cy="12" r="1.9" fill="currentColor" stroke="none" /><circle cx="19" cy="12" r="1.9" fill="currentColor" stroke="none" /></template>
@@ -42,6 +43,8 @@ defineProps({ name: { type: String, required: true }, strokeWidth: { type: Numbe
       <template v-if="name === 'close'"><path d="M6 6l12 12M18 6 6 18" /></template>
       <template v-if="name === 'photo'"><rect x="2.5" y="5" width="19" height="15" rx="3" /><circle cx="8.5" cy="10.5" r="1.7" /><path d="m4 17 5-5 4 4 3-3 5 5" /></template>
       <template v-if="name === 'mic'"><rect x="9" y="2.5" width="6" height="11" rx="3" /><path d="M5.5 10.5v1a6.5 6.5 0 0 0 13 0v-1M12 18v3.5M8.5 21.5h7" /></template>
+      <template v-if="name === 'clock'"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></template>
+      <template v-if="name === 'message'"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H10l-6 2 1.5-5A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8.5 10h7M8.5 13.5h4.5"/></template>
       <template v-if="name === 'send'"><path d="M22 2 11 13M22 2 15 22l-4-9-9-4z" /></template>
       <template v-if="name === 'play'"><path d="m7 4 13 8-13 8z" fill="currentColor" stroke="none" /></template>
       <template v-if="name === 'pause'"><path d="M8 5v14M16 5v14" stroke-width="4" /></template>

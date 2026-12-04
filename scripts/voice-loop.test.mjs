@@ -16,33 +16,59 @@ function fixture(seed = create_seed()) {
   return { store, disk: () => disk }
 }
 
-test('两个 Discover 模式使用同一账号的校园、活动和持久化排序', () => {
+test('Find 沿用默认校园排序，旧分类不会限制可见人物', () => {
   const seed = create_seed()
-  const common = ['user_cimoa', 'user_bella']
-  for (const id of common) seed.memberships.push({ membership_id: 'test_' + id, event_id: 'event_picnic', user_id: id, status: 'joined', joined_at: Date.now() })
-  const { store, disk } = fixture(seed)
-  const voices = () => voice_feed(store.data, store.clock_ms, { discover: true })
-  assert.ok(store.update_discover_filter('campus', 'My university').success)
-  for (const list of [voices(), store.discover_people]) {
-    assert.ok(list.length)
-    assert.ok(list.every(row => row.university === 'HKUST'))
+  const { store } = fixture(seed)
+  const expected_voices = voice_feed(store.data, store.clock_ms).map(row => row.user_id)
+  const expected_people = store.discover_people.map(row => row.user_id)
+  const settings = seed.settings.find(row => row.owner_user_id === TEST_USER_ID)
+  settings.discover_filters = { campus: 'My university', event: 'Going to the same event', sort: 'Newest' }
+  const restored = fixture(seed).store
+  assert.ok(expected_voices.length > 1)
+  assert.deepEqual(voice_feed(restored.data, restored.clock_ms).map(row => row.user_id), expected_voices)
+  assert.deepEqual(restored.discover_people.map(row => row.user_id), expected_people)
+})
+
+test('新装与旧存档的人物学校一致，Find 与匹配按真实学校展示和筛选', () => {
+  const seed = create_seed()
+  const old = structuredClone(seed)
+  const legacy = {
+    jordan: ['HKUST'], alex: ['HKUST'], zoe: ['HKUST'], coco: ['HKUST', 'Clear Water Bay'],
+    anna: ['HKU', 'Pok Fu Lam'], bella: ['CUHK', 'Sha Tin'], grace: ['HKUST', 'Clear Water Bay'],
   }
-  assert.ok(store.update_discover_filter('campus', 'All').success)
-  assert.ok(store.update_discover_filter('event', 'Going to the same event').success)
-  const picnic = ['user_alex', 'user_bella', 'user_chloe', 'user_zoe']
-  assert.deepEqual(voices().map(row => row.user_id).sort(), picnic)
-  assert.deepEqual(store.discover_people.map(row => row.user_id), ['user_bella'])
-  assert.ok(store.update_discover_filter('event', 'All').success)
-  const campus_order = voices().map(row => row.user_id)
-  assert.ok(store.update_discover_filter('sort', 'Same event first').success)
-  const events_order = voices().map(row => row.user_id)
-  assert.notDeepEqual(events_order, campus_order)
-  assert.deepEqual(events_order.slice(0, picnic.length).sort(), picnic)
-  assert.ok(store.update_discover_filter('sort', 'Newest').success)
-  assert.notDeepEqual(voices().map(row => row.user_id), campus_order)
-  assert.notDeepEqual(voices().map(row => row.user_id), events_order)
-  assert.equal(fixture(disk()).store.discover_filters.sort, 'Newest')
-  assert.equal(store.update_discover_filter('sort', 'unknown').success, false)
+  for (const [slug, [university, location]] of Object.entries(legacy)) {
+    const person = old.users.find(row => row.user_id === 'user_' + slug)
+    person.university = university
+    if (location) person.location = location
+  }
+  const upgraded = upgrade_additive_data(old)
+  assert.deepEqual(upgraded, upgrade_additive_data(seed))
+  assert.deepEqual(upgrade_additive_data(upgraded), upgraded)
+  const { store } = fixture(old)
+  const schools = store.discover_voices.map(person => person.university)
+  assert.ok(new Set(schools.slice(0, 5)).size >= 4)
+  assert.ok(schools.includes('UC Berkeley') && schools.includes('CityU'))
+  for (const university of ['CityU', 'UCLA', 'My university']) {
+    assert.ok(store.update_match_preferences({ university }).success)
+    const candidates = match_candidates(store.data, store.clock_ms)
+    assert.ok(candidates.length > 0)
+    const campus = university === 'My university' ? store.current_user.university : university
+    assert.ok(candidates.every(person => person.university === campus))
+  }
+
+  const person = slug => old.users.find(row => row.user_id === 'user_' + slug)
+  person('coco').location = 'My neighborhood'
+  person('anna').university = 'My university name'
+  person('bella').deleted = true
+  old.accounts.push({ ...old.accounts[0], account_id: 'account_alex', user_id: 'user_alex', email: 'alex@example.edu' })
+  const protectedData = upgrade_additive_data(old)
+  const restored = slug => protectedData.users.find(row => row.user_id === 'user_' + slug)
+  assert.equal(restored('coco').university, 'HKBU')
+  assert.equal(restored('coco').location, 'My neighborhood')
+  assert.equal(restored('anna').university, 'My university name')
+  assert.equal(restored('anna').location, 'Pok Fu Lam')
+  assert.equal(restored('bella').university, 'CUHK')
+  assert.equal(restored('alex').university, 'HKUST')
 })
 
 test('Liam 符合默认偏好，严格兴趣、性别、语言、目标均影响候选', () => {

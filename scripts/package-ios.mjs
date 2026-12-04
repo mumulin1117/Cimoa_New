@@ -7,8 +7,8 @@ import { campusHeritageBundle, campusHeritagePathway, facultyHeritageFiles } fro
 const root = path.resolve(import.meta.dirname, '..')
 const source = path.join(root, 'dist/build/h5')
 const resourceDirectories = [
-  path.join(root, 'ios/cimoaNeapo/CimomusicOrientationPathfinder'),
-  path.join(root, 'ios/cimoaNeapo/Cimoa/CimomusicOrientationPathfinder'),
+  path.join(root, 'CimomusicOrientationPathfinder'),
+  path.join(root, 'Cimoa/CimomusicOrientationPathfinder'),
 ]
 const walk = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry => entry.isDirectory() ? walk(path.join(dir, entry.name)) : [path.join(dir, entry.name)])
 if (!fs.existsSync(path.join(source, 'index.html'))) throw Error('Build H5 before packaging iOS.')

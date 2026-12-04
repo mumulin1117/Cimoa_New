@@ -54,11 +54,13 @@ test('private media decoding cannot publish across a new login for the same owne
   let decoded
   configure_store_runtime(store, { inspect_media: () => new Promise(resolve => { decoded = resolve }), media: { put: async(id,blob) => blobs.set(id,blob), delete: async id => blobs.delete(id) } })
   const count = store.data.messages.length
+  const original_media = clone_data(store.data.media_files)
   const sending = store.send_direct_message('conversation_chloe','',{ kind:'audio',blob:new Blob(['recording'],{type:'audio/wav'}),duration_ms:1500 },'new-login-race')
   store.logout(); store.data.session = { ...session, expires_at: session.expires_at + 1 }
   decoded({ duration_ms:1500 })
   assert.equal((await sending).success,false)
-  assert.equal(store.data.messages.length,count); assert.equal(blobs.size,0); assert.equal(store.data.media_files.length,0)
+  assert.equal(store.data.messages.length,count); assert.equal(blobs.size,0)
+  assert.deepEqual(clone_data(store.data.media_files), original_media)
 })
 function fixture(saved = create_seed(epoch)) {
   let fail = false, writes = 0, now = epoch

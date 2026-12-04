@@ -72,17 +72,20 @@ const canonical = value => String(value).replace(/[’‘]/g, "'").replace(/[“
 const translations = { ...fr, ...fr_extra, ...fr_data, ...fr_feedback, ...fr_final }
 const normalized = new Map(Object.entries(translations).map(([key, value]) => [canonical(key), value]))
 const escape_pattern = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+// 优先匹配完整句式，避免通用后缀截走更具体的计数或提示。
 const templates = Object.entries(translations).filter(([key]) => /\{\w+\}/.test(key)).map(([key, value]) => {
   const names = [...key.matchAll(/\{(\w+)\}/g)].map(match => match[1])
   const pattern = new RegExp('^' + canonical(key).split(/\{\w+\}/).map(escape_pattern).join('(.+?)') + '$', 'i')
-  return { names, pattern, value }
-})
+  return { names, pattern, value, literal_length: key.replace(/\{\w+\}/g, '').length }
+}).sort((first, second) => second.literal_length - first.literal_length)
+// 人名、曲名和艺人名按原文插入，避免把专有名词译成普通标签。
+const verbatim_parameters = new Set(['name', 'song', 'artist'])
 const find_translation = source => {
   const exact = translations[source] || normalized.get(canonical(source))
   if (exact) return exact
   for (const { names, pattern, value } of templates) {
     const match = source.replace(/[’‘]/g, "'").replace(/[“”]/g, '"').match(pattern)
-    if (match) return interpolate(value, Object.fromEntries(names.map((name, index) => [name, name === 'name' ? match[index + 1] : t(match[index + 1])])))
+    if (match) return interpolate(value, Object.fromEntries(names.map((name, index) => [name, verbatim_parameters.has(name) ? match[index + 1] : t(match[index + 1])])))
   }
   const punctuation = source.match(/^(.*?)([.!?…])$/)
   if (punctuation) {

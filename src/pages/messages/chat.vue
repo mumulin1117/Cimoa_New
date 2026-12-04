@@ -15,7 +15,7 @@ import ProfilePhoto from '@/components/ProfilePhoto.vue'
 import EventAudio from '@/components/EventAudio.vue'
 import EventConfirmDialog from '@/components/EventConfirmDialog.vue'
 import EventActionLoading from '@/components/EventActionLoading.vue'
-import SafetyActionsSheet from '@/components/SafetyActionsSheet.vue'
+import SafetyActionsMiniSheet from '@/components/SafetyActionsMiniSheet.vue'
 import ConnectionIcon from '@/components/ConnectionIcon.vue'
 import ChatImageConfirmDialog from '@/components/ChatImageConfirmDialog.vue'
 import ChatActionLoading from '@/components/ChatActionLoading.vue'
@@ -106,14 +106,6 @@ const open_report = async () => {
   sheet.value = ''
   try { await frame.value.navigate_forward(`/pages/safety/report-user?target_user_id=${encodeURIComponent(participant.value.user_id)}&context_id=${encodeURIComponent(conversation_id.value)}`) } catch (cause) { error.value = cause.message }
 }
-const toggle_mute = async () => {
-  if (is_loading.value || access_error.value) return
-  error.value = ''
-  request_kind.value = 'mute'
-  const result = await run_with_loading(() => store.set_direct_muted(participant.value.user_id, !muted.value))
-  if (!active.value || result.reason === 'cancelled') return
-  if (!result.success) error.value = result.message
-}
 const confirm_block = async () => {
   if (is_loading.value || access_error.value) return
   error.value = ''
@@ -155,7 +147,7 @@ const open_voice = () => { if (!locked.value && !access_error.value) { error.val
             <view class="chat-heading"><text>{{ participant_first_name }}</text><view class="chat-connection-status"><view class="chat-status-dot" /><text>Connected{{ muted ? ' · Muted' : '' }}</text></view></view>
           </view>
           <view class="chat-round chat-call" role="button" tabindex="0" aria-label="Start video call" :aria-disabled="locked || !conversation.can_call" :aria-busy="is_loading && request_kind === 'call'" data-interaction="chat.startCall.click.1" @click="start_call" @keydown.enter="start_call"><ChatActionLoading :visible="is_loading && request_kind === 'call'" label="Starting call" /><view v-show="!is_loading || request_kind !== 'call'" class="chat-icon"><ConnectionIcon name="video" /></view></view>
-          <view class="chat-round" role="button" tabindex="0" aria-label="Safety actions" data-interaction="chat.openSafety.click.1" @click="!locked && (sheet = 'safety'); error = ''" @keydown.enter="!locked && (sheet = 'safety'); error = ''"><view class="chat-icon"><ConnectionIcon name="more" /></view></view>
+          <view class="chat-round" role="button" tabindex="0" aria-label="Safety actions" :aria-disabled="locked" data-interaction="chat.openSafety.click.1" @click="!locked && (sheet = 'safety'); error = ''" @keydown.enter="!locked && (sheet = 'safety'); error = ''"><view class="chat-icon"><SourceIcon name="more" /></view></view>
         </template>
       </view>
     </template>
@@ -191,7 +183,7 @@ const open_voice = () => { if (!locked.value && !access_error.value) { error.val
 
     <template #overlays>
       <ChatImageConfirmDialog :open="sheet === 'image' && !!photo_src" :src="photo_src" @close="close_sheet" />
-      <SafetyActionsSheet :open="['safety', 'block'].includes(sheet)" :mode="sheet === 'block' ? 'block' : 'menu'" :user-name="participant?.user_name" :muted="muted" :busy="is_loading" :error="error" @close="close_sheet" @view-profile="open_profile" @toggle-mute="toggle_mute" @report="open_report" @open-block="sheet = 'block'; error = ''" @confirm-block="confirm_block" />
+      <SafetyActionsMiniSheet :open="['safety', 'block'].includes(sheet)" :mode="sheet === 'block' ? 'block' : 'menu'" :user-name="participant?.user_name" :busy="is_loading" :error="error" @close="close_sheet" @report="open_report" @open-block="sheet = 'block'; error = ''" @confirm-block="confirm_block" />
       <ChatVoiceConfirmDialog :open="sheet === 'voice'" :participant="participant" :recording="recording" :busy="media_busy" :processing="media_processing" :sending="sending" :seconds="seconds" :media="media" :error="error" @close="close_sheet" @record="recording ? stop_recording() : start_recording()" @send="send(true)" />
       <EventConfirmDialog :open="sheet === 'media'" :busy="is_loading" label="Send photo?" close-interaction="chat.media.close.click.1" style="--event-dialog-bottom: var(--app-safe-bottom);" @close="close_sheet">
         <text class="event-dialog-title">Send photo?</text>
@@ -200,7 +192,7 @@ const open_voice = () => { if (!locked.value && !access_error.value) { error.val
         <view v-if="media" class="event-dialog-primary chat-media-send" role="button" tabindex="0" :aria-disabled="is_loading || media_busy" :aria-busy="sending" data-interaction="chat.media.send.click.1" @click="send(true)" @keydown.enter="send(true)"><ChatActionLoading :visible="sending" :label="media.kind === 'image' ? 'Sending photo' : 'Sending voice message'" /><text>Send {{ media.kind === 'image' ? 'photo' : 'voice message' }}</text></view>
         <view class="event-dialog-secondary" role="button" tabindex="0" :aria-disabled="is_loading" data-interaction="chat.media.close.click.2" @click="close_sheet" @keydown.enter="close_sheet">Cancel</view>
       </EventConfirmDialog>
-      <EventActionLoading :visible="is_loading && ['block', 'mute'].includes(request_kind)" :label="request_kind === 'block' ? 'Blocking account…' : 'Updating notification preferences…'" />
+      <EventActionLoading :visible="is_loading && request_kind === 'block'" label="Blocking account…" />
     </template>
   </SecondaryPageFrame>
 </template>
@@ -263,7 +255,7 @@ const open_voice = () => { if (!locked.value && !access_error.value) { error.val
   display: block;
   overflow: hidden;
   color: var(--cimoa-text-title);
-  font-size: 40rpx;
+  font-size: var(--app-navigation-title-size);
   font-weight: 600;
   letter-spacing: -0.01em;
   text-overflow: ellipsis;

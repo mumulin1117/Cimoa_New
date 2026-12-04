@@ -29,6 +29,7 @@ export function event_card(data, event, now) {
     join_disabled: !is_joined && (ended || available_count === 0), join_label: is_joined ? 'Joined' : ended ? 'Event ended' : available_count === 0 ? 'Event full' : 'Join event',
     participants: clone_data(participants.slice(0, 4)), available_count,
     date_label: `${day_label} · ${time}`, time_zone_label: zone,
+    location_label: [event.university, event.location].filter(Boolean).join(' · '),
     conversation_id: joined(data, event.event_id) ? data.conversations.find(row => row.kind === 'group' && row.event_id === event.event_id)?.conversation_id || null : null }
 }
 export function event_feed(data, now, tab = active_event_tab(data)) {
@@ -72,7 +73,7 @@ export function event_detail(data, id, now) {
     attendance_label: `${event.participant_count} of ${event.capacity} going`,
     schedule: (event.schedule || []).map(item => ({ ...item, time_label: clock(event.starts_at + item.offset_minutes * 60000) })),
     notes, note_chips: notes.map(label => ({ label, emoji: note_icons[label] || '' })),
-    share_text: [event.title, `${event.date_label} (${zone})`, event.location, event.description].filter(Boolean).join('\n') }
+    share_text: [t(event.title), `${event.date_label} (${zone})`, t(event.location_label), t(event.description)].filter(Boolean).join('\n') }
 }
 export function my_event_groups(data, now) {
   const rows = data.events.filter(row => joined(data, row.event_id)).map(row => event_card(data, row, now))

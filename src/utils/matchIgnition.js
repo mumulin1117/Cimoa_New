@@ -21,4 +21,4 @@ export function land_match_ignition(element, context, now = Date.now()) {
   match_ignition.value = { ...cue, stage: 'arrival', bounds: { left: bounds.left, top: bounds.top, width: bounds.width, height: bounds.height }, duration: cue.deadline - now }
   return true
 }
-export const land_match_ignition_for_entry = context => land_match_ignition(globalThis.document?.querySelector('.auto-match-index .am-1469-8'), context)
+export const land_match_ignition_for_entry = context => land_match_ignition(globalThis.document?.querySelector('.auto-match-index [role="heading"]'), context)

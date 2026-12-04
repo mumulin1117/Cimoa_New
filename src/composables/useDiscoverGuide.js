@@ -77,11 +77,11 @@ export function use_discover_guide(page, options) {
   }
   const next = () => {
     if (busy.value || !open.value || next_disabled.value) return
+    if (step.value === store.discover_guide_last_step) return finish('completed')
     if (step.value === 0) return navigate(1, options.open_profile)
     if (step.value === 1) return navigate(2, options.return_discover)
     if (step.value === 2) return navigate(3, options.open_intro)
     if (step.value === 4) return navigate(5, options.open_answer)
-    if (step.value === 6) return finish('completed')
     error.value = ''; store.move_discover_guide(step.value + 1, store.auth_context)
   }
   const back = () => {
@@ -94,6 +94,13 @@ export function use_discover_guide(page, options) {
   }
   const interrupt = () => { generation++; presented.value = false; cancel_loading(); navigating.value = false; error.value = '' }
   watch(() => [options.ready.value, options.available?.() ?? true, visible.value, foreground.value, store.auth_context, store.discover_guide.eligible, store.discover_guide.target_available, busy.value], prepare, { immediate: true, flush: 'post' })
+  watch(() => options.user_id?.(), () => {
+    if (page !== 'discover') return
+    if (store.discover_guide_session && !same_target()) store.cancel_discover_guide(store.auth_context)
+    interrupt()
+    route_synced = false
+    prepare()
+  }, { flush: 'post' })
   watch(step, () => { if (page === 'select' && visible.value && !navigating.value) { presented.value = false; prepare() } }, { flush: 'sync' })
   watch(() => store.auth_context, () => { interrupt(); route_synced = false }, { flush: 'sync' })
   const visibility_changed = () => { foreground.value = document.visibilityState !== 'hidden'; if (!foreground.value) interrupt(); else prepare() }

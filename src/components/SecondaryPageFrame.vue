@@ -10,7 +10,7 @@ import { use_stack_surface } from '@/composables/useStackSurface.js'
 import { frame_scope_attributes } from '@/utils/frameScope.js'
 
 defineOptions({ inheritAttrs: false })
-defineProps({ duration: { type: Number, default: null }, scrollLocked: Boolean, scrollIntoView: String, overlayHeader: Boolean, reducedFade: Boolean, contentMotion: Boolean, surfaceMotion: Boolean })
+defineProps({ duration: { type: Number, default: null }, scrollLocked: Boolean, scrollIntoView: String, scrollOwnsBottomSafeArea: Boolean, overlayHeader: Boolean, reducedFade: Boolean, contentMotion: Boolean, surfaceMotion: Boolean })
 const emit = defineEmits(['scroll', 'resize', 'presented', 'revealing'])
 const store = use_app_store(), transition = ref(null), scroll_element = ref(null), root = ref(null), depth = ref(route_depth()), instance = getCurrentInstance()
 const stack = use_stack_surface({ element: () => root.value?.$el || root.value })
@@ -45,10 +45,13 @@ defineExpose({
     <TopSafeArea v-if="!overlayHeader" />
     <PageTransition ref="transition" :duration="duration" :reduced-fade="reducedFade" :content-motion="contentMotion && !stack.suppress.value" :surface-motion="surfaceMotion || stack.suppress.value" :native-motion="stack.eligible.value" @presented="emit('presented')" @revealing="emit('revealing')">
       <view class="secondary-page-header"><slot name="header" /></view>
-      <scroll-view ref="scroll_element" class="secondary-page-scroll" :scroll-y="!scrollLocked" :scroll-into-view="scrollIntoView" :show-scrollbar="false" @scroll="$emit('scroll', $event)"><slot /></scroll-view>
+      <scroll-view ref="scroll_element" class="secondary-page-scroll" :scroll-y="!scrollLocked" :scroll-into-view="scrollIntoView" :show-scrollbar="false" @scroll="$emit('scroll', $event)">
+        <slot />
+        <BottomSafeArea v-if="scrollOwnsBottomSafeArea" />
+      </scroll-view>
       <slot name="footer" />
     </PageTransition>
-    <BottomSafeArea />
+    <BottomSafeArea v-if="!scrollOwnsBottomSafeArea" />
     <slot name="overlays" />
   </view>
   </Teleport>

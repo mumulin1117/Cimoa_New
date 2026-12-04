@@ -48,9 +48,9 @@ export async function discover_cursor_regression({ ids, empty_home = false }) {
     await delay(400); assert(current() === selected, 'Old timer advanced a hidden deck')
     checks.push('Cancellation and Tab interruption during drag / exit keep the last settled card and clean up interaction state')
     if (empty_home) {
-      await tab('Home'); click('home.exploreDiscover.click.1'); await wait(() => front()); await delay(310)
-      assert(current() === selected, 'Explore People reset the cursor')
-      checks.push('Home empty-state Explore People restores the last browsed card without reseeding the pool')
+      await tab('Home'); await tab('Discover')
+      assert(current() === selected, 'Returning from empty Home reset the cursor')
+      checks.push('The Discover tab restores the last browsed card from empty Home')
     }
     assert(localStorage.getItem(key) === before && writes === 0, 'Browsing wrote business data')
     assert(!navigation_loading, 'Tab navigation showed Loading or repeated a skeleton')

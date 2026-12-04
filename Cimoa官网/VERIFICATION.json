@@ -1,0 +1,227 @@
+{
+  "static": {
+    "status": "passed",
+    "generated_at": "2026-12-04T04:21:23.544Z",
+    "scope": "Offline static deployment structure and reference checks; not a legal, hosting or email-delivery approval.",
+    "origin": "https://cimoabeam.online",
+    "checks": 6561,
+    "expected_pages": 14,
+    "checked_pages": 14,
+    "checked_references": 431,
+    "checked_anchors": 62,
+    "pages": [
+      {
+        "path": "index.html",
+        "language": "fr",
+        "title": "Cimoa – Voix du campus",
+        "readable_characters": 5192,
+        "bytes": 16399,
+        "sha256": "f87071b8e09df2a589afacb8d9e9796268890abcfb7066fac74ef46f7fa23c3f"
+      },
+      {
+        "path": "about.html",
+        "language": "fr",
+        "title": "À propos — Cimoa",
+        "readable_characters": 1985,
+        "bytes": 6539,
+        "sha256": "1689c15b4d715c71128bee80cbe4c58f67ae0e1c68fa5f2cae839812834fa9fa"
+      },
+      {
+        "path": "privacy.html",
+        "language": "fr",
+        "title": "Politique de confidentialité — Cimoa",
+        "readable_characters": 6824,
+        "bytes": 12603,
+        "sha256": "58c84842d4b9af8bdca46be596a13b071f92c48e9f1acc8c0e5c5e46245eaaf0"
+      },
+      {
+        "path": "terms.html",
+        "language": "fr",
+        "title": "Conditions d’utilisation — Cimoa",
+        "readable_characters": 6054,
+        "bytes": 11670,
+        "sha256": "0e137d1cf23d46f5ed1094db065d4f0b55970587fa6c4ab64f7d669c2862d611"
+      },
+      {
+        "path": "support.html",
+        "language": "fr",
+        "title": "Assistance — Cimoa",
+        "readable_characters": 2825,
+        "bytes": 7678,
+        "sha256": "5e802c6770e1d28f409334f754c57e9e42aa477e161f4254929bba2d7ae88272"
+      },
+      {
+        "path": "safety.html",
+        "language": "fr",
+        "title": "Sécurité de la communauté — Cimoa",
+        "readable_characters": 2377,
+        "bytes": 7140,
+        "sha256": "76c24733da7e9cc8544a691ef82df3f6c36aa7fcc9cfc03d20821d4e9626c0e0"
+      },
+      {
+        "path": "404.html",
+        "language": "fr",
+        "title": "Page introuvable — Cimoa",
+        "readable_characters": 1060,
+        "bytes": 5397,
+        "sha256": "d7e1f59644b99db53a54864289deec3ce34f8e4142259f89897991863d638bfd"
+      },
+      {
+        "path": "en/index.html",
+        "language": "en",
+        "title": "Cimoa – Campus Voices",
+        "readable_characters": 4283,
+        "bytes": 15233,
+        "sha256": "b605b5726c315260b22b49cdd20dfcf56105171e09f796ef4259b706b649ce04"
+      },
+      {
+        "path": "en/about.html",
+        "language": "en",
+        "title": "About Cimoa — Cimoa",
+        "readable_characters": 1720,
+        "bytes": 6261,
+        "sha256": "a9c4051c7fd633839e66bc50e2fe6491c8d75307cfd3706600d4a01f3d82f955"
+      },
+      {
+        "path": "en/privacy.html",
+        "language": "en",
+        "title": "Privacy Policy — Cimoa",
+        "readable_characters": 6251,
+        "bytes": 11775,
+        "sha256": "f67fbdbf2adefa15426a38d2ea6564e3083dee1084f32b26649b25cde99e27c6"
+      },
+      {
+        "path": "en/terms.html",
+        "language": "en",
+        "title": "Terms of Use — Cimoa",
+        "readable_characters": 5243,
+        "bytes": 10622,
+        "sha256": "5195a734ee451ae1ad1831bc755f3177e7c5fb6363d8e1c0e88463ad00fab1ab"
+      },
+      {
+        "path": "en/support.html",
+        "language": "en",
+        "title": "Support — Cimoa",
+        "readable_characters": 2281,
+        "bytes": 6988,
+        "sha256": "b330ecc265300cb21bb094fe4a9789f7a582a307d00beecf8cfd92d9a16b55a3"
+      },
+      {
+        "path": "en/safety.html",
+        "language": "en",
+        "title": "Community Safety — Cimoa",
+        "readable_characters": 1949,
+        "bytes": 6560,
+        "sha256": "dccc4d3245ee0a00578948c402982c36db39aca8bba72148c694f6f1009137bd"
+      },
+      {
+        "path": "en/404.html",
+        "language": "en",
+        "title": "Page not found — Cimoa",
+        "readable_characters": 857,
+        "bytes": 5153,
+        "sha256": "51c16b830bc499035a3ff382bab071c92f407d021549766c36346a21a1c51225"
+      }
+    ],
+    "errors": [],
+    "warnings": []
+  },
+  "browser": {
+    "status": "passed",
+    "tests": [
+      {
+        "width": 1440,
+        "language": "fr"
+      },
+      {
+        "width": 1440,
+        "language": "en"
+      },
+      {
+        "width": 393,
+        "language": "fr"
+      },
+      {
+        "width": 393,
+        "language": "en"
+      },
+      {
+        "width": 320,
+        "language": "fr"
+      },
+      {
+        "width": 320,
+        "language": "en"
+      }
+    ],
+    "errors": [],
+    "checks": [
+      "layout",
+      "image decoding and language",
+      "feature tabs",
+      "FAQ",
+      "availability dialog",
+      "language switch"
+    ]
+  },
+  "browserRegression": {
+    "passed": true,
+    "checks": [
+      "英法首页在桌面和手机宽度下正确加载五组本地化截图",
+      "All three feature panels, arrow/Home/End keyboard semantics and native FAQ interaction remain functional",
+      "Mobile menu and download-availability dialog preserve Escape, focus return and background interaction isolation",
+      "Policies have real direct paths, working contents anchors and matching French/English navigation through refresh",
+      "Previously distributed hash policy URLs migrate to the corresponding real document and section",
+      "Support/safety/legal pages and self-hosted resources render without overflow at 320, 393 and 1440px under the supplied CSP",
+      "All 14 pages expose real readable HTML with JavaScript disabled",
+      "Denied preference access does not prevent rendering or language navigation"
+    ],
+    "visual": [
+      {
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "language": "en",
+        "screenshot": "home-en-1440.png"
+      },
+      {
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "language": "fr",
+        "screenshot": "home-fr-1440.png"
+      },
+      {
+        "viewport": {
+          "width": 393,
+          "height": 852
+        },
+        "language": "en",
+        "screenshot": "home-en-393.png"
+      },
+      {
+        "viewport": {
+          "width": 393,
+          "height": 852
+        },
+        "language": "fr",
+        "screenshot": "home-fr-393.png"
+      }
+    ],
+    "errors": [],
+    "csp": [],
+    "externalRequests": [],
+    "serverStarted": false,
+    "deployed": false
+  },
+  "mandatoryChecks": {
+    "conventions": "passed",
+    "diffWhitespace": "passed",
+    "h5IsolatedBuild": "passed"
+  },
+  "appBusinessCodeChanged": false,
+  "deployed": false,
+  "legalReleaseApproved": false
+}
