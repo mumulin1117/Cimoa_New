@@ -1,0 +1,54 @@
+{
+  "source_viewport": "393 × 852",
+  "browser_viewport": "320 × 568",
+  "native": "iPhone 17 Pro Simulator, iOS 26.5, WKWebView",
+  "native_capture_pixels": "1206 × 2622",
+  "native_probe": {
+    "records": [
+      {
+        "name": "Chat → report → original chat",
+        "pass": true,
+        "route": "#/pages/messages/chat?conversation_id=conversation_chloe"
+      },
+      {
+        "name": "Settings → history → detail → support → same detail → history → settings",
+        "pass": true,
+        "route": "#/pages/settings/index"
+      },
+      {
+        "name": "Missing report cannot access detail",
+        "pass": true,
+        "route": "#/pages/safety/report-detail?report_id=missing"
+      },
+      {
+        "name": "Final report detail capture",
+        "pass": true,
+        "route": "#/pages/safety/report-detail?report_id=qa_legacy"
+      }
+    ],
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148"
+  },
+  "browser": {
+    "reports-list": {
+      "result": "passed",
+      "checks": [
+        "Settings opens the Store-backed Submitted Reports empty state and Back restores Settings",
+        "Report rows are newest-first, retain raw subjects after blocking, wrap long content and never claim moderation status",
+        "Each row opens its canonical detail without changing local records, Back restores the list, and refresh preserves both rows",
+        "Expired sessions expose no private report rows and offer account-entry recovery"
+      ],
+      "errors": []
+    },
+    "report-detail": {
+      "result": "passed",
+      "checks": [
+        "Report detail renders the exact local subject, category, date, status, reference and long description without moderation claims",
+        "Contact Support opens the real local support page without a fake request, refresh restores the same report and Back restores its list owner",
+        "Event reports and empty optional descriptions use the same canonical detail contract",
+        "Forged report identifiers expose no private detail",
+        "Expired sessions expose no report detail and provide account-entry recovery"
+      ],
+      "errors": []
+    }
+  }
+}
