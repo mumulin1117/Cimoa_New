@@ -42,3 +42,11 @@ Profile、Settings、Verification、Reverify、Coin Center、Spend Failed 已生
 ## 改动文件
 
 页面位于 `src/pages/profile/`、`settings/`、`safety/`、`coins/`，协议返回适配位于 `src/pages/legal/`。共享实现包括 `ProfileBioConfirmDialog.vue`、`ProfileEditorFrame.vue`、`useAccountScope.js`、`useProfileEditor.js`、`useEventMedia.js`、`profileEditing.js`、`profilePreferences.js`、`coinSelectors.js`、`store.js`、`iapBridge.js`、`coinReturnContext.js`、`legalNavigation.js`、主题与动效配置。完整任务文件列表在机器验收清单中；构建产物为 `dist/build/h5/`，由打包脚本同步原生资源。
+
+## 2026-12-04 复测
+
+- Settings。切到法语后当页即更新；刷新、返回设置均保留。隐私设置可打开，旧用例仍按 Voice Match only 文案找入口。 全模块待验。隐私页实际文案为 Meet someone new only；仍需逐项验真网络、系统权限及宿主返回。 [十字段与证据](./final-checks/close-page-acceptance.md#settings)。
+- Coins。Chrome 与 WK 进入金币中心。当前浏览器没有商品；购买入口禁用，恢复用例无法取得可信交易。 全模块待验。缺可用 StoreKit 商品及沙盒交易的购买、恢复、对账证据。 [十字段与证据](./final-checks/close-page-acceptance.md#coins)。
+- Safety。历史列表、详情及帮助往返已闭环。个人和活动举报均有理由校验、重复点击防护、来源返回及历史无新增证据。 全模块待验。两个历史子页已 verified。模块其余入口仍需统一复核跨模块拉黑失败恢复与举报来源变体。 [十字段与证据](./final-checks/close-page-acceptance.md#safety)。
+
+举报历史与举报详情分别通过完整验收，见[独立路由证据](./final-checks/close-page-acceptance.md#两张完成验收的安全页)。

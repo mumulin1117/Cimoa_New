@@ -1,5 +1,31 @@
 # Cimoa 阶段五页面还原状态
 
+## 2026-12-04 当前状态
+
+模块和独立子页分别计数。12 个模块的 verified 为 0 → 0；单独验收的举报历史、举报详情由 pending → verified，独立页面净增 2。当前 in_progress 为 0。原有统计保留在下方的带日期记录中。partial 表示当次仅有部分交互的本地回归。
+
+| 顺序 | 页面 | status | local_acceptance | full_acceptance | 证据与下一门槛 |
+|---|---|---|---|---|---|
+| 1 | Home | pending | passed | pending | 缺当前宿主对 Home 的各类卡片、请求和匹配返回的完整回归。 [验收](./cimoa-stage5-home-acceptance.md) |
+| 2 | Discover | pending | passed | pending | 需完整回归宿主的手势、播放中断、账号切换和所有空态。 [验收](./cimoa-stage5-discover-acceptance.md) |
+| 3 | Events | pending | passed | pending | 旧详情用例在返回与刷新交叠时停在报名成功页；需对当前宿主补测取消报名、容量变化及丢失群权限。 [验收](./cimoa-stage5-events-acceptance.md) |
+| 4 | Profile | pending | passed | pending | 实体麦克风、相机成功路径及大学重新认证仍缺。 [验收](./cimoa-stage5-profile-acceptance.md) |
+| 5 | Messages | pending | partial | pending | 通话及语音权限的真实成功与中断尚待验收。 [验收](./cimoa-messaging-acceptance.md) |
+| 6 | 认识新朋友 | pending | partial | pending | 生产匹配服务及可信对端事件未验证；需真实双端入池、等待和接受。 [验收](./cimoa-auto-match-acceptance.md) |
+| 7 | Connection | pending | partial | pending | 两账号使用同一本地 Store 快照；跨设备投递、并发撤销与接受尚待验证。 [验收](./cimoa-connection-core-acceptance.md) |
+| 8 | Auth | pending | partial | pending | 大学认证无服务；旧 Login 视觉决定尚无用户确认。固定验证码只证明本地流程。 [验收](./cimoa-registration-onboarding.md) |
+| 9 | Settings | pending | partial | pending | 隐私页实际文案为 Meet someone new only；仍需逐项验真网络、系统权限及宿主返回。 [验收](./cimoa-profile-settings-coins-acceptance.md) |
+| 10 | Coins | pending | partial | pending | 缺可用 StoreKit 商品及沙盒交易的购买、恢复、对账证据。 [验收](./cimoa-profile-settings-coins-acceptance.md) |
+| 11 | Safety | pending | partial | pending | 两个历史子页已 verified。模块其余入口仍需统一复核跨模块拉黑失败恢复与举报来源变体。 [验收](./cimoa-profile-settings-coins-acceptance.md) |
+| 12 | System | pending | partial | pending | 缺从真实权限拒绝打开系统设置并返回的完整成功链；兼容路由与分流页也需逐项对照。 [验收](./cimoa-stage5-dependency-flows.md) |
+| 11.1 | 举报历史 | verified | passed | passed | [Chrome](./final-checks/close-safety-history-browser.png) · [WKWebView](./final-checks/close-safety-history-wk.png) · `67c0c587` [提交索引](./Cimoa-收尾三项-实施回执.md#本地提交) |
+| 11.2 | 举报详情 | verified | passed | passed | [Chrome](./final-checks/close-safety-detail-browser.png) · [WKWebView](./final-checks/close-safety-detail-wk.png) · `67c0c587` [提交索引](./Cimoa-收尾三项-实施回执.md#本地提交) |
+
+[本次逐页十字段验收](./final-checks/close-page-acceptance.md) · [机器记录](./final-checks/close-browser-wk.json)
+
+## 历史记录
+
+
 2026-10-17 Profile、设置、安全、金币增量：逐页来源锁定、独立组件实现与普通浏览器功能回归已完成，新增语音简介、12组偏好映射、完整登录上下文隔离和购买/消费恢复。数据测试154项通过。视觉及完整验收仍 pending，不以能打开或截图生成通过替代 verified；详细结果和本轮原生结论以[本轮验收记录](./cimoa-profile-settings-coins-acceptance.md)为准。下面旧的“待补设置/Coins/语音”与统计属于历史版本。
 
 2026-10-14依赖流程增量：破冰文字/语音、连接请求、Auto Match 全状态、相机/麦克风说明、金币消费处理/失败、Profile 偏好/认证/重新认证及七类系统状态均已实现并完成本地回归。100项非浏览器测试、普通浏览器实测和iPhone 17 Pro（iOS 26.5）WKWebView 11/11通过；H5 316份文件已打包。真实匹配服务、大学认证服务及实体麦克风/相机成功路径仍缺，因此相关页只记local passed/full pending，不标verified。详见[本轮十字段契约与证据](./cimoa-stage5-dependency-flows.md)。
@@ -13,6 +39,8 @@
 2026-10-13：按用户新增要求回到 HTML 启动入口逐页补齐。Splash 与 Welcome 本页已通过，恢复 pending（待依赖）；Profile 本页提交 `bc7bdfd` 同样待完整依赖。用户新指示固定验证码009789优先实施；Login恢复pending，其原型TEST STATES生产处理仍待决策，不宣告视觉验收完成。Code本地提交10c2154后顺序完成Success本页：62项单元、两页14项浏览器、Login13项回归、6项原生检查通过。Email/资料依赖仍待补齐，无in_progress，不升级verified。首次安装已改为访客；原生局部集成不是全App验收，见[阶段六记录](./cimoa-stage6-acceptance.md)。
 
 用户最新决定：**后续仅本地 Git 提交，不执行 push；各页允许分段验收，依赖补齐并完整回归后才 verified。** 已同步至 [流程阶段5](../模板项目开发流程.md#阶段-5一个页面一个页面还原)。两份强制约定中的旧 Home-only / 推送门槛由该用户决定覆盖，技术与业务要求不变。
+
+### 旧版状态快照
 
 | 顺序 | 页面 | status | local_acceptance | full_acceptance | 下一门槛 |
 | --- | --- | --- | --- | --- | --- |

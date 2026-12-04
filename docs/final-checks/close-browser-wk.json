@@ -1,0 +1,503 @@
+{
+  "date": "2026-12-04",
+  "build": {
+    "h5_index_sha256": "8cd193f64123b7d59126a191e8d1bdd41ed98f718303a4c3d3e44a7b7c909d6c",
+    "tested_native_archive_sha256": "bd496b7a5b4db8297e01a17a7151d50c80029130872797c7bd462ff765859dc5",
+    "decoded_h5_content": {
+      "file_count": 490,
+      "sorted_path_and_content_sha256": "2f27ce53875c1170c80c2181954806dcde3cab4e3e98f5d24cdd2f18dc708431"
+    }
+  },
+  "browser_order": [
+    {
+      "module": "Home",
+      "read_and_route": "PASS home home/index → /pages/events/detail?event_id=event_photowalk pages-home-index.BxyOayJw.js pages-events-detail.DLdL8UqL.js",
+      "screenshot": "close-home.png"
+    },
+    {
+      "module": "Discover",
+      "read_and_route": "PASS discover discover/index?voice=user_zane → /pages/discover/index?voice=user_zane pages-discover-index.50RgfCBL.js",
+      "screenshot": "close-discover.png"
+    },
+    {
+      "module": "Events",
+      "read_and_route": "PASS events events/detail?event_id=event_picnic → /pages/events/group?event_id=event_picnic&conversation_id=group_picnic pages-events-detail.DLdL8UqL.js pages-events-join-success.CK3R8hle.js pages-events-group.ClD1rW-5.js pages-events-group.ClD1rW-5.js",
+      "screenshot": "close-events.png"
+    },
+    {
+      "module": "Profile",
+      "read_and_route": "PASS profile profile/index → /pages/profile/index pages-profile-index.D5M_rVJn.js",
+      "screenshot": "close-profile.png"
+    },
+    {
+      "module": "Messages",
+      "read_and_route": "PASS messages messages/chat?conversation_id=conversation_chloe → /pages/messages/chat?conversation_id=conversation_chloe pages-messages-chat.D8xuGiRw.js",
+      "screenshot": "close-messages.png"
+    },
+    {
+      "module": "认识新朋友",
+      "read_and_route": "PASS matching auto-match/index → /pages/auto-match/index pages-auto-match-index.CAWhCv6o.js",
+      "screenshot": "close-matching.png"
+    },
+    {
+      "module": "Connection",
+      "read_and_route": "PASS connection connections/received?request_id=request_lina → /pages/connections/received?request_id=request_lina pages-connections-received.CunIt0CH.js",
+      "screenshot": "close-connection.png"
+    },
+    {
+      "module": "Auth",
+      "read_and_route": "PASS auth auth/login → /pages/auth/login pages-auth-login.DYcegjal.js",
+      "screenshot": "close-auth.png"
+    },
+    {
+      "module": "Settings",
+      "read_and_route": "PASS settings settings/index → /pages/settings/index pages-settings-index.BxAa-4DB.js",
+      "screenshot": "close-settings.png"
+    },
+    {
+      "module": "Coins",
+      "read_and_route": "PASS coins coins/index → /pages/coins/index pages-coins-index.CgrgDusW.js",
+      "screenshot": "close-coins.png"
+    },
+    {
+      "module": "Safety",
+      "read_and_route": "PASS safety safety/reports → /pages/safety/reports pages-safety-reports.CT-cE9su.js",
+      "screenshot": "close-safety.png"
+    },
+    {
+      "module": "System",
+      "read_and_route": "PASS system system/offline → /pages/system/offline pages-system-offline.BUtVdsR3.js",
+      "screenshot": "close-system.png"
+    }
+  ],
+  "focused_checks": {
+    "signup_record_and_restore": "signup form [ 20, 12, 12 ] {\n  age: true,\n  student: false,\n  terms: true,\n  privacy: true,\n  community: true\n} 2000-01-01\nPASS EULA → DOB → agreements → signup → verification → personal data → independent avatar / album → questions → MediaRecorder → Home → Profile after reload 2687.666666666667 15539",
+    "same_request_to_chat": "PASS played → Say hi → text → send → recipient explicitly accepts same request → persistent direct chat request_bef5821a-35cb-45b7-b97f-647ef8dc3c7a",
+    "participant_profile": "PASS detail → participants → user_chloe profile → original list",
+    "preferences": "PASS: 7 sections, 7 removed filters, title 20.9999px at 393px width, both height handles and keyboard, Save, reload, cancel, prior hidden preferences persisted.",
+    "candidate_and_old_album": "default→CityU→CityU+190cm 5 [ [ 'user_alex', 'CityU' ] ] []\nprevious three-photo persisted seed [\n  '/static/assets/discover/linden/photo-1.jpg',\n  '/static/assets/discover/chloe/photo-2.jpg',\n  '/static/assets/discover/evan/photo-3.jpg'\n]",
+    "voice_file_playback": "evan 13.560 /static/assets/discover/evan/voice-intro.mp3\ncoco 13.944 /static/assets/discover/coco/voice-intro.mp3\nzane 14.328 /static/assets/discover/zane/voice-intro.mp3\nbella 15.312 /static/assets/discover/bella/voice-intro.mp3\nanna 15.480 /static/assets/discover/anna/voice-intro.mp3\nlinden 15.600 /static/assets/discover/linden/voice-intro.mp3\nHome Today 1 event, 0 players\nEvent detail 0 players",
+    "report_history": "Temporary settings preview PID 30481: http://127.0.0.1:50422\nPASS Settings opens the Store-backed Submitted Reports empty state and Back restores Settings\nPASS Report rows are newest-first, retain raw subjects after blocking, wrap long content and never claim moderation status\nPASS Each row opens its canonical detail without changing local records, Back restores the list, and refresh preserves both rows\nPASS Expired sessions expose no private report rows and offer account-entry recovery\nTemporary settings server and isolated browser closed.",
+    "report_detail": "Temporary settings preview PID 30514: http://127.0.0.1:50457\nPASS Report detail renders the exact local subject, category, date, status, reference and long description without moderation claims\nPASS Contact Support opens the real local support page without a fake request, refresh restores the same report and Back restores its list owner\nPASS Event reports and empty optional descriptions use the same canonical detail contract\nPASS Forged report identifiers expose no private detail\nPASS Expired sessions expose no report detail and provide account-entry recovery\nTemporary settings server and isolated browser closed."
+  },
+  "unit_suite": [
+    "ℹ tests 61",
+    "ℹ suites 0",
+    "ℹ pass 61",
+    "ℹ fail 0",
+    "ℹ cancelled 0",
+    "ℹ skipped 0",
+    "ℹ todo 0",
+    "ℹ duration_ms 717.996875"
+  ],
+  "native_first_pass": {
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148",
+    "records": [
+      {
+        "name": "Home",
+        "pass": true,
+        "route": "#/pages/home/index"
+      },
+      {
+        "name": "Discover",
+        "pass": true,
+        "route": "#/pages/discover/index?voice=user_zane"
+      },
+      {
+        "name": "Events",
+        "pass": true,
+        "route": "#/pages/events/detail?event_id=event_picnic"
+      },
+      {
+        "name": "Profile",
+        "pass": true,
+        "route": "#/pages/profile/index"
+      },
+      {
+        "name": "Messages",
+        "pass": true,
+        "route": "#/pages/messages/chat?conversation_id=conversation_chloe"
+      },
+      {
+        "name": "Matching",
+        "pass": true,
+        "route": "#/pages/auto-match/index"
+      },
+      {
+        "name": "Connection",
+        "pass": true,
+        "route": "#/pages/connections/received?request_id=request_lina"
+      },
+      {
+        "name": "Auth",
+        "pass": true,
+        "route": "#/pages/auth/login"
+      },
+      {
+        "name": "Settings",
+        "pass": true,
+        "route": "#/pages/settings/index"
+      },
+      {
+        "name": "Coins",
+        "pass": true,
+        "route": "#/pages/coins/index"
+      },
+      {
+        "name": "Safety list/detail/return",
+        "pass": true,
+        "route": "#/pages/safety/report-detail?report_id=qa_legacy"
+      },
+      {
+        "name": "Safety disabled/submit/double tap/source/local reports",
+        "pass": false,
+        "detail": "Error: timeout #/pages/safety/reports  your report history and the details you provided.\nChloe Lin\nNot delivered\nHarassment · Dec 4, 2026\n",
+        "route": "#/pages/safety/reports"
+      },
+      {
+        "name": "System loading",
+        "pass": true,
+        "route": "#/pages/system/loading"
+      },
+      {
+        "name": "System offline",
+        "pass": true,
+        "route": "#/pages/home/index"
+      },
+      {
+        "name": "System error",
+        "pass": true,
+        "route": "#/pages/system/error"
+      },
+      {
+        "name": "System maintenance",
+        "pass": true,
+        "route": "#/pages/system/maintenance"
+      },
+      {
+        "name": "System empty",
+        "pass": true,
+        "route": "#/pages/system/empty"
+      },
+      {
+        "name": "System perm-denied",
+        "pass": true,
+        "route": "#/pages/system/perm-denied"
+      },
+      {
+        "name": "System session-expired",
+        "pass": true,
+        "route": "#/pages/auth/welcome"
+      }
+    ]
+  },
+  "native_safety_after_waiting_for_route": {
+    "records": [
+      {
+        "name": "Chat → report → original chat",
+        "pass": true,
+        "route": "#/pages/messages/chat?conversation_id=conversation_chloe"
+      },
+      {
+        "name": "Settings → history → detail → support → same detail → history → settings",
+        "pass": true,
+        "route": "#/pages/settings/index"
+      },
+      {
+        "name": "Missing report cannot access detail",
+        "pass": true,
+        "route": "#/pages/safety/report-detail?report_id=missing"
+      },
+      {
+        "name": "Final report detail capture",
+        "pass": true,
+        "route": "#/pages/safety/report-detail?report_id=qa_legacy"
+      }
+    ],
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148"
+  },
+  "native_list_after_reload": "close-safety-history-wk.png",
+  "historical_script_runs": [
+    {
+      "page": "home",
+      "test": "screen",
+      "exit": 0,
+      "log": "home-0.log"
+    },
+    {
+      "page": "home",
+      "test": "/private/tmp/cimoa-today-event-ui.mjs",
+      "exit": 0,
+      "log": "home-1.log"
+    },
+    {
+      "page": "discover",
+      "test": "screen",
+      "exit": 0,
+      "log": "discover-0.log"
+    },
+    {
+      "page": "discover",
+      "test": "/private/tmp/cimoa-person-unlocks-ui.mjs chrome live",
+      "exit": 0,
+      "log": "discover-1.log"
+    },
+    {
+      "page": "discover",
+      "test": "discover-pull-browser",
+      "exit": 0,
+      "log": "discover-2.log"
+    },
+    {
+      "page": "events",
+      "test": "screen",
+      "exit": 0,
+      "log": "events-0.log"
+    },
+    {
+      "page": "events",
+      "test": "organizer-block-browser",
+      "exit": 0,
+      "log": "events-1.log"
+    },
+    {
+      "page": "events",
+      "test": "report-submit-label-browser",
+      "exit": 0,
+      "log": "events-2.log"
+    },
+    {
+      "page": "events",
+      "test": "event-pages-browser --phase=participants",
+      "exit": 1,
+      "log": "events-3.log"
+    },
+    {
+      "page": "profile",
+      "test": "screen",
+      "exit": 0,
+      "log": "profile-0.log"
+    },
+    {
+      "page": "profile",
+      "test": "/private/tmp/cimoa-final-work/recording-check.mjs",
+      "exit": 0,
+      "log": "profile-1.log"
+    },
+    {
+      "page": "messages",
+      "test": "screen",
+      "exit": 0,
+      "log": "messages-0.log"
+    },
+    {
+      "page": "messages",
+      "test": "chat-reading-browser",
+      "exit": 0,
+      "log": "messages-1.log"
+    },
+    {
+      "page": "matching",
+      "test": "screen",
+      "exit": 0,
+      "log": "matching-0.log"
+    },
+    {
+      "page": "matching",
+      "test": "/private/tmp/cimoa-match-pref-check.mjs",
+      "exit": 1,
+      "log": "matching-1.log"
+    },
+    {
+      "page": "matching",
+      "test": "auto-match-state-mock",
+      "exit": 0,
+      "log": "matching-2.log"
+    },
+    {
+      "page": "connection",
+      "test": "screen",
+      "exit": 0,
+      "log": "connection-0.log"
+    },
+    {
+      "page": "connection",
+      "test": "/private/tmp/cimoa-invite-accept-flow.mjs",
+      "exit": 0,
+      "log": "connection-1.log"
+    },
+    {
+      "page": "auth",
+      "test": "screen",
+      "exit": 0,
+      "log": "auth-0.log"
+    },
+    {
+      "page": "auth",
+      "test": "registration-browser --phase=complete",
+      "exit": 1,
+      "log": "auth-1.log"
+    },
+    {
+      "page": "settings",
+      "test": "screen",
+      "exit": 0,
+      "log": "settings-0.log"
+    },
+    {
+      "page": "settings",
+      "test": "settings-safety-browser --phase=language",
+      "exit": 0,
+      "log": "settings-1.log"
+    },
+    {
+      "page": "settings",
+      "test": "settings-safety-browser --phase=privacy",
+      "exit": 1,
+      "log": "settings-2.log"
+    },
+    {
+      "page": "coins",
+      "test": "screen",
+      "exit": 0,
+      "log": "coins-0.log"
+    },
+    {
+      "page": "coins",
+      "test": "coins-browser --phase=center",
+      "exit": 1,
+      "log": "coins-1.log"
+    },
+    {
+      "page": "coins",
+      "test": "account-flows-browser --phase=purchase-recovery",
+      "exit": 1,
+      "log": "coins-2.log"
+    },
+    {
+      "page": "safety",
+      "test": "screen",
+      "exit": 0,
+      "log": "safety-0.log"
+    },
+    {
+      "page": "safety",
+      "test": "settings-safety-browser --phase=reports-list",
+      "exit": 1,
+      "log": "safety-1.log"
+    },
+    {
+      "page": "safety",
+      "test": "settings-safety-browser --phase=report-detail",
+      "exit": 1,
+      "log": "safety-2.log"
+    },
+    {
+      "page": "system",
+      "test": "screen",
+      "exit": 0,
+      "log": "system-0.log"
+    },
+    {
+      "page": "system",
+      "test": "SYSTEM",
+      "exit": 0,
+      "log": "system-1.log"
+    }
+  ],
+  "stage_gates": [
+    {
+      "stage": "A",
+      "ordered_commands": [
+        {
+          "command": "corepack pnpm check:conventions",
+          "exit": 0,
+          "summary": "Convention checks passed."
+        },
+        {
+          "command": "git diff --check",
+          "exit": 0,
+          "summary": "empty stdout"
+        },
+        {
+          "command": "corepack pnpm build:h5",
+          "exit": 0,
+          "summary": [
+            "DONE  Build complete.",
+            "Packaged 490 H5 files and 4 native JSON resources into CimomusicOrientationPathfinder/campusHeritagePathway.cimoa and Cimoa/CimomusicOrientationPathfinder/campusHeritagePathway.cimoa."
+          ]
+        }
+      ]
+    },
+    {
+      "stage": "B",
+      "ordered_commands": [
+        {
+          "command": "corepack pnpm check:conventions",
+          "exit": 0,
+          "summary": "Convention checks passed."
+        },
+        {
+          "command": "git diff --check",
+          "exit": 0,
+          "summary": "empty stdout"
+        },
+        {
+          "command": "corepack pnpm build:h5",
+          "exit": 0,
+          "summary": [
+            "DONE  Build complete.",
+            "Packaged 490 H5 files and 4 native JSON resources into CimomusicOrientationPathfinder/campusHeritagePathway.cimoa and Cimoa/CimomusicOrientationPathfinder/campusHeritagePathway.cimoa."
+          ]
+        }
+      ]
+    },
+    {
+      "stage": "C · 两张独立页",
+      "ordered_commands": [
+        {
+          "command": "corepack pnpm check:conventions",
+          "exit": 0,
+          "summary": "Convention checks passed."
+        },
+        {
+          "command": "git diff --check",
+          "exit": 0,
+          "summary": "empty stdout"
+        },
+        {
+          "command": "corepack pnpm build:h5",
+          "exit": 0,
+          "summary": [
+            "DONE  Build complete.",
+            "Packaged 490 H5 files and 4 native JSON resources into CimomusicOrientationPathfinder/campusHeritagePathway.cimoa and Cimoa/CimomusicOrientationPathfinder/campusHeritagePathway.cimoa."
+          ]
+        }
+      ]
+    },
+    {
+      "stage": "C · 其余模块与回执",
+      "ordered_commands": [
+        {
+          "command": "corepack pnpm check:conventions",
+          "exit": 0,
+          "summary": "Convention checks passed."
+        },
+        {
+          "command": "git diff --check",
+          "exit": 0,
+          "summary": "empty stdout"
+        },
+        {
+          "command": "corepack pnpm build:h5",
+          "exit": 0,
+          "summary": [
+            "DONE  Build complete.",
+            "Packaged 490 H5 files and 4 native JSON resources into CimomusicOrientationPathfinder/campusHeritagePathway.cimoa and Cimoa/CimomusicOrientationPathfinder/campusHeritagePathway.cimoa."
+          ]
+        }
+      ]
+    }
+  ],
+  "historical_script_run_note": "首轮旧脚本结果。临时日志名用于索引；最终复测见 focused_checks、native_safety_after_waiting_for_route 及 close-safety-evidence.json。"
+}

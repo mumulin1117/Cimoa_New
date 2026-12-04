@@ -37,3 +37,7 @@
 - App Store 签名、正式 Bundle ID、内购和外部服务仍遵循现有明确失败规则。
 
 因此本轮可确认 Discover 专项通过，但只有全项目阶段六的其余检查完成后，才把整页和新项目总状态标记为 `verified`。
+
+## 2026-12-04 复测
+
+- Discover。Meet Next 与有效下拉按同一顺序推进；无效下拉不切卡。首次实际听到阈值后 Say hi 可发送介绍。 全模块待验。需完整回归宿主的手势、播放中断、账号切换和所有空态。 [十字段与证据](./final-checks/close-page-acceptance.md#discover)。

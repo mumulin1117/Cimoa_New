@@ -53,3 +53,7 @@
 - 构建：`dist/build/h5/index.html` 及本轮生成/替换的 `dist/build/h5/assets/*` 分块。
 
 未改 `DEVELOPMENT_CONVENTIONS.md`、`INTERACTION_CONVENTIONS.md`、原 HTML、用户存档、仓库远端配置；没有 push，也不把本页通过升级成 verified。验收记录按文档技能将已验证事实、源缺口和后续依赖分开。
+
+## 2026-12-04 复测
+
+- Events。确认报名 → 已报名详情 → 活动群聊 → 刷新。名单 → Chloe 主页 → 原名单；举报与主办方屏蔽回归通过。 全模块待验。旧详情用例在返回与刷新交叠时停在报名成功页；需对当前宿主补测取消报名、容量变化及丢失群权限。 [十字段与证据](./final-checks/close-page-acceptance.md#events)。

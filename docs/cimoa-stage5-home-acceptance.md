@@ -53,3 +53,7 @@ Home完整验收还需既有WKWebView宿主、安全区/触摸/手势/返回实�
 - 记录与产物：本页验收、Home交互清单、阶段2字段、阶段5状态、页面清单、阶段1清单索引、`docs/evidence/home-*` 与 `dist/build/h5`。
 
 此前用户已确认 push 完成；`origin/main` 的 reflog 在 `2026-10-13T15:52:16+08:00` 记录 `29c15f9 update by push`，当时本地 HEAD 与远端跟踪分支完整 SHA 同为 `29c15f98199759ac91508f9e574dc080da6369c0`。此前 Home 发布阻塞已解除。该次在线查询遇到 GitHub 443 超时，因此推送核对依据为用户确认及本地推送记录，不宣称实时远端查询成功。用户现已要求后续只做本地提交，不再执行 push。
+
+## 2026-12-04 复测
+
+- Home。Home Today → 当日活动 → 返回；EN/FR、空态。Invite → 确认 → 聊天 → Home 已连接。 全模块待验。缺当前宿主对 Home 的各类卡片、请求和匹配返回的完整回归。 [十字段与证据](./final-checks/close-page-acceptance.md#home)。

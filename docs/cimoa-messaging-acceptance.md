@@ -59,3 +59,7 @@
 ## 校验与提交
 三项强制命令最终依次执行：check:conventions → git diff --check → build:h5。约定检查无 warning；uni-app 更新提示为工具信息，不升级依赖。
 只做本地专项提交，不 push。原有10张 registration 截图不暂存、不覆盖。构建、通过的专项验证与未通过录音验收分开记录；不宣称全项目或本模块完整还原完成。
+
+## 2026-12-04 复测
+
+- Messages。私聊和群聊分别验证长列表、首次到底、延迟安全区及新消息滚动；接受请求后刷新仍为同一私聊。 全模块待验。通话及语音权限的真实成功与中断尚待验收。 [十字段与证据](./final-checks/close-page-acceptance.md#messages)。

@@ -48,3 +48,7 @@
 - 大学认证服务未配置；重新认证只完成真实失败路径。
 - 当前浏览器测试环境没有麦克风设备；实体麦克风的系统授权、录音及后台中断仍需在有输入设备的运行环境补测。相机同理保留实体设备拍摄验收。
 - 以上页面登记为 `local_acceptance: passed`、`full_acceptance: pending`，不冒充 `verified`。免费文字、Store 状态机和包内 WKWebView 已完成，但所属完整依赖组仍等待这些生产能力。
+
+## 2026-12-04 复测
+
+- System。Chrome 断网点击重试留在离线页；WK 进入七种状态，离线可回 Home，会话过期后退出到 Welcome。 全模块待验。缺从真实权限拒绝打开系统设置并返回的完整成功链；兼容路由与分流页也需逐项对照。 [十字段与证据](./final-checks/close-page-acceptance.md#system)。

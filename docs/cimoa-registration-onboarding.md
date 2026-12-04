@@ -94,3 +94,7 @@ Signup：本地表单创建实测通过；11项认证/注册单元及累计3组H
 Community Read补齐：每个Read打开同一常驻AgreementSheet中的对应条款，关闭不勾选、不持久化；数据从registration_catalog getter读取。协议展示明确为本地原型说明，未配置的法律主体/联系方式/真实服务承诺登记发布阻塞，不冒称可上线政策。Community本页3组H5检查通过、截图核对；暂回pending待Signup。临时PID73905关闭。
 
 - Age：本页浏览器2组检查、日期/原子写单元通过；默认及320小屏截图已检查。三项强制命令通过无警告，临时服务73151已关闭。恢复pending待Community依赖；证据`evidence/registration/age-browser.json`。其余新页面pending。
+
+## 2026-12-04 复测
+
+- Auth。从空存储开始接受 EULA、创建账号、填验证码，上传头像和三张相册，选三题并录音后进入 Home。生产 H5 登录页无 TEST STATES。 全模块待验。大学认证无服务；旧 Login 视觉决定尚无用户确认。固定验证码只证明本地流程。 [十字段与证据](./final-checks/close-page-acceptance.md#auth)。

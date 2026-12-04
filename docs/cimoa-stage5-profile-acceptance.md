@@ -40,3 +40,7 @@
 - [交互契约](./cimoa-profile-interactions.md)、阶段2/3/3.1与页面状态/映射、以上截图报告；`dist/build/h5`重新生成的哈希资源和入口。
 
 用户随后授权的新cimoaNeapo宿主与平台范围修订属于下一独立任务提交，不混入本页专项提交；仍不push。
+
+## 2026-12-04 复测
+
+- Profile。浏览器模拟麦克风实际生成媒体，发布、重录、删除通过。新注册账号的介绍在 Profile 刷新后仍可见。 全模块待验。实体麦克风、相机成功路径及大学重新认证仍缺。 [十字段与证据](./final-checks/close-page-acceptance.md#profile)。
