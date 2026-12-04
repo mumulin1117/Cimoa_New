@@ -4,17 +4,63 @@ import fs from 'node:fs'
 import path from 'node:path'
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
-import { inspect, parseScript, visit, sha256 } from './lib/cimoa-website.mjs'
+import { renderCampusCopy } from './lib/campus-website-copy.mjs'
+import { applyWebsiteBrand, content, websiteImages, inspect, parseScript, visit, sha256 } from './lib/cimoa-website.mjs'
 
 const input = path.resolve(process.argv[2] || '/Users/linqian/Downloads/Cimoa/index.html')
 const output = path.resolve('artifacts/cimoa-static'), bundle = path.join(output, 'Cimoa'), publicDir = path.join(bundle, 'public')
-const source = fs.readFileSync(input, 'utf8'), parsed = inspect(source), sourceHash = sha256(source)
+const original = fs.readFileSync(input, 'utf8')
+const sourceHash = sha256(original)
 const { chromium } = createRequire(import.meta.url)(process.env.CIMOA_BROWSER_MODULE || 'playwright')
 const write = (file, value) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, value) }
 const save = (file, value) => write(path.join(publicDir, file), value)
 const esc = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
 const domain = 'https://cimoabeam.online', pages = ['index', 'about', 'privacy', 'terms', 'support', 'safety', '404']
 const languages = ['fr', 'en'], assetRecords = [], fontRecords = []
+function saveCampusImages(records) {
+  for (const [name, sourceFile] of websiteImages(true)) {
+    const file = 'assets/images/' + name
+    const bytes = fs.readFileSync(sourceFile)
+    save(file, bytes)
+    const mime = name.endsWith('.webp') ? 'image/webp' : 'image/png'
+    const record = { file, mime, bytes: bytes.length, sha256: sha256(bytes) }
+    const existing = records.find(item => item.file === file)
+    if (existing) Object.assign(existing, record)
+    else records.push(record)
+  }
+}
+
+// 当前交付物是独立静态页，也可直接作为下一次更新的输入。
+const inputDir = path.dirname(input)
+const manifestFile = path.join(inputDir, 'ASSET-MANIFEST.json')
+if (fs.existsSync(manifestFile) && !original.includes('window.CIMOA_ASSETS')) {
+  assert.notEqual(inputDir, publicDir, 'Choose a destination separate from the source website.')
+  const manifest = JSON.parse(fs.readFileSync(manifestFile, 'utf8'))
+  const browser = await chromium.launch({ headless: true, channel: 'chrome' })
+  try {
+    const page = await browser.newPage()
+    await page.route('**/*', route => route.abort())
+    for (const lang of languages) {
+      for (const name of pages) {
+        const file = (lang === 'en' ? 'en/' : '') + name + '.html'
+        const html = fs.readFileSync(path.join(inputDir, file), 'utf8')
+        save(file, await page.evaluate(renderCampusCopy, { html, lang, name, content }))
+      }
+    }
+  } finally { await browser.close() }
+  fs.cpSync(path.join(inputDir, 'assets'), path.join(publicDir, 'assets'), { recursive: true })
+  fs.copyFileSync('website/cimoa-static-source/static.css', path.join(publicDir, 'assets/css/static.css'))
+  saveCampusImages(manifest.images)
+  manifest.originalDesignPreserved = false
+  for (const file of ['robots.txt', 'sitemap.xml']) fs.copyFileSync(path.join(inputDir, file), path.join(publicDir, file))
+  fs.cpSync('website/cimoa-deploy', bundle, { recursive: true })
+  write(path.join(bundle, 'ASSET-MANIFEST.json'), JSON.stringify(manifest, null, 2) + '\n')
+  console.log('Updated 14 bilingual website pages in ' + publicDir)
+  process.exit(0)
+}
+
+const source = applyWebsiteBrand(original)
+const parsed = inspect(source)
 let assetNode
 visit(parseScript(parsed.scripts[0][2]), node => { if (node.type === 'AssignmentExpression' && node.left?.object?.name === 'window' && node.left?.property?.name === 'CIMOA_ASSETS') assetNode = node.right })
 assert.equal(assetNode?.type, 'ObjectExpression')
@@ -156,15 +202,18 @@ try {
         return root.innerHTML
       }, { lang, name, panels, custom: ['support', 'safety', '404'].includes(name) ? article(lang, name) : '', g: parsed.data.Hm[lang], titleMap: titles[lang] })
       const prefix = lang === 'en' ? '../' : '', title = name === 'index' ? titles[lang][name] : titles[lang][name] + ' — Cimoa', canonical = url(lang, name)
-      save((lang === 'en' ? 'en/' : '') + name + '.html', `<!doctype html>\n<html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(descriptions[lang][name])}"><meta name="theme-color" content="#8250f2">${name === '404' ? '<meta name="robots" content="noindex,follow">' : `<link rel="canonical" href="${canonical}">`}<link rel="alternate" hreflang="fr" href="${url('fr', name)}"><link rel="alternate" hreflang="en" href="${url('en', name)}"><link rel="alternate" hreflang="x-default" href="${url('fr', name)}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(descriptions[lang][name])}"><meta property="og:type" content="website"><meta property="og:url" content="${canonical}"><meta property="og:image" content="${domain}/assets/images/logo.png"><meta property="og:locale" content="${lang === 'fr' ? 'fr_FR' : 'en_GB'}"><meta name="twitter:card" content="summary"><link rel="icon" type="image/png" href="${prefix}assets/images/logo.png"><link rel="apple-touch-icon" href="${prefix}assets/images/logo.png">${['fonts', 'style', 'assets', 'static'].map(file => `<link rel="stylesheet" href="${prefix}assets/css/${file}.css">`).join('')}<script src="${prefix}assets/js/main.js" defer></script></head><body data-page="${name}">${html}</body></html>\n`)
+      const documentHtml = `<!doctype html>\n<html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(descriptions[lang][name])}"><meta name="theme-color" content="#8250f2">${name === '404' ? '<meta name="robots" content="noindex,follow">' : `<link rel="canonical" href="${canonical}">`}<link rel="alternate" hreflang="fr" href="${url('fr', name)}"><link rel="alternate" hreflang="en" href="${url('en', name)}"><link rel="alternate" hreflang="x-default" href="${url('fr', name)}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(descriptions[lang][name])}"><meta property="og:type" content="website"><meta property="og:url" content="${canonical}"><meta property="og:image" content="${domain}/assets/images/logo.png"><meta property="og:locale" content="${lang === 'fr' ? 'fr_FR' : 'en_GB'}"><meta name="twitter:card" content="summary"><link rel="icon" type="image/png" href="${prefix}assets/images/logo.png"><link rel="apple-touch-icon" href="${prefix}assets/images/logo.png">${['fonts', 'style', 'assets', 'static'].map(file => `<link rel="stylesheet" href="${prefix}assets/css/${file}.css">`).join('')}<script src="${prefix}assets/js/main.js" defer></script></head><body data-page="${name}">${html}</body></html>\n`
+      const editedHtml = await page.evaluate(renderCampusCopy, { html: documentHtml, lang, name, content })
+      save((lang === 'en' ? 'en/' : '') + name + '.html', editedHtml)
       console.log(`Exported ${lang}/${name}.html`)
     }
   }
   assert.deepEqual(errors, [], 'Source website runtime errors')
 } finally { await browser?.close() }
+saveCampusImages(assetRecords)
 save('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${domain}/sitemap.xml\n`)
 save('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${languages.flatMap(lang => pages.filter(name => name !== '404').map(name => `  <url><loc>${url(lang, name)}</loc></url>`)).join('\n')}\n</urlset>\n`)
 fs.cpSync('website/cimoa-deploy', bundle, { recursive: true })
-write(path.join(bundle, 'ASSET-MANIFEST.json'), JSON.stringify({ inputSha256: sourceHash, images: assetRecords, fonts: fontRecords, licenses: Object.keys(licenses), originalDesignPreserved: true, deployed: false }, null, 2) + '\n')
+write(path.join(bundle, 'ASSET-MANIFEST.json'), JSON.stringify({ inputSha256: sourceHash, images: assetRecords, fonts: fontRecords, licenses: Object.keys(licenses), originalDesignPreserved: false, deployed: false }, null, 2) + '\n')
 write(path.join(output, 'build-report.json'), JSON.stringify({ input, sourceHash, backup, bundle, publicDir, pages: 14, images: assetRecords.length, fonts: fontRecords.length, inlineMediaRemoved: true, serverStarted: false, appCodeChanged: false, deployed: false, legalReleaseApproved: false }, null, 2) + '\n')
 console.log(JSON.stringify({ publicDir, pages: 14, images: assetRecords.length, fonts: fontRecords.length, deployed: false }))

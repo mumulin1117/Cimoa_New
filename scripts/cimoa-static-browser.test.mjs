@@ -4,12 +4,10 @@ import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 const require = createRequire(import.meta.url)
 const browserModule = process.env.CIMOA_BROWSER_MODULE || 'playwright'
-const { chromium } = require(browserModule), dependencies = createRequire(path.join(require.resolve(browserModule), '../package.json'))
-const { PNG } = dependencies('pngjs'), pixelmatch = (await import(dependencies.resolve('pixelmatch'))).default
+const { chromium } = require(browserModule)
 const report = { passed: false, checks: [], visual: [], errors: [], csp: [], externalRequests: [], serverStarted: false, deployed: false }
 const directory = path.resolve('artifacts/cimoa-static'), root = path.join(directory, 'Cimoa/public'), origin = 'https://cimoabeam.online'
-const input = JSON.parse(fs.readFileSync(path.join(directory, 'build-report.json'))).input
-const source = fs.readFileSync(input, 'utf8'), mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.xml': 'application/xml', '.txt': 'text/plain' }
+const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.xml': 'application/xml', '.txt': 'text/plain' }
 const policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'"
 const check = text => { report.checks.push(text); console.log('PASS ' + text) }
 const pages = ['index', 'about', 'privacy', 'terms', 'support', 'safety', '404']
@@ -19,7 +17,6 @@ try {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' })
   await context.route('**/*', async route => {
     const url = new URL(route.request().url())
-    if (url.origin === 'https://source.invalid' && url.pathname === '/') return route.fulfill({ contentType: 'text/html', body: source })
     if (url.origin !== origin) { report.externalRequests.push(url.href); return route.abort() }
     const filename = path.resolve(root, '.' + (url.pathname.endsWith('/') ? url.pathname + 'index.html' : url.pathname))
     const exists = filename.startsWith(root + path.sep) && fs.existsSync(filename) && fs.statSync(filename).isFile()
@@ -41,19 +38,26 @@ try {
   }
   for (const viewport of [{ width: 1440, height: 900 }, { width: 393, height: 852 }]) {
     await page.setViewportSize(viewport)
-    await page.goto('https://source.invalid/#home'); await ready()
-    const original = await page.screenshot({ path: path.join(directory, `source-${viewport.width}.png`) })
-    await page.goto(origin + '/'); await ready()
-    const actual = await page.screenshot({ path: path.join(directory, `actual-${viewport.width}.png`) })
-    const a = PNG.sync.read(original), b = PNG.sync.read(actual), diff = new PNG({ width: a.width, height: a.height })
-    const changed = pixelmatch(a.data, b.data, diff.data, a.width, a.height, { threshold: .1 })
-    fs.writeFileSync(path.join(directory, `diff-${viewport.width}.png`), PNG.sync.write(diff))
-    report.visual.push({ viewport, changedPixels: changed, ratio: changed / (a.width * a.height) })
-    assert.ok(changed / (a.width * a.height) < .001, JSON.stringify(report.visual.at(-1)))
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
-    report.csp.push(...await page.evaluate(() => window.__csp))
+    for (const lang of ['en', 'fr']) {
+      await page.goto(origin + (lang === 'fr' ? '/' : '/en/index.html')); await ready()
+      const suffix = lang === 'fr' ? '-fr' : ''
+      const images = [
+        ['.campus-cover', 'listen'], ['#panel-0 img', 'home'], ['#panel-1 img', 'reply'],
+        ['#panel-2 img', 'events'], ['.student-visual > img', 'intro'],
+      ]
+      for (const [selector, name] of images) {
+        const image = page.locator(selector)
+        assert.ok((await image.getAttribute('src')).endsWith('campus-' + name + suffix + '.webp'))
+        await image.evaluate(async node => { node.loading = 'eager'; await node.decode() })
+      }
+      const filename = 'home-' + lang + '-' + viewport.width + '.png'
+      await page.screenshot({ path: path.join(directory, filename) })
+      report.visual.push({ viewport, language: lang, screenshot: filename })
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
+      report.csp.push(...await page.evaluate(() => window.__csp))
+    }
   }
-  check('Desktop/mobile first-screen pixel comparison preserves the supplied latest design under the same reduced-motion phase')
+  check('英法首页在桌面和手机宽度下正确加载五组本地化截图')
   for (const index of [1, 2, 0]) {
     await page.locator('#tab-' + index).click()
     assert.equal(await page.locator('.feature-panel:visible').getAttribute('id'), 'panel-' + index)
@@ -85,17 +89,6 @@ try {
   await page.goto(origin + '/index.html#/terms/section-2')
   await page.waitForURL('**/terms.html#legal-section-2')
   check('Previously distributed hash policy URLs migrate to the corresponding real document and section')
-  await page.goto(origin + '/'); await ready(); await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await page.locator('.meet-motion').click(); assert.equal(await page.locator('.meet-section').getAttribute('data-paused'), 'true')
-  await page.locator('.meet-motion').click(); assert.equal(await page.locator('.meet-section').getAttribute('data-paused'), 'false')
-  const track = () => page.locator('.avatar-track').first().evaluate(node => getComputedStyle(node).transform)
-  const first = await track(); await page.waitForTimeout(150); assert.notEqual(await track(), first)
-  await page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')) })
-  assert.equal(await page.locator('.meet-section').getAttribute('data-paused'), 'true')
-  await page.evaluate(() => { delete document.hidden; document.dispatchEvent(new Event('visibilitychange')) })
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  assert.equal(await page.locator('.avatar-track').first().evaluate(node => getComputedStyle(node).animationName), 'none')
-  check('Avatar light-band animation actually moves and respects manual pause, background visibility and reduced motion')
   for (const viewport of [{ width: 320, height: 568 }, { width: 393, height: 852 }, { width: 1440, height: 900 }]) {
     await page.setViewportSize(viewport)
     for (const relative of ['support.html', 'safety.html', 'terms.html', 'en/privacy.html']) {

@@ -60,6 +60,47 @@ export function inspect(html) {
   return { scripts, code, ast, nodes, data: Object.fromEntries(['Hm', 'Xy', 'gn'].map(key => [key, literal(nodes[key])])) }
 }
 
+export const campusScreens = ['friends', 'discover', 'profile', 'icebreaker', 'events']
+
+export function websiteImages(includeFrench = false) {
+  const files = new Map([['logo.png', path.join(root, 'Logo.png')]])
+  for (const screen of campusScreens) {
+    for (const suffix of includeFrench ? ['', '-fr'] : ['']) {
+      const filename = screen + suffix + '.png'
+      files.set(filename, path.join(root, 'website/cimoa-static-source', filename))
+    }
+  }
+  if (includeFrench) {
+    for (const screen of ['listen', 'home', 'reply', 'intro', 'events']) {
+      for (const suffix of ['', '-fr']) {
+        const filename = 'campus-' + screen + suffix + '.webp'
+        files.set(filename, path.join(root, 'website/cimoa-static-source', filename))
+      }
+    }
+  }
+  return files
+}
+
+export function applyWebsiteBrand(html) {
+  const assetScript = html.match(/<script\b[^>]*>([\s\S]*?)<\/script>/i)
+  assert.ok(assetScript, 'Missing embedded website assets')
+  const overrides = websiteImages()
+  // 同一张图也可能被网页图标直接内嵌，所有引用需同步替换。
+  const replacements = new Map()
+  visit(parseScript(assetScript[1]), node => {
+    if (node.type !== 'AssignmentExpression' || node.left?.object?.name !== 'window' || node.left?.property?.name !== 'CIMOA_ASSETS') return
+    for (const property of node.right.properties) {
+      const filename = overrides.get(property.key.value)
+      if (!filename) continue
+      assert.match(property.value.value, /^data:image\/png;base64,/)
+      replacements.set(property.value.value, 'data:image/png;base64,' + fs.readFileSync(filename).toString('base64'))
+    }
+  })
+  assert.equal(replacements.size, overrides.size, 'Missing website brand assets')
+  for (const [original, updated] of replacements) html = html.replaceAll(original, updated)
+  return html
+}
+
 export function preservedContent(html) {
   const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
   return {
@@ -121,5 +162,5 @@ export function buildWebsite(original) {
   assert.ok(!result.includes('rel="canonical"'), 'Review existing canonical link before changing it')
   result = result.replace('</title>', '</title><link rel="canonical" href="https://cimoabeam.online/"/>')
   assert.deepEqual(preservedContent(result), preservedContent(original), 'Styles or embedded resources changed')
-  return result
+  return applyWebsiteBrand(result)
 }
