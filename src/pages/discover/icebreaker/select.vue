@@ -1,6 +1,8 @@
 <script setup>
 import { Teleport, computed, ref } from 'vue'
 import { onHide, onLoad, onShow } from '@dcloudio/uni-app'
+import { event_introduction_blocker } from '@/stores/voiceFeed.js'
+import { introduction_event, remember_introduction_event } from '@/utils/voiceListening.js'
 import { use_app_store } from '@/stores/store.js'
 import SecondaryPageFrame from '@/components/SecondaryPageFrame.vue'
 import IcebreakerHeader from '@/components/IcebreakerHeader.vue'
@@ -13,13 +15,14 @@ import DiscoverGuide from '@/components/DiscoverGuide.vue'
 import EventActionLoading from '@/components/EventActionLoading.vue'
 
 const store = use_app_store(), frame = ref(null), user_id = ref(''), question_id = ref(''), mode = ref('text'), error = ref(''), navigating = ref(false)
+const event_id = ref('')
 const is_loading = false
 const motion = use_icebreaker_motion({ auth_context: () => store.auth_context, user_id: () => user_id.value, question_id: () => question_id.value, kind: 'select' })
 const surface = use_send_surface_target({ identity: () => ({ auth_context: store.auth_context, user_id: user_id.value }), element: () => frame.value?.$el || frame.value })
-onLoad(options => { user_id.value = String(options?.user_id || ''); surface.enter(); motion.enter(); if (surface.surface_mode.value) motion.finish() })
+onLoad(options => { event_id.value = String(options?.event_id || ''); user_id.value = String(options?.user_id || ''); surface.enter(); motion.enter(); if (surface.surface_mode.value) motion.finish() })
 const context = computed(() => store.introduction_context(user_id.value))
 const user = computed(() => context.value.user), questions = computed(() => context.value.questions)
-const access_error = computed(() => context.value.error || context.value.blocker)
+const access_error = computed(() => context.value.error || context.value.blocker || event_introduction_blocker(store, event_id.value, user_id.value))
 const guide_presented = ref(false)
 const guide = use_discover_guide('select', {
   ready: computed(() => guide_presented.value && !surface.busy.value && !navigating.value),
@@ -39,8 +42,12 @@ const answer = async () => {
   const result = store.stage_introduction_form(user_id.value, question_id.value, mode.value)
   if (!result.success || result.reason === 'cancelled') { if (result.reason !== 'cancelled') error.value = result.message; return false }
   navigating.value = true
+  if (event_id.value || introduction_event(store.auth_context, result.data)) {
+    remember_introduction_event(store.auth_context, result.data, event_id.value)
+  }
+  const event_query = event_id.value ? '&event_id=' + encodeURIComponent(event_id.value) : ''
   const receipt = motion.arm(mode.value)
-  try { const opened = await frame.value.navigate_forward(`/pages/discover/icebreaker/${mode.value}?user_id=${encodeURIComponent(user_id.value)}&draft_id=${encodeURIComponent(result.data)}&question_id=${encodeURIComponent(question_id.value)}`); if (opened === false) motion.cancel(receipt); return opened } catch (cause) { motion.cancel(receipt); error.value = cause.message; return false }
+  try { const opened = await frame.value.navigate_forward(`/pages/discover/icebreaker/${mode.value}?user_id=${encodeURIComponent(user_id.value)}&draft_id=${encodeURIComponent(result.data)}&question_id=${encodeURIComponent(question_id.value)}${event_query}`); if (opened === false) motion.cancel(receipt); return opened } catch (cause) { motion.cancel(receipt); error.value = cause.message; return false }
   finally { navigating.value = false }
 }
 onHide(() => { navigating.value = false; guide_presented.value = false })
@@ -49,7 +56,7 @@ onHide(() => { navigating.value = false; guide_presented.value = false })
 <template>
   <Teleport to="#cimoa-send-surface-target" :disabled="!surface.borrowed.value">
   <SecondaryPageFrame ref="frame" class="ice-select-page" :content-motion="!surface.surface_mode.value" :surface-motion="surface.surface_mode.value" :style="[motion.style, surface.style.value]" :aria-busy="navigating || surface.busy.value" :inert="surface.busy.value ? '' : undefined" @presented="guide_presented = true">
-    <template #header><IcebreakerHeader :title="`Say Hi to ${user?.user_name || ''}`" interaction="ibSelect.goBack.click.1" :busy="is_loading || navigating || surface.busy.value" @back="back" /><FeedbackToast v-if="error" :message="error" @dismiss="error = String()" /></template>
+    <template #header><IcebreakerHeader title="Answer an Icebreaker" interaction="ibSelect.goBack.click.1" :busy="is_loading || navigating || surface.busy.value" @back="back" /><FeedbackToast v-if="error" :message="error" @dismiss="error = String()" /></template>
     <view class="ice-body" :inert="navigating || surface.busy.value ? '' : undefined">
       <template v-if="!access_error && user"><IcebreakerPerson :user="user" :class="{ 'ice-continuity-cue': motion.cue.value }" @animationend="motion.finish" /><text class="ice-title">Pick a question</text><text class="ice-copy">Start the conversation with something fun.</text>
         <view v-if="!questions.length" class="ice-unavailable" role="status">No icebreaker questions are available.</view>

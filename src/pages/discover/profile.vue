@@ -12,7 +12,7 @@ import EventConfirmDialog from '@/components/EventConfirmDialog.vue'
 import EventActionLoading from '@/components/EventActionLoading.vue'
 import SafetyActionsMiniSheet from '@/components/SafetyActionsMiniSheet.vue'
 import { show_toast, toast } from '@/utils/toast.js'
-import { voice_feed } from '@/stores/voiceFeed.js'
+import { event_participant_profile, participant_has_no_intro, voice_feed } from '@/stores/voiceFeed.js'
 import { profile_reveal_progress, photo_reveal_style } from '@/utils/voiceListening.js'
 import ProfileVoiceIntro from '@/components/ProfileVoiceIntro.vue'
 import { use_entity_skeleton } from '@/composables/useEntitySkeleton.js'
@@ -23,6 +23,7 @@ import DiscoverGuide from '@/components/DiscoverGuide.vue'
 const store = use_app_store()
 const frame = ref(null)
 const user_id = ref('')
+const event_id = ref('')
 const origin_conversation_id = ref('')
 const photo_index = ref(0)
 const sheet = ref('')
@@ -35,7 +36,12 @@ const guide_presented = ref(false)
 const was_available = ref(false)
 const { is_loading, run_with_loading, cancel_loading } = use_write_loading()
 const account_scope = use_account_scope(store, () => { cancel_loading(); sheet.value = ''; photo_index.value = 0 })
-const person = computed(() => account_scope.is_current() ? store.user_by_id(user_id.value) : null)
+const person = computed(() => {
+  if (!account_scope.is_current()) return null
+  if (event_id.value) return event_participant_profile(store, event_id.value, user_id.value)
+  return store.user_by_id(user_id.value)
+})
+const event_without_intro = computed(() => !!event_id.value && participant_has_no_intro(person.value))
 const photos = computed(() => store.photos_for_user(user_id.value))
 const goals = computed(() => store.goals_for_user(user_id.value))
 const interests = computed(() => store.interests_for_user(user_id.value))
@@ -46,9 +52,20 @@ const is_self = computed(() => user_id.value === store.session.current_user_id)
 const request_context = computed(() => store.introduction_context(user_id.value))
 const voice = computed(() => voice_feed(store.data, store.clock_ms, { mine: is_self.value }).find(row => row.user_id === user_id.value))
 const voice_player = ref(null), played_seconds = ref(0)
-const reveal = computed(() => profile_reveal_progress(user_id.value, voice.value, played_seconds.value, store))
+const reveal = computed(() => event_without_intro.value ? 1 : profile_reveal_progress(user_id.value, voice.value, played_seconds.value, store))
 const photo_reveal = computed(() => photo_reveal_style(reveal.value))
-const primary_label = computed(() => is_self.value ? 'This is you' : request_context.value.primary?.label || 'Say hi')
+const greeting = computed(() => profile_greeting_action(store, request_context.value, voice.value, event_id.value))
+const primary_label = computed(() => {
+  if (is_self.value) return 'This is you'
+  const primary = request_context.value.primary
+  if (primary?.kind === 'chat') return 'Start Chat'
+  if (primary?.kind === 'introduction') {
+    // 报名等前置操作有自己的提示，普通破冰入口统一使用答题文案。
+    if (!greeting.value.kind && greeting.value.label) return greeting.value.label
+    return 'Answer an Icebreaker'
+  }
+  return primary?.label || 'Answer an Icebreaker'
+})
 const access_error = computed(() => store.hydration_status !== 'ready'
   ? 'Your data is unavailable. Please return and retry.'
   : !store.session.is_authenticated || !account_scope.is_current()
@@ -79,6 +96,7 @@ const { open: guide_open, step: guide_step, busy: guide_busy, error: guide_error
 
 onLoad(options => {
   user_id.value = String(options?.user_id || '')
+  event_id.value = String(options?.event_id || '')
   origin_conversation_id.value = String(options?.origin_conversation_id || '')
   was_available.value = !!store.user_by_id(user_id.value)
 })
@@ -108,7 +126,10 @@ onShow(async () => {
 })
 
 const conversation_route = () => discover_destination(store, 'chat', user_id.value)
-const back_fallback = () => conversation.value?.conversation_id === origin_conversation_id.value ? conversation_route() : '/pages/discover/index'
+const back_fallback = () => {
+  if (event_id.value) return '/pages/events/participants?event_id=' + encodeURIComponent(event_id.value)
+  return conversation.value?.conversation_id === origin_conversation_id.value ? conversation_route() : '/pages/discover/index'
+}
 const back = async () => {
   if (is_loading.value || sheet.value || navigating.value) return false
   navigating.value = true
@@ -123,8 +144,8 @@ const change_photo = delta => {
 }
 const open_gallery = () => { if (!is_self.value && reveal.value < 1) { voice_player.value?.play(); return }; if (photo.value && !is_loading.value) { sheet.value = 'gallery'; error.value = '' } }
 const say_hi = async () => {
-  if (skeleton.value || is_loading.value || navigating.value || sheet.value || access_error.value || is_self.value || request_context.value.primary?.disabled) return
-  const action = profile_greeting_action(store, request_context.value, voice.value)
+  if (skeleton.value || is_loading.value || navigating.value || sheet.value || access_error.value || is_self.value || greeting.value.disabled) return
+  const action = greeting.value
   if (action.notice) {
     listen_notice_id = show_toast(action.notice)
     return
@@ -190,7 +211,7 @@ const confirm_block = async () => {
     </view>
 
     <template #footer>
-      <view v-if="person" class="expanded-footer"><FeedbackToast v-if="error" :message="error" @dismiss="error = String()" /><view class="expanded-send" :style="{ opacity: 0.55 + 0.45 * reveal }" :class="{ 'expanded-send--waiting': (request_context.primary?.disabled) }" role="button" :tabindex="skeleton || (request_context.primary?.disabled) ? -1 : 0" :aria-disabled="skeleton || is_self || is_loading || navigating || !!request_context.primary?.disabled" data-interaction="expanded.sayHi.click.1" @click="say_hi" @keydown.enter="say_hi">{{ primary_label }}</view></view>
+      <view v-if="person" class="expanded-footer"><FeedbackToast v-if="error" :message="error" @dismiss="error = String()" /><view class="expanded-send" :style="{ opacity: 0.55 + 0.45 * reveal }" :class="{ 'expanded-send--waiting': greeting.disabled }" role="button" :tabindex="skeleton || greeting.disabled ? -1 : 0" :aria-disabled="skeleton || is_self || is_loading || navigating || !!greeting.disabled" data-interaction="expanded.sayHi.click.1" @click="say_hi" @keydown.enter="say_hi">{{ primary_label }}</view></view>
     </template>
 
     <template #overlays>

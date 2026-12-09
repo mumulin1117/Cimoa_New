@@ -23,13 +23,13 @@ const greeting_label = computed(() => primary.value?.label)
 const restricted = computed(() => !!primary.value?.error)
 const needs_introduction = computed(() => store.discover_guide_greeting?.destination === '/pages/profile/voice-intro')
 const greeting_copy = computed(() => {
-  if (restricted.value) return 'This introduction isn’t available right now. Choose Meet Next to hear someone else.'
-  if (needs_introduction.value) return 'You’ve heard their story. Add your own voice introduction before saying hi, or choose Meet Next.'
-  if (greeting_label.value === 'Chat') return 'You’re already connected. The message icon opens your chat. Meet Next shows another person.'
-  if (greeting_label.value === 'Waiting for reply') return 'Your hello is waiting for a reply. Choose Meet Next to hear another introduction.'
-  if (greeting_label.value === 'View request' || greeting_label.value === 'View match') return 'The icon at the top right opens your request or match. Choose Meet Next to hear another introduction.'
-  if (last_step.value === 6) return 'The message icon opens their questions. Pick one to say hi, or choose Meet Next to hear someone else.'
-  return 'To say hi, listen until their photos are clear and add your own introduction. Or choose Meet Next to hear someone else.'
+  if (restricted.value) return 'This introduction isn’t available right now. Choose Next to hear someone else.'
+  if (needs_introduction.value) return 'You’ve heard their story. Add your own voice introduction before saying hi, or choose Next.'
+  if (greeting_label.value === 'Chat') return 'You’re already connected. The message icon opens your chat. Next shows another person.'
+  if (greeting_label.value === 'Waiting for reply') return 'Your hello is waiting for a reply. Choose Next to hear another introduction.'
+  if (greeting_label.value === 'View request' || greeting_label.value === 'View match') return 'The icon at the top right opens your request or match. Choose Next to hear another introduction.'
+  if (last_step.value === 6) return 'The message icon opens their questions. Pick one to say hi, or choose Next to hear someone else.'
+  return 'To say hi, listen until their photos are clear and add your own introduction. Or choose Next to hear someone else.'
 })
 const steps = computed(() => {
   if (last_step.value === 0) return [
@@ -43,7 +43,7 @@ const steps = computed(() => {
     { title: 'Pick something you’d love to answer', description: 'Tap one of their questions below. Your choice gives your introduction a natural place to begin.', action: 'Next', icon: 'support' },
     { title: 'Your voice. Your words.', description: 'Choose Text or Voice below. You can change your mind before sending anything.', action: 'Open your answer', icon: voice.value ? 'mic' : 'support' },
     { title: voice.value ? 'Let your personality come through' : 'A small answer can start something', description: voice.value ? 'When you’re ready, record your answer here. You’ll be able to listen, delete or record again before continuing.' : 'Write your answer here when you’re ready. Keep it personal, thoughtful and true to you.', action: 'Next', icon: voice.value ? 'mic' : 'support' },
-    { title: 'You’re in control of the next step', description: voice.value ? 'Review your voice introduction, then confirm the 10-coin cost before sending. After you send, look for Waiting for reply. Chat opens only when you connect.' : 'Sending a text introduction costs 10 coins. You’ll review the cost before confirming. After you send, look for Waiting for reply. Chat opens only when you connect.', action: 'Got it', icon: 'people' },
+    { title: 'You’re in control of the next step', description: voice.value ? 'You can listen to your recording here. Tap Send Request to confirm the 10-coin cost. After you send, look for Waiting for reply. Chat opens only when you connect.' : 'Sending a text introduction costs 10 coins. You’ll review the cost before confirming. After you send, look for Waiting for reply. Chat opens only when you connect.', action: 'Got it', icon: 'people' },
   ].slice(0, last_step.value + 1)
 })
 const targets = computed(() => [

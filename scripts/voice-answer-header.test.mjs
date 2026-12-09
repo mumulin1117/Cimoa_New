@@ -14,25 +14,24 @@ const directive = (node, name, arg) => node.props?.find(prop => prop.type === 7 
 test('voice answer uses the same title as text and has no More prop or handler', () => {
   assert.deepEqual(errors, [])
   const header = nodes.find(node => node.tag === 'IcebreakerHeader')
-  assert.equal(attr(header, 'title'), 'Your answer')
+  assert.equal(attr(header, 'title'), 'Answer an Icebreaker')
   assert.equal(attr(header, 'variant'), 'voice')
   assert.equal(attr(header, 'interaction'), 'ibVoice.goBack.click.1')
   assert.ok(!header.props.some(prop => prop.name === 'menu' || prop.arg?.content === 'menu'))
   assert.equal(directive(header, 'on', 'back').exp.content, 'back')
-  assert.equal(directive(header, 'bind', 'busy').exp.content, 'is_loading || navigating || media_busy')
-  assert.match(read('src/pages/discover/icebreaker/text.vue'), /<IcebreakerHeader title="Your answer"/)
+  assert.equal(directive(header, 'bind', 'busy').exp.content, 'is_loading || navigating || media_busy || guide_open')
+  assert.match(read('src/pages/discover/icebreaker/text.vue'), /<IcebreakerHeader title="Answer an Icebreaker"/)
 })
 
-test('recording, permission, text switch, preview and discard controls remain wired', () => {
+test('recording, permission, text switch, in-page send and discard controls remain wired', () => {
   for (const id of ['ibVoice.record.click.1', 'ibVoice.switchToTextReply.click.1', 'ibVoice.sendVoiceRequest.click.1']) assert.equal(source.split(id).length - 1, 1)
-  assert.match(source, /@click="review"/)
-  assert.match(source, /Review voice introduction/)
-  assert.match(source, /\/pages\/discover\/icebreaker\/preview\?user_id=/)
-  assert.match(source, /@confirm="allow"/)
+  assert.match(source, /@click="send"/)
+  assert.match(source, /<text>Send Request<\/text>\s*<text>10 coins<\/text>/)
+  assert.ok(!source.includes('/icebreaker/preview'))
+  assert.ok(source.includes('store.prepare_voice_introduction_spend(draft_id.value)'))
+  assert.ok(source.includes('@coins="coins"'))
   assert.match(source, /:open="discard" mode="discard"/)
-  const preview = read('src/pages/discover/icebreaker/preview.vue')
-  for (const id of ['ibPreview.deleteVoice.click.1', 'ibPreview.reRecord.click.1']) assert.ok(preview.includes(id))
-  assert.match(preview, /<IcebreakerHeader title="Voice preview"/)
+  assert.ok(read('src/pages/discover/icebreaker/preview.vue').includes('replace_route(destination.value)'))
 })
 
 test('the original source menu contract is explicitly retired without changing its source snapshot', () => {

@@ -1,0 +1,44 @@
+Dear App Review Team,
+
+Thank you for reviewing Cimoa. In response to Guideline 2.1 and your feedback on Guideline 4.3, here is how to review the revised Home and Discover experiences.
+
+1. Recording and review access
+
+Video: cimoademo.MP4
+Device: iPhone 15 Pro, iOS 27.3
+Email: cimoa@connect.edu
+Password: 12341234
+Registration code (if prompted): 009789
+
+The recording starts at launch and shows EULA acceptance and login. The review account has a pending invitation, an existing chat and enough coins to send an introduction without a purchase.
+
+2. Purpose and audience
+
+Cimoa helps university students aged 18 and over find study partners and people to join for campus activities. Students can start with a plan, such as a campus photo walk, or a question a classmate has chosen to answer.
+
+3. Main features
+
+Home opens with "Today on campus." Tap the featured event for its time and meeting place. Open an Invite card to hear or read an introduction, then accept, decline or leave it unanswered. A Connected card opens an existing chat. The Home guide also shows how to set campus and interest preferences and listen before deciding whether to connect.
+
+Discover presents one spoken answer at a time. For example, Anna explains why The Midnight Library stayed with her. As you listen, her profile photo and campus album come into focus. Tap Next to hear someone else. Discover excludes existing connections, people already paired with you through matching and blocked accounts.
+
+On a profile, tap Answer an Icebreaker, choose one of that student's questions and reply by text or voice. Send Request shows the 10-coin cost before you confirm. While the request is pending, the sender cannot send a follow-up. If the recipient accepts, the answer becomes the first message in their private conversation and the profile button changes to Start Chat.
+
+In Events, open Coffee & Sketch to see the venue, schedule and participants. Joining gives access to the event group chat. Starting a new private chat with a participant requires a separate invitation and acceptance.
+
+4. Safety, purchases and account controls
+
+Profiles and private chats offer Report and Block. Events and group chats also have reporting menus. Blocking ends the private connection and hides that person's content. In My Profile, tap the coin balance to view coin packages and purchase history. Settings offers Log Out and Delete Account. To test deletion, create a separate account from the welcome screen, then confirm deletion with its password.
+
+5. Services and regions
+
+Cimoa uses its own servers for accounts, messaging, content storage and user reports, with some data cached on the device. The review account includes prerecorded introductions. Some sample voices were created with HeyGen before release. Apple processes coin purchases through StoreKit.
+
+Core features and consent rules are consistent across supported regions. The app is available in English and French. Purchase availability and prices may vary by App Store storefront.
+
+6. Regulated services and third-party content
+
+Cimoa provides campus social and event features and offers no regulated professional services. Discover albums and event covers include photos used under the Unsplash License. We maintain source and photographer records for those images.
+
+Best regards,
+The Cimoa Team

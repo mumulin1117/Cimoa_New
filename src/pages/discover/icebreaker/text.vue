@@ -2,7 +2,7 @@
 import { computed, onUnmounted, ref } from 'vue'
 import { onHide, onLoad, onReady } from '@dcloudio/uni-app'
 import { use_app_store } from '@/stores/store.js'
-import { event_reply_blocker } from '@/stores/voiceFeed.js'
+import { event_introduction_blocker } from '@/stores/voiceFeed.js'
 import { introduction_event } from '@/utils/voiceListening.js'
 import { use_write_loading } from '@/composables/useWriteLoading.js'
 import { use_visual_viewport } from '@/composables/useEventViewport.js'
@@ -22,7 +22,7 @@ const context = computed(() => store.introduction_context(user_id.value, draft_i
 const route_event = ref('')
 const event_id = computed(() => route_event.value || introduction_event(store.auth_context, draft_id.value))
 const event_query = computed(() => event_id.value ? '&event_id=' + encodeURIComponent(event_id.value) : '')
-const access_error = computed(() => event_reply_blocker(store.data, event_id.value, user_id.value, store.clock_ms) || context.value.error || context.value.blocker || (!context.value.question ? 'Choose a question before writing your answer.' : ''))
+const access_error = computed(() => event_introduction_blocker(store, event_id.value, user_id.value, store.clock_ms) || context.value.error || context.value.blocker || (!context.value.question ? 'Choose a question before writing your answer.' : ''))
 const motion = use_icebreaker_motion({ auth_context: () => store.auth_context, user_id: () => user_id.value, question_id: () => context.value.question?.question_id || '', kind: 'text' })
 const guide_ready = ref(false)
 const { open: guide_open, step: guide_step, busy: guide_busy, error: guide_error, is_loading: guide_loading, next_disabled: guide_next_disabled, next: guide_next, back: guide_back, skip: guide_skip, target_user_id: guide_target, mode: guide_mode } = use_discover_guide('text', {
@@ -104,9 +104,9 @@ onHide(leave); onUnmounted(leave)
 
 <template>
   <SecondaryPageFrame ref="frame" class="ice-text-page" content-motion :class="{ 'ice-text-page--keyboard': keyboard_open }" :aria-busy="is_loading || navigating || guide_busy" :scroll-locked="!!sheet || guide_open" :style="{ ...motion.style, height: viewport_height, '--app-safe-bottom': keyboard_open ? '0px' : undefined }" @presented="guide_ready = true">
-    <template #header><IcebreakerHeader title="Your answer" variant="text" interaction="ibText.goBack.click.1" :busy="is_loading || navigating || guide_open" @back="back" /><FeedbackToast v-if="error" :message="error" @dismiss="error = String()" /></template>
+    <template #header><IcebreakerHeader title="Answer an Icebreaker" variant="text" interaction="ibText.goBack.click.1" :busy="is_loading || navigating || guide_open" @back="back" /><FeedbackToast v-if="error" :message="error" @dismiss="error = String()" /></template>
     <view class="ice-body" :inert="navigating || guide_open ? '' : undefined"><template v-if="!access_error"><IcebreakerPerson :user="context.user" :question="context.question.text" variant="text" :class="{ 'ice-continuity-cue': motion.cue.value }" @animationend="motion.finish" /><text class="ice-write-title">Write something real</text><view class="ice-reply-card"><textarea :value="reply" class="ice-textarea" :disabled="guide_open || is_loading || navigating || !!sheet" :maxlength="300" aria-label="Your introduction" :placeholder="`Write your reply to ${context.user.user_name}…`" placeholder-style="color:var(--cimoa-text-chat-placeholder);opacity:1" data-interaction="ibText.onReply.change.1" @input="edit" /><text class="ice-counter">{{ reply.length }} / 300</text></view></template><view v-else class="ice-unavailable" role="alert">{{ access_error }}</view></view>
-    <template #footer><view v-if="!access_error" class="ice-footer" :inert="navigating || guide_open ? '' : undefined"><view class="ice-primary ice-text-send" role="button" tabindex="0" :aria-disabled="guide_open || is_loading || navigating || !!sheet || !reply.trim()" data-interaction="ibText.continueText.click.1" @click="send" @keydown.enter="send"><text>Send text introduction</text><text>· 10 Coins</text></view><view class="ice-switch" role="button" tabindex="0" :aria-disabled="guide_open || is_loading || navigating || !!sheet" data-interaction="ibText.switchToVoice.click.1" @click="switch_voice" @keydown.enter="switch_voice">Switch to voice</view></view></template>
+    <template #footer><view v-if="!access_error" class="ice-footer" :inert="navigating || guide_open ? '' : undefined"><view class="ice-primary ice-text-send" role="button" tabindex="0" :aria-disabled="guide_open || is_loading || navigating || !!sheet || !reply.trim()" data-interaction="ibText.continueText.click.1" @click="send" @keydown.enter="send"><text>Send Request</text> <text>10 coins</text></view><view class="ice-switch" role="button" tabindex="0" :aria-disabled="guide_open || is_loading || navigating || !!sheet" data-interaction="ibText.switchToVoice.click.1" @click="switch_voice" @keydown.enter="switch_voice">Switch to voice</view></view></template>
     <template #overlays><IntroductionConfirmDialog :open="!!sheet" :mode="sheet" kind="text" :busy="is_loading" :balance="context.balance" :user-name="context.user?.user_name" @close="sheet = ''" @confirm="confirm_text" @coins="coins" /><EventActionLoading :visible="is_loading" label="Preparing your text introduction…" /><DiscoverGuide :open="guide_open" :step="guide_step" :busy="guide_busy" :error="guide_error" :next-disabled="guide_next_disabled" :target-user-id="guide_target" :mode="guide_mode" @next="guide_next" @back="guide_back" @skip="guide_skip" /><EventActionLoading :visible="guide_loading" label="Updating your preferences…" /></template>
   </SecondaryPageFrame>
 </template>

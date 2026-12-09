@@ -49,7 +49,7 @@ test('Your answer header is 20/600/26 and stays vertically centered without a te
   assert.equal(resolved['text-align'], 'center')
   assert.match(resolved.inset, /^0\s+/)
   for (const property of ['top', 'bottom']) assert.ok(!Object.hasOwn(variant, property), `Text variant must not hard-position ${property}`)
-  assert.match(text, /<IcebreakerHeader\b[^>]*title="Your answer"[^>]*variant="text"/)
+  assert.match(text, /<IcebreakerHeader\b[^>]*title="Answer an Icebreaker"[^>]*variant="text"/)
 })
 
 test('only the text identity card uses a 14/500/20 secondary name and 18/600/26 question', () => {

@@ -10,7 +10,7 @@ export function coin_source_route(store, context_id) {
   const query = '&question_id=' + encodeURIComponent(draft.payload.question_id) + (event_id ? '&event_id=' + encodeURIComponent(event_id) : '')
   if (draft.payload.mode === 'text' && draft.payload.text?.trim()) return `/pages/discover/icebreaker/text?user_id=${encodeURIComponent(draft.target_id)}&draft_id=${encodeURIComponent(draft.draft_id)}${query}`
   if (draft.payload.mode !== 'voice' || !context.audio) return '/pages/profile/index'
-  return `/pages/discover/icebreaker/preview?user_id=${encodeURIComponent(draft.target_id)}&draft_id=${encodeURIComponent(draft.draft_id)}&media_id=${encodeURIComponent(context.audio.media_id)}${query}`
+  return `/pages/discover/icebreaker/voice?user_id=${encodeURIComponent(draft.target_id)}&draft_id=${encodeURIComponent(draft.draft_id)}${query}`
 }
 export function coin_center_route(store, context_id) {
   return coin_source_route(store, context_id) === '/pages/profile/index' ? '/pages/coins/index' : `/pages/coins/index?return_context_id=${encodeURIComponent(context_id)}`

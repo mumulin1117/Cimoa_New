@@ -35,6 +35,7 @@
 		C1D000000000000000000000 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		C1D000000000000000000001 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		C1E000000000000000000001 /* CimomusicOrientationPathfinder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CimomusicOrientationPathfinder.swift; sourceTree = "<group>"; };
+		F59A8B0230C93C780037B5FB /* cimoaNeapo.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = cimoaNeapo.entitlements; sourceTree = "<group>"; };
 		F5A39739308853D2009C49ED /* Launch Screen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = "Launch Screen.storyboard"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -52,6 +53,7 @@
 		000000000000000000000002 = {
 			isa = PBXGroup;
 			children = (
+				F59A8B0230C93C780037B5FB /* cimoaNeapo.entitlements */,
 				F5A39739308853D2009C49ED /* Launch Screen.storyboard */,
 				C1A000000000000000000001 /* Assets.xcassets */,
 				C1B000000000000000000010 /* ScholarWellnessPathfinder */,
@@ -229,9 +231,10 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 000000000000000000000012 /* Local.xcconfig */;
 			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = cimoaNeapo.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 8;
 				DEVELOPMENT_TEAM = "";
 				INFOPLIST_KEY_CFBundleDisplayName = Cimoa;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -253,9 +256,10 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 000000000000000000000012 /* Local.xcconfig */;
 			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = cimoaNeapo.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 8;
 				DEVELOPMENT_TEAM = "";
 				INFOPLIST_KEY_CFBundleDisplayName = Cimoa;
 				LD_RUNPATH_SEARCH_PATHS = (

@@ -77,6 +77,27 @@ export function event_voice_feed(event_id, store = use_app_store()) {
   return voice_feed(store.data, store.clock_ms).filter(row => row.event_ids.includes(event_id))
 }
 
+// 只认可当前账号在该活动中可见的真实参与者，旧链接也需重新核验。
+export function event_participant_profile(store, event_id, user_id) {
+  if (!event_id || !store.data.events.some(event => event.event_id === event_id)) return null
+  return store.event_participants(event_id).find(person => person.user_id === user_id) || null
+}
+
+export function participant_has_no_intro(person) {
+  // 媒体记录或文件损坏仍属于已发布，不用播放失败来解除收听要求。
+  return !!person && !person.bio_audio_id && (person.bio_voice_removed === true || !person.voice_intro)
+}
+
+export function event_introduction_blocker(store, event_id, user_id, now = store.clock_ms) {
+  if (!event_id) return ''
+  const blocker = event_reply_blocker(store.data, event_id, user_id, now)
+  if (blocker) return blocker
+  if (!store.my_voice_intro) return 'Add your own voice introduction before replying.'
+  if (store.profile_is_unlocked(user_id)) return ''
+  if (participant_has_no_intro(event_participant_profile(store, event_id, user_id))) return ''
+  return 'Listen to their voice intro before replying.'
+}
+
 export function event_reply_blocker(data, event_id, target, now = Date.now()) {
   if (!event_id) return ''
   const blocker = event_join_blocker(data, event_id, now, { for_reply: true })

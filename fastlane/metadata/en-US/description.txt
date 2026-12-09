@@ -1,9 +1,12 @@
-Which book stayed with you after you finished it? Anna picked The Midnight Library. In Cimoa, you meet one student at a time through an answer like hers. Press play and the photos in their campus album gradually come into focus. Stay on that profile or tap Meet Next when you’re ready.
+Cimoa is a campus app for university students aged 18 and over. Find a study partner, sign up for a campus activity or use the event group chat to arrange where to meet.
 
-Start with a question of your own. During sign-up, choose a prompt and record your answer. You can listen back and change your introduction in your profile. When someone catches your ear, answer one of their questions by text or voice. Zoe asks which song you have on repeat. What would you send her?
+Campus events
+Home highlights an activity taking place today. Browse the week’s events to find a photo walk, sketching session or campus run. Check the time, meeting place and participant list before joining. Once you join, you can post in the event’s group chat.
 
-Take it beyond the introduction. Find your people can suggest students who share your interests or are going to the same event. You both decide whether to connect before a private chat opens.
+Voice introductions
+In Discover, each student answers a question they’ve chosen for their profile. Listen to one answer at a time. As it plays, the photos in that student’s campus album come into focus. Open the profile for more details or tap Next for another introduction. You can record your own answer during sign-up and update it later from your profile.
 
-Make plans after class. Check Home for today’s campus pick, or browse the week’s events. Open a photo walk or karaoke night to see the time and meeting place. Once you join, use the event’s group chat to work out the details.
+Requests and private chats
+To introduce yourself, answer one of the other student’s questions by text or voice. Sending a request costs 10 coins, and you see the price before confirming. Listening to introductions and browsing events are free.
 
-Cimoa is for university students aged 18 and over. Listening and browsing events are free. Sending a text or voice introduction costs 10 coins, with the price shown before you confirm. You control your profile visibility and can block unwanted contact.
+On Home, you can accept, decline or leave an invitation unanswered. If you accept, the original answer becomes the first message in your private chat. You can manage your profile visibility, report content and block unwanted contact.

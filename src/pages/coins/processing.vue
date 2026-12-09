@@ -4,7 +4,7 @@ import { onHide, onLoad, onReady, onShow } from '@dcloudio/uni-app'
 import { use_app_store } from '@/stores/store.js'
 import { use_write_loading } from '@/composables/useWriteLoading.js'
 import { use_account_scope } from '@/composables/useAccountScope.js'
-import { event_reply_blocker } from '@/stores/voiceFeed.js'
+import { event_introduction_blocker } from '@/stores/voiceFeed.js'
 import { introduction_event } from '@/utils/voiceListening.js'
 import { MOTION } from '@/config/navigation.js'
 import SecondaryPageFrame from '@/components/SecondaryPageFrame.vue'
@@ -19,7 +19,7 @@ const route_event = ref('')
 onLoad(options => { route_event.value = String(options?.event_id || ''); context_id.value = String(options?.return_context_id || '') })
 const context = computed(() => account_scope.is_current() ? store.current_drafts.find(row => row.draft_id === context_id.value && row.kind === 'coin_spend') : null)
 const event_id = computed(() => route_event.value || introduction_event(store.auth_context, context.value?.payload?.introduction_draft_id))
-const reply_blocker = () => event_reply_blocker(store.data, event_id.value, context.value?.payload?.user_id, Date.now())
+const reply_blocker = () => event_introduction_blocker(store, event_id.value, context.value?.payload?.user_id, Date.now())
 const access_error = computed(() => account_scope.access_error.value || reply_blocker() || (!context.value ? 'This coin operation is unavailable. No coins were deducted.' : !['text_introduction', 'voice_introduction', 'priority_match'].includes(context.value.payload?.kind) ? 'This coin operation is invalid. No coins were deducted.' : ''))
 const run = async () => {
   if (!ready || !active || started || access_error.value) return

@@ -12,7 +12,7 @@ const people = computed(() => store.event_people(event_id.value, query.value))
 const person = async id => {
   if (access_error.value) return
   if (id === store.session.current_user_id) { await go('profile'); return }
-  try { if (!store.event_people(event_id.value).some(user => user.user_id === id)) throw new Error('This participant is no longer available.'); await frame.value.navigate_forward(require_discover_destination_ready(`/pages/discover/profile?user_id=${encodeURIComponent(id)}`)) }
+  try { if (!store.event_people(event_id.value).some(user => user.user_id === id)) throw new Error('This participant is no longer available.'); await frame.value.navigate_forward(require_discover_destination_ready(`/pages/discover/profile?user_id=${encodeURIComponent(id)}&event_id=${encodeURIComponent(event_id.value)}`)) }
   catch (cause) { error.value = cause.message }
 }
 </script>

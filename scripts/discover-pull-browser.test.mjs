@@ -78,7 +78,7 @@ try {
   await name.filter({ hasText: third }).waitFor()
   assert.equal(await name.innerText(), third)
   assert.equal(await snapshot(), before)
-  console.log('PASS Find advances in Meet Next order on successive pulls and ignores short or cancelled pulls.')
+  console.log('PASS Find advances in Next order on successive pulls and ignores short or cancelled pulls.')
 } finally {
   await browser.close()
 }

@@ -14,6 +14,40 @@ const make = change => {
   store.purchase_products = [{ package_id: pack.package_id, product_id: pack.product_id, display_price: '$0.99', currency_code: 'USD' }]
   return store
 }
+test('Discover 按账号排除双方的匹配记录、已连接和屏蔽对象，个人主页仍可读取有效资料', () => {
+  const store = make()
+  const owner = store.session.current_user_id
+  const listed = (rows, id) => rows.some(row => row.user_id === id)
+  const check = (id, expected) => {
+    assert.equal(listed(store.discover_voices, id), expected, id)
+    if (Number.isInteger(store.data.users.find(row => row.user_id === id).discover_order)) {
+      assert.equal(listed(store.discover_people, id), expected, id)
+    }
+  }
+  for (const id of ['user_chloe', 'user_liam', 'user_jordan']) {
+    check(id, false)
+    store.requested_voice = id
+    assert.notEqual(store.current_discover_voice?.user_id, id)
+  }
+  assert.ok(listed(voice_feed(store.data, store.clock_ms), 'user_liam'))
+  assert.equal(store.introduction_context('user_chloe').primary.kind, 'chat')
+  const match = store.data.match_sessions[0]
+  match.owner_user_id = 'user_zane'
+  match.candidate_id = owner
+  for (const status of ['found', 'waiting', 'passed', 'expired', 'left']) {
+    match.status = status
+    check('user_zane', false)
+  }
+  match.candidate_id = 'user_evan'
+  check('user_zane', true)
+  check('user_evan', true)
+  store.data.relationships.push({ from_user_id: owner, to_user_id: 'user_zane' })
+  check('user_zane', true)
+  store.data.relationships.push({ from_user_id: 'user_zane', to_user_id: owner })
+  check('user_zane', false)
+  store.data.blocked_users.push({ owner_user_id: 'user_evan', user_id: owner })
+  check('user_evan', false)
+})
 test('deck/profile next action is one canonical read-only decision for unconnected, pending and connected', async () => {
   const store = make(), original = JSON.stringify(store.data), context = store.introduction_context('user_zane')
   assert.equal(context.user.user_name, 'Zane'); assert.equal(context.questions.length, 3); assert.equal(context.primary.label, 'Say hi')
@@ -83,7 +117,7 @@ test('voice confirmation is account/draft/audio bound and transaction retry neve
   assert.equal(store.prepare_voice_introduction_spend(id).success,false)
   const media=await store.save_media(new Blob(['recorded sample'],{type:'audio/wav'}),'audio',1000,{introduction_draft_id:id}),coin=store.prepare_voice_introduction_spend(id);assert.ok(coin.success)
   assert.equal(store.prepare_voice_introduction_spend(id).data,coin.data);assert.equal(store.data.requests.filter(r=>r.recipient_id==='user_zane').length,0);assert.equal(store.coin_balance,260)
-  assert.match(coin_source_route(store,id),new RegExp(media.data.media_id));assert.match(coin_center_route(store,id),/return_context_id=/)
+  assert.ok(media.success);assert.equal(coin_source_route(store,id),`/pages/discover/icebreaker/voice?user_id=user_zane&draft_id=${encodeURIComponent(id)}&question_id=user_zane_q_0`);assert.match(coin_center_route(store,id),/return_context_id=/)
   const before=JSON.stringify(store.data);configure_store_runtime(store,{persistence:{read:()=>null,write(){throw Error('Storage full')}}});assert.equal((await store.complete_coin_spend(coin.data)).success,false);assert.equal(JSON.stringify(store.data),before)
   configure_store_runtime(store,{persistence:{read:()=>null,write(){}}});const sent=await store.complete_coin_spend(coin.data);assert.ok(sent.success);assert.equal(store.coin_balance,250);assert.equal((await store.complete_coin_spend(coin.data)).repeated,true);assert.equal(store.coin_balance,250)
 })

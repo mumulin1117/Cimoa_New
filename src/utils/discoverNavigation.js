@@ -1,11 +1,21 @@
+import { event_reply_blocker, participant_has_no_intro } from '../stores/voiceFeed.js'
 import { can_reply_to_profile } from './voiceListening.js'
 
 // 人物卡和他人主页共用打招呼入口；已有关系沿用 Store 提供的实际去向。
-export function profile_greeting_action(store, context, voice) {
+export function profile_greeting_action(store, context, voice, event_id = '') {
   const primary = context.primary
   if (primary?.disabled) return primary
   if (context.error || primary?.error || !primary?.destination) {
     return { error: context.error || primary?.error || 'This profile is unavailable.' }
+  }
+  if (primary.kind === 'introduction' && event_id && participant_has_no_intro(context.user)) {
+    const blocker = event_reply_blocker(store.data, event_id, context.user.user_id, store.clock_ms)
+    const event_query = 'event_id=' + encodeURIComponent(event_id)
+    if (blocker === 'Join event to reply') return { label: 'Join the event to say hi', destination: '/pages/events/detail?' + event_query }
+    if (blocker) return { disabled: true, label: blocker }
+    if (!context.questions.some(question => question.text.trim())) return { disabled: true, label: 'No icebreaker questions are available.' }
+    if (!store.my_voice_intro) return { destination: '/pages/profile/voice-intro' }
+    return { ...primary, destination: primary.destination + '&' + event_query }
   }
   if (primary.kind === 'introduction' && !can_reply_to_profile(context.user.user_id, store)) {
     if (!store.profile_is_unlocked(context.user.user_id)) {

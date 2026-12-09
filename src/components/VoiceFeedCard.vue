@@ -105,7 +105,7 @@ function profile() {
       @click.stop="profile" @keydown.enter.stop.prevent="profile" @keydown.space.stop.prevent="profile">View Profile</view>
     <view v-if="nextPerson" class="card-action next" role="button" tabindex="0" data-interaction="discover.person.next"
       @click.stop="$emit('next')" @keydown.enter.stop.prevent="$emit('next')" @keydown.space.stop.prevent="$emit('next')">
-      <text>Meet Next</text><SourceIcon class="next-arrow" name="arrow-right" />
+      <text>Next</text><SourceIcon class="next-arrow" name="arrow-right" />
     </view>
   </view>
 </template>

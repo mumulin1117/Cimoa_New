@@ -133,7 +133,7 @@ export async function test_discover({ page, origin, evidence, check }) {
   assert.equal(after_return_swipe.user_id, 'user_linden', `post-return dismissal state: ${JSON.stringify(after_return_swipe)}`)
   assert.equal(await page.locator('.discover-send').getAttribute('data-target'), '/pages/discover/icebreaker/select?user_id=user_linden')
   await page.locator('.discover-send').click()
-  await page.getByText('Say Hi to Linden', { exact: true }).waitFor()
+  await page.getByText('Answer an Icebreaker', { exact: true }).waitFor()
   assert.deepEqual(await page.locator('[data-interaction="ibSelect.q.pick.click.1"]').allTextContents(), ['What song have you had on repeat lately?', 'Where is your favorite place to watch sunset?', 'What would you photograph on a free afternoon?'])
   await page.getByRole('button', { name: 'Back', exact: true }).click()
   await page.locator('.discover-header:visible').waitFor()

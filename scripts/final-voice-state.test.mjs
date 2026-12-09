@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { createPinia } from 'pinia'
 import { create_seed } from '../src/stores/seed.js'
 import { use_app_store, configure_store_runtime } from '../src/stores/store.js'
-import { voice_feed } from '../src/stores/voiceFeed.js'
+import { event_introduction_blocker, event_participant_profile, participant_has_no_intro, voice_feed } from '../src/stores/voiceFeed.js'
 import { can_reply, has_listened, listened_seconds, profile_reveal_progress, reveal_progress } from '../src/utils/voiceListening.js'
 import { profile_greeting_action } from '../src/utils/discoverNavigation.js'
 
@@ -87,4 +87,27 @@ test('别的账号的回执和单条私信语音都不能解锁对方资料', ()
   assert.ok(store.remember_voice_listen(key, store.auth_context).success)
   assert.equal(has_listened(id, own_question, 'private-answer', store), true)
   assert.equal(store.profile_is_unlocked(id), false)
+})
+
+test('活动参与者没有发布语音时可回答破冰问题，既不伪造收听也不解锁其他入口', () => {
+  const { store } = fixture()
+  const event = 'event_sketch', id = 'user_noah'
+  const person = () => event_participant_profile(store, event, id)
+  assert.ok(participant_has_no_intro(person()))
+  assert.equal(store.profile_is_unlocked(id), false)
+  assert.equal(event_introduction_blocker(store, event, id), 'Join event to reply')
+  assert.equal(profile_greeting_action(store, store.introduction_context(id), null, event).destination, '/pages/events/detail?event_id=event_sketch')
+  assert.ok(store.join_event(event).success)
+  assert.equal(event_introduction_blocker(store, event, id), '')
+  assert.equal(profile_greeting_action(store, store.introduction_context(id), null, event).destination, '/pages/discover/icebreaker/select?user_id=user_noah&event_id=event_sketch')
+  assert.equal(store.profile_is_unlocked(id), false)
+  assert.equal(store.can_chat(id), false)
+  const raw = store.data.users.find(user => user.user_id === id)
+  raw.bio_audio_id = 'missing-audio-file'
+  assert.equal(participant_has_no_intro(person()), false)
+  assert.match(event_introduction_blocker(store, event, id), /Listen/)
+  raw.bio_audio_id = null
+  assert.ok(store.block_user(id).success)
+  assert.equal(person(), null)
+  assert.equal(event_introduction_blocker(store, event, id), 'This participant is unavailable.')
 })

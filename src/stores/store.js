@@ -74,7 +74,27 @@ export const use_app_store = defineStore('app', {
   state: () => ({ data: create_seed(), requested_voice: '', autoplay_voice: '', discover_voice_index: 0, auto_match_guide_session: null, discover_guide_session: null, introduction_forms: [], discover_cursor: null, purchase_products: [], purchase_catalog_status: 'idle', purchase_catalog_error: '', hydration_status: 'idle', hydration_error: '', last_error: '', clock_ms: Date.now() }),
   getters: {
     auto_match_guide: state => auto_match_guide_context(state.data, state.clock_ms, state.hydration_status, state.auto_match_guide_session),
-    discover_voices: state => voice_feed(state.data, state.clock_ms),
+    discover_excluded_ids(state) {
+      const data = state.data
+      const owner = s.owner_id(data)
+      const excluded = new Set()
+      for (const relation of data.relationships) {
+        if (relation.from_user_id === owner && s.connected(data, relation.to_user_id)) {
+          excluded.add(relation.to_user_id)
+        }
+      }
+      // 匹配池已分配的对象和历史匹配结果都从推荐移除，双方账号分别生效。
+      for (const match of data.match_sessions) {
+        if (!match.candidate_id || match.status === 'no_match') continue
+        if (match.owner_user_id === owner) excluded.add(match.candidate_id)
+        else if (match.candidate_id === owner) excluded.add(match.owner_user_id)
+      }
+      return excluded
+    },
+    discover_voices(state) {
+      if (!ready(state)) return []
+      return voice_feed(state.data, state.clock_ms).filter(row => !this.discover_excluded_ids.has(row.user_id))
+    },
     current_discover_voice() {
       const rows = this.discover_voices
       if (!rows.length) return null
@@ -128,10 +148,10 @@ export const use_app_store = defineStore('app', {
     questions_for_user: (state) => (id) => ready(state) ? clone_data((s.user_by_id(state.data, id)?.icebreaker_ids || []).map(question_id => state.data.icebreakers.find(row => row.question_id === question_id)).filter(Boolean).sort((a, b) => a.position - b.position)) : [],
     song_for_user: (state) => (id) => ready(state) ? clone_data(state.data.songs.find(row => row.song_id === s.user_by_id(state.data, id)?.song_id) || null) : null,
     visible_people: (state) => ready(state) ? state.data.users.filter((row) => row.user_id !== s.owner_id(state.data) && row.discoverable && s.visible(state.data, row.user_id) && state.data.settings.find((settings) => settings.owner_user_id === row.user_id)?.privacy.discover_visible !== false).map((row) => profile(state.data, row.user_id)) : [],
-    discover_people: (state) => {
+    discover_people(state) {
       if (!ready(state)) return []
       const pool = state.data.users
-        .filter((row) => row.user_id !== s.owner_id(state.data) && row.discoverable && Number.isInteger(row.discover_order) && s.visible(state.data, row.user_id) && state.data.settings.find((settings) => settings.owner_user_id === row.user_id)?.privacy.discover_visible !== false)
+        .filter((row) => row.user_id !== s.owner_id(state.data) && row.discoverable && Number.isInteger(row.discover_order) && !this.discover_excluded_ids.has(row.user_id) && s.visible(state.data, row.user_id) && s.privacy_for(state.data, row.user_id).discover_visible !== false)
       return order_discovery(state.data, pool)
         .map((row) => {
           const user = profile(state.data, row.user_id)

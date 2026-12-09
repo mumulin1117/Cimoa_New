@@ -1,8 +1,8 @@
 <script setup>
-import { computed, onUnmounted, ref } from 'vue'
-import { onHide, onLoad, onShow } from '@dcloudio/uni-app'
+import { computed, onUnmounted, ref, watch } from 'vue'
+import { onHide, onLoad, onReady, onShow } from '@dcloudio/uni-app'
 import { use_app_store } from '@/stores/store.js'
-import { event_reply_blocker } from '@/stores/voiceFeed.js'
+import { event_introduction_blocker } from '@/stores/voiceFeed.js'
 import { can_reply_to_profile, introduction_event, remember_introduction_event } from '@/utils/voiceListening.js'
 import { use_write_loading } from '@/composables/useWriteLoading.js'
 import { use_event_media, persist_recording as save_recording } from '@/composables/useEventMedia.js'
@@ -11,6 +11,7 @@ import IcebreakerHeader from '@/components/IcebreakerHeader.vue'
 import IcebreakerPerson from '@/components/IcebreakerPerson.vue'
 import IcebreakerIcon from '@/components/IcebreakerIcon.vue'
 import IcebreakerAudio from '@/components/IcebreakerAudio.vue'
+import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import IntroductionConfirmDialog from '@/components/IntroductionConfirmDialog.vue'
 import SourceIcon from '@/components/SourceIcon.vue'
 import EventActionLoading from '@/components/EventActionLoading.vue'
@@ -23,15 +24,17 @@ const { is_loading, run_with_loading, cancel_loading } = use_write_loading()
 const { draft: recording_draft, recording, busy: media_busy, seconds, clear, start, stop } = use_event_media(error)
 const event_id = ref('')
 const entry_error = ref('')
+const loading_label = ref('Preparing your voice introduction…')
 const source_event = computed(() => event_id.value || introduction_event(store.auth_context, draft_id.value))
 const route_context = computed(() => source_event.value ? '&event_id=' + encodeURIComponent(source_event.value) : '')
 const context = computed(() => store.introduction_context(user_id.value, draft_id.value))
 const listening_error = computed(() => {
+  if (source_event.value) return event_introduction_blocker(store, source_event.value, user_id.value)
   if (can_reply_to_profile(user_id.value, store)) return ''
   if (store.profile_is_unlocked(user_id.value)) return 'Add your own voice introduction before replying.'
   return 'Listen to their voice intro before replying.'
 })
-const access_error = computed(() => entry_error.value || event_reply_blocker(store.data, source_event.value, user_id.value, store.clock_ms) || context.value.error || context.value.blocker || listening_error.value || (!context.value.question ? 'Choose a question before recording your answer.' : ''))
+const access_error = computed(() => entry_error.value || context.value.error || context.value.blocker || listening_error.value || (!context.value.question ? 'Choose a question before recording your answer.' : ''))
 const motion = use_icebreaker_motion({ auth_context: () => store.auth_context, user_id: () => user_id.value, question_id: () => context.value.question?.question_id || '', kind: 'voice' })
 const audio_source = computed(() => recording_draft.value?.url || context.value.audio?.media_url || '')
 const audio_duration = computed(() => recording_draft.value?.duration_ms || context.value.audio?.duration_ms || 0)
@@ -47,11 +50,20 @@ const { open: guide_open, step: guide_step, busy: guide_busy, error: guide_error
   element: () => frame.value?.$el || frame.value,
   return_select: () => back(),
 })
+const pending_entry = ref(null)
 onLoad(options => {
-  user_id.value = String(options?.user_id || ''); draft_id.value = String(options?.draft_id || '')
+  user_id.value = String(options?.user_id || '')
+  draft_id.value = String(options?.draft_id || '')
   event_id.value = String(options?.event_id || '')
-  if (event_reply_blocker(store.data, source_event.value, user_id.value, store.clock_ms) || listening_error.value) return
-  if (!draft_id.value && options?.question_id) {
+  pending_entry.value = { question_id: String(options?.question_id || '') }
+})
+// 从活动或旧链接恢复时，等账号、听取回执和报名记录就绪后再关联问题。
+watch(() => active.value && pending_entry.value && store.hydration_status === 'ready' &&
+  !listening_error.value, ready => {
+  if (!ready) return
+  const options = pending_entry.value
+  pending_entry.value = null
+  if (!draft_id.value && options.question_id) {
     const opened = store.stage_introduction_form(user_id.value, String(options.question_id), 'voice', { same_question: true })
     if (!opened.success) { entry_error.value = opened.message; return }
     draft_id.value = opened.data
@@ -103,18 +115,44 @@ const allow = async () => {
   try { await frame.value.navigate_forward('/pages/permissions/mic') }
   catch (cause) { error.value = cause.message }
 }
-const review = async () => {
-  if (guide_open.value || is_loading.value || navigating.value || media_busy.value || recording.value || access_error.value) return
+const send = async () => {
+  if (guide_open.value || is_loading.value || navigating.value || media_busy.value || recording.value || sheet.value || !audio_source.value || access_error.value) return
+  error.value = ''
+  loading_label.value = 'Preparing your voice introduction…'
   const id = await persist_recording()
-  if (!id) { if (!error.value) error.value = 'Record a playable voice introduction first.'; return }
-  navigating.value = true
-  try { await frame.value.navigate_forward(`/pages/discover/icebreaker/preview?user_id=${encodeURIComponent(user_id.value)}&draft_id=${encodeURIComponent(draft_id.value)}&media_id=${encodeURIComponent(id)}${route_context.value}`) } catch (cause) { error.value = cause.message } finally { navigating.value = false }
+  if (!id || !active.value || access_error.value) return
+  sheet.value = context.value.balance < 10 ? 'insufficient' : 'confirm'
 }
-const rerecord = () => { if (guide_open.value) return; sheet.value = ''; clear(); sheet.value = 'microphone' }
+const confirm_voice = async () => {
+  if (sheet.value !== 'confirm' || is_loading.value || navigating.value || access_error.value) return
+  if (context.value.balance < 10) { sheet.value = 'insufficient'; return }
+  loading_label.value = 'Preparing your request…'
+  const result = await run_with_loading(() => store.prepare_voice_introduction_spend(draft_id.value))
+  if (result.reason === 'cancelled') return
+  if (!result.success) { error.value = result.message; return }
+  sheet.value = ''
+  navigating.value = true
+  try { await frame.value.navigate_forward(`/pages/coins/processing?return_context_id=${encodeURIComponent(result.data)}${route_context.value}`) }
+  catch (cause) { error.value = cause.message }
+  finally { navigating.value = false }
+}
+const coins = async () => {
+  if (sheet.value !== 'insufficient' || is_loading.value || navigating.value || access_error.value) return
+  sheet.value = ''
+  navigating.value = true
+  try { await frame.value.navigate_forward(`/pages/coins/index?return_context_id=${encodeURIComponent(draft_id.value)}${route_context.value}`) }
+  catch (cause) { error.value = cause.message }
+  finally { navigating.value = false }
+}
+onReady(() => {
+  if (context.value.completed_request_id) frame.value.navigate_replace(`/pages/connections/sent?request_id=${encodeURIComponent(context.value.completed_request_id)}${route_context.value}`).catch(cause => { error.value = cause.message })
+})
+const rerecord = () => { if (guide_open.value) return; sheet.value = 'microphone' }
 const remove_audio = async () => {
   if (guide_open.value) return
   sheet.value = ''; clear()
   if (!context.value.audio) return
+  loading_label.value = 'Removing recording…'
   const result = await run_with_loading(scope => store.discard_media(context.value.audio.media_id, scope))
   if (!result.success && result.reason !== 'cancelled') error.value = result.message
 }
@@ -123,16 +161,18 @@ onHide(hide); onUnmounted(() => { hide(); clear() })
 </script>
 <template>
   <SecondaryPageFrame ref="frame" class="ice-voice-page" content-motion :style="motion.style" :aria-busy="is_loading || navigating || media_busy || guide_busy" :scroll-locked="!!sheet || discard || guide_open" @presented="guide_ready = true">
-    <template #header><IcebreakerHeader :title="'Say hi to ' + (context.user?.user_name || 'someone')" variant="voice" interaction="ibVoice.goBack.click.1" :busy="is_loading || navigating || media_busy || guide_open" @back="back" /><FeedbackToast v-if="error" :message="error" @dismiss="error = String()" /></template>
-    <view class="ice-body" :inert="navigating || guide_open ? '' : undefined"><template v-if="!access_error"><IcebreakerPerson :user="context.user" variant="voice" :university="same_university" /><view class="ice-question" :class="{ 'ice-continuity-cue': motion.cue.value }" @animationend="motion.finish"><view class="ice-question-top"><view><view class="ice-question-icon"><SourceIcon name="support" /></view><text>Icebreaker</text></view><text>{{ question_number }}/{{ context.questions.length }}</text></view><text class="ice-question-text">{{ context.question.text }}</text></view>
+    <template #header><IcebreakerHeader title="Answer an Icebreaker" variant="voice" interaction="ibVoice.goBack.click.1" :busy="is_loading || navigating || media_busy || guide_open" @back="back" /><FeedbackToast v-if="error" :message="error" @dismiss="error = String()" /></template>
+    <view class="ice-body" :inert="navigating || guide_open || !!sheet || discard ? '' : undefined"><template v-if="!access_error"><IcebreakerPerson :user="context.user" variant="voice" :university="same_university" /><view class="ice-question" :class="{ 'ice-continuity-cue': motion.cue.value }" @animationend="motion.finish"><view class="ice-question-top"><view><view class="ice-question-icon"><SourceIcon name="support" /></view><text>Icebreaker</text></view><text>{{ question_number }}/{{ context.questions.length }}</text></view><text class="ice-question-text">{{ context.question.text }}</text></view>
       <view class="ice-record-card">
         <IcebreakerAudio v-if="audio_source && !recording && !media_busy" :src="audio_source" :duration="audio_duration" voice interaction="ibVoice.toggleVoicePlay.click.1" />
         <view v-else class="ice-record-empty"><view class="ice-wave-space" /><text class="ice-record-time">{{ recording_time }}</text><view class="ice-record-button" role="button" tabindex="0" :aria-label="recording ? 'Stop recording' : 'Start recording'" :aria-disabled="guide_open || media_busy || is_loading || navigating" data-interaction="ibVoice.record.click.1" @click="record" @keydown.enter="record"><view><IcebreakerIcon :name="recording ? 'pause' : 'mic'" /></view></view></view>
+        <view v-if="audio_source && !recording && !media_busy" class="ice-switch" role="button" tabindex="0" @click="sheet = 'options'" @keydown.enter="sheet = 'options'">Edit Recording</view>
         <view class="ice-text-switch" role="button" tabindex="0" :aria-disabled="guide_open || is_loading || media_busy || navigating" data-interaction="ibVoice.switchToTextReply.click.1" @click="switch_text" @keydown.enter="switch_text"><view><IcebreakerIcon name="keyboard" /></view><text>Switch to text</text></view>
       </view><view class="ice-voice-note"><view><IcebreakerIcon name="info" /></view><text>Your answer will be sent with the connection request</text></view>
     </template><view v-else class="ice-unavailable" role="alert">{{ access_error }}</view></view>
-    <template #footer><view v-if="!access_error" class="ice-footer" :inert="navigating || guide_open ? '' : undefined"><view class="ice-primary" role="button" tabindex="0" :aria-disabled="guide_open || is_loading || media_busy || navigating || recording || !audio_source" data-interaction="ibVoice.sendVoiceRequest.click.1" @click="review" @keydown.enter="review">Review your hello</view></view></template>
-    <template #overlays><IntroductionConfirmDialog :open="!!sheet" :mode="sheet" :busy="is_loading || media_busy || navigating" @close="sheet = ''" @confirm="allow" @rerecord="rerecord" @delete="remove_audio" /><IntroductionConfirmDialog :open="discard" mode="discard" :busy="is_loading || media_busy || navigating" @close="discard = false" @confirm="back_now" /><EventActionLoading :visible="is_loading" label="Preparing your voice introduction…" /><DiscoverGuide :open="guide_open" :step="guide_step" :busy="guide_busy" :error="guide_error" :next-disabled="guide_next_disabled" :target-user-id="guide_target" :mode="guide_mode" @next="guide_next" @back="guide_back" @skip="guide_skip" /><EventActionLoading :visible="guide_loading" label="Updating your preferences…" /></template>
+    <template #footer><view v-if="!access_error" class="ice-footer" :inert="navigating || guide_open || !!sheet || discard ? '' : undefined"><view class="ice-primary" role="button" tabindex="0" :aria-disabled="guide_open || is_loading || media_busy || navigating || !!sheet || discard || recording || !audio_source" data-interaction="ibVoice.sendVoiceRequest.click.1" @click="send" @keydown.enter="send"><text>Send Request</text> <text>10 coins</text></view></view></template>
+    <template #overlays><ConfirmDialog :visible="sheet === 'remove'" title="Remove this recording?" message="This audio will be permanently removed." confirm-label="Remove" danger @cancel="sheet = ''" @confirm="remove_audio" /><IntroductionConfirmDialog :open="!!sheet && sheet !== 'remove'" :mode="sheet" :busy="is_loading || media_busy || navigating" @close="sheet = ''"
+      :balance="context.balance" :user-name="context.user?.user_name" @confirm="sheet === 'microphone' ? allow() : confirm_voice()" @coins="coins" @rerecord="rerecord" @delete="sheet = 'remove'" /><IntroductionConfirmDialog :open="discard" mode="discard" :busy="is_loading || media_busy || navigating" @close="discard = false" @confirm="back_now" /><EventActionLoading :visible="is_loading" :label="loading_label" /><DiscoverGuide :open="guide_open" :step="guide_step" :busy="guide_busy" :error="guide_error" :next-disabled="guide_next_disabled" :target-user-id="guide_target" :mode="guide_mode" @next="guide_next" @back="guide_back" @skip="guide_skip" /><EventActionLoading :visible="guide_loading" label="Updating your preferences…" /></template>
   </SecondaryPageFrame>
 </template>
 <style scoped src="./icebreaker.css">

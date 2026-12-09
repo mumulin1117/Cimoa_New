@@ -13,7 +13,7 @@ const access_error = computed(() => account_scope.access_error.value || (!contex
 const destination = computed(() => {
   const p = context.value?.payload
   if (p?.kind === 'text_introduction') return '/pages/discover/icebreaker/text?user_id=' + encodeURIComponent(p.user_id) + '&draft_id=' + encodeURIComponent(p.introduction_draft_id)
-  if (p?.kind === 'voice_introduction') return '/pages/discover/icebreaker/preview?user_id=' + encodeURIComponent(p.user_id) + '&draft_id=' + encodeURIComponent(p.introduction_draft_id) + '&media_id=' + encodeURIComponent(p.audio_id)
+  if (p?.kind === 'voice_introduction') return '/pages/discover/icebreaker/voice?user_id=' + encodeURIComponent(p.user_id) + '&draft_id=' + encodeURIComponent(p.introduction_draft_id)
   if (p?.kind === 'priority_match') return '/pages/auto-match/searching?match_id=' + encodeURIComponent(p.match_id)
   return '/pages/home/index'
 })

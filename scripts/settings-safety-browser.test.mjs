@@ -480,7 +480,7 @@ try {
     assert.equal(await page.locator('[data-interaction="expanded.sayHi.click.1"]').innerText(), 'Reply with your voice')
     const before_icebreaker = await state()
     await click('expanded.sayHi.click.1')
-    await page.getByText('Say Hi to Chloe Lin', { exact: true }).waitFor()
+    await page.getByText('Answer an Icebreaker', { exact: true }).waitFor()
     for (const table of ['requests', 'relationships', 'conversations', 'coin_transactions']) assert.deepEqual((await state())[table], before_icebreaker[table])
     check('An unconnected profile keeps Reply with your voice and prepares the existing introduction draft without creating consent or a conversation')
 

@@ -136,7 +136,7 @@ export const fr_feedback = Object.freeze({
   "When you’re ready, record your answer here. You’ll be able to listen, delete or record again before continuing.": "Enregistrez votre réponse ici quand vous le souhaitez. Vous pourrez l’écouter, la supprimer ou recommencer avant de continuer.",
   "Write your answer here when you’re ready. Keep it personal, thoughtful and true to you.": "Écrivez ici quand vous le souhaitez. Une réponse personnelle, attentionnée et sincère suffit.",
   "You’re in control of the next step": "Vous décidez de la suite",
-  "Review your voice introduction, then confirm the 10-coin cost before sending. After you send, look for Waiting for reply. Chat opens only when you connect.": "Écoutez votre présentation, puis confirmez le coût de 10 pièces avant l’envoi. Le statut En attente de réponse apparaît ensuite. La discussion s’ouvre après connexion mutuelle.",
+  "You can listen to your recording here. Tap Send Request to confirm the 10-coin cost. After you send, look for Waiting for reply. Chat opens only when you connect.": "Vous pouvez écouter votre enregistrement ici. Touchez « Envoyer la demande » pour confirmer le coût de 10 pièces. Le statut En attente de réponse apparaît ensuite. La discussion s’ouvre après connexion mutuelle.",
   "Sending a text introduction costs 10 coins. You’ll review the cost before confirming. After you send, look for Waiting for reply. Chat opens only when you connect.": "Une présentation écrite coûte 10 pièces. Vous vérifierez le coût avant de confirmer. Le statut En attente de réponse apparaît ensuite. La discussion s’ouvre après connexion mutuelle.",
   "Please confirm": "Veuillez confirmer",
   "your match": "votre rencontre",
